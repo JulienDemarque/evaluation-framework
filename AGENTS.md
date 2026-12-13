@@ -1,5 +1,7 @@
 # Engineering agent instructions
 
+**Codex entry point:** Read [`docs/CODEX_HANDOFF.md`](docs/CODEX_HANDOFF.md) first for product scope, current repository status, milestones, and immediate execution steps. Reconcile it with current code and CI; it is a handoff, not an assertion that planned features already exist.
+
 Repository goal: self-hostable AI evaluation platform with observability, programmable and human evaluation, datasets, experiments, and rigorous statistics.
 
 ## Principles
