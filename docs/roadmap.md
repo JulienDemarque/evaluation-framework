@@ -9,3 +9,5 @@
 - **M6 Public alpha:** security review, docs, scale and failure testing, deployment guides.
 
 Milestone completion requires executable acceptance tests, not just docs.
+
+M1 storage and authenticated reads are staged on `codex/trace-store`. See [ADR 0002](decisions/0002-trace-ingest.md) for limits and acceptance tests.
