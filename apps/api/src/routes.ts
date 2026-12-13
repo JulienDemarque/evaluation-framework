@@ -1,3 +1,4 @@
+import { decode } from "./otlp.js";
 import { createHash } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import type { Store } from "./store.js";
@@ -37,12 +38,50 @@ export function traceRoutes(
       req.headers.authorization ?? "",
     )?.[1];
     const project = token && keys.get(digest(token));
+    if (!project && req.routeOptions.url === "/v1/traces")
+      return reply.code(401).send({ code: 16, message: "Unauthorized" });
     if (!project)
       return reply.code(401).send({ error: { code: "unauthorized" } });
     projects.set(req, project);
   });
   app.setErrorHandler((_error, _request, reply) =>
     reply.code(500).send({ error: { code: "internal" } }),
+  );
+  app.post(
+    "/v1/traces",
+    {
+      bodyLimit: 1048576,
+      errorHandler(error, _req, reply) {
+        const status =
+          error instanceof Error && "statusCode" in error
+            ? error.statusCode
+            : 500;
+        if (status === 413)
+          return reply.code(413).send({ code: 8, message: "Batch too large" });
+        if (status === 400 || status === 415)
+          return reply
+            .code(status)
+            .send({ code: 3, message: "Invalid JSON export" });
+        return reply.code(500).send({ code: 13, message: "Storage failure" });
+      },
+    },
+    async (req, reply) => {
+      if (
+        req.headers["content-type"]?.split(";")[0].trim().toLowerCase() !==
+          "application/json" ||
+        (req.headers["content-encoding"] ?? "identity") !== "identity"
+      )
+        return reply
+          .code(415)
+          .send({ code: 3, message: "Expected uncompressed JSON" });
+      const spans = decode(req.body);
+      if (spans === 400)
+        return reply.code(400).send({ code: 3, message: "Invalid span batch" });
+      if (spans === 413)
+        return reply.code(413).send({ code: 8, message: "Batch too large" });
+      await store.save(projects.get(req)!, spans);
+      return {};
+    },
   );
   app.get("/api/v1/traces", async (req) => ({
     traces: await store.list(projects.get(req)!),

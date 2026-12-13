@@ -11,3 +11,5 @@
 Milestone completion requires executable acceptance tests, not just docs.
 
 M1 storage and authenticated reads are staged on `codex/trace-store`. See [ADR 0002](decisions/0002-trace-ingest.md) for limits and acceptance tests.
+
+PR #6 passed CI. The dependent `codex/otlp-explorer` change adds JSON ingest and trace inspection. Playwright verified the synthetic JS SDK example against the receiver locally. Production use remains out of scope.
