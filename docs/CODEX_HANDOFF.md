@@ -193,3 +193,14 @@ For a first useful slice, implement Markdown/JSON comparison plus boolean, categ
 - Promptfoo: https://github.com/promptfoo/promptfoo
 
 Check current licensing, API compatibility, activity and source documentation before reusing code or relying on feature descriptions.
+
+## Team and continuous delivery
+
+PR #7 passed CI at 6985c98 including SDK browser acceptance.
+See AGENTS.md for specialist delegation and CONTRIBUTING.md for verification.
+The delivery branch tests extracted candidates, then uploads source,
+revision and checksum. Review #1, #6 and #7 in order before the delivery PR.
+No merge or deployment approval has been given. Auto-merge was disabled
+at inspection. Check required branch rules separately before enabling it.
+Next independent slices are M2 immutable dataset snapshots and versioned
+PostgreSQL migrations with parity tests against the pilot store.

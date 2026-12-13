@@ -14,7 +14,9 @@
     "build": "npm run build --workspaces --if-present",
     "lint": "eslint . --max-warnings 0 && prettier --check \"apps/*/src/**/*.{ts,tsx}\"",
     "format": "prettier --write \"apps/*/src/**/*.{ts,tsx}\"",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "smoke": "node scripts/smoke.mjs",
+    "verify": "npm run lint && npm run typecheck && npm test && npm run build && npm run smoke && npm run e2e"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
