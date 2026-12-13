@@ -1,21 +1,27 @@
 # Evaluation Framework
 
-An open-source-first workbench for AI observability, versioned datasets, automated and human evaluations, reproducible experiments, and statistical analysis.
+Open-source-first workbench for AI observability, human and automated evaluation, and statistically defensible experiments.
 
-> Early development. No production deployment or security guarantees yet.
+**Status:** early scaffold, not production-ready.
 
-## Vision
+## Quick start
 
-Bring together OpenTelemetry-based tracing, schema-driven human review, and statistically defensible AI comparisons in one self-hostable platform.
+Requires Node.js 22+ and npm.
 
-## Architecture
+```sh
+npm install
+npm run dev
+```
 
-A TypeScript-first modular monolith with a web UI, API, background workers, PostgreSQL, and an optional Python statistical service. See [`docs/architecture/overview.md`](docs/architecture/overview.md) and the [initial roadmap](docs/roadmap.md).
+- Web: http://localhost:3000
+- API: http://localhost:4000/health
 
-## Development
+```sh
+npm run typecheck
+npm test
+npm run build
+```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). The first milestone establishes the workspace, code quality checks, and a minimal runnable API and web application.
+The first milestone is intentionally lightweight. Persistence, authentication, tracing, and evaluation workflows remain upcoming work.
 
-## Status
-
-Bootstrap in progress. Source code and CI checks are introduced by reviewable pull requests; do not assume passing CI or deployed services until verified.
+Read [architecture](docs/architecture/overview.md), [roadmap](docs/roadmap.md), and [contribution guidelines](CONTRIBUTING.md).
