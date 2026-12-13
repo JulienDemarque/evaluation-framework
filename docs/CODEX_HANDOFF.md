@@ -31,9 +31,9 @@ Do **not** embed or fork Phoenix, Langfuse or Label Studio as a product dependen
 - Repository: https://github.com/JulienDemarque/evaluation-framework (public).
 - Default branch: `main`.
 - Initial scaffold branch: `chore/m0-foundation`; draft PR: https://github.com/JulienDemarque/evaluation-framework/pull/1.
-- Initial PR CI was checked and completed successfully on commit `405a301a9e910cd1efa4e6fca33584aa173d80d6` **before this handoff update**; recheck CI after new commits.
-- Existing scaffold: npm workspaces, Next.js 15/React 19 web app, Fastify 5 API health route, Vitest API unit test, GitHub Actions CI, ADR, roadmap and CONTRIBUTING.
-- **Not yet built:** persistence, auth, telemetry, SDK, evaluator engine, annotation engine, review queues, experiment workflow, statistical service and deployment.
+- PR #1 passed GitHub Actions at 9b8616b. Awaiting review and approval.
+- codex/trace-store adds project keys, embedded PostgreSQL and authenticated list/detail reads. See ADR 0002. Synthetic data only.
+- Next implement OTLP JSON ingestion, then the explorer. Evaluation and review workflows remain planned.
 - Issues: [OTLP ingestion #2](https://github.com/JulienDemarque/evaluation-framework/issues/2), [dataset/evaluator domain #3](https://github.com/JulienDemarque/evaluation-framework/issues/3), [annotation engine #4](https://github.com/JulienDemarque/evaluation-framework/issues/4), [statistics #5](https://github.com/JulienDemarque/evaluation-framework/issues/5).
 - The scaffold uses `npm`, **not pnpm**, although pnpm/Turborepo had been considered. Avoid switching package managers without a specific reason and migration plan.
 - PR #1 includes the lockfile, ESLint and Prettier. Use Node 22 and npm ci.
@@ -125,9 +125,9 @@ For a first useful slice, implement Markdown/JSON comparison plus boolean, categ
 - [ ] Review/merge draft PR #1 only after checks pass and approval.
 
 ### M1 — Observability
-- [ ] Project-scoped auth/API keys and data isolation.
+- [x] Project-scoped auth/API keys and data isolation.
 - [ ] OTLP/HTTP ingestion with resource/span mapping, batch limits, error handling.
-- [ ] PostgreSQL trace/span schema and a retention/redaction strategy.
+- [x] PostgreSQL trace/span schema and a retention/redaction strategy.
 - [ ] Trace explorer UI with filtering and span drilldown.
 - [ ] Integration test using synthetic OTLP payloads.
 
