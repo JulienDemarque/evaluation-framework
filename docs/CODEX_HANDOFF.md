@@ -132,9 +132,9 @@ For a first useful slice, implement Markdown/JSON comparison plus boolean, categ
 - [x] Integration test using synthetic OTLP payloads.
 
 ### M2 — Evaluations, datasets, experiments
-- [ ] Immutable dataset versions and import/export.
-- [ ] Evaluator definition/version contracts and deterministic evaluator.
-- [ ] Async runner, failure/retry and provenance model.
+- [x] Immutable dataset versions and import/export.
+- [x] Evaluator definition/version contracts and deterministic evaluator (exact JSON v1).
+- [x] Async runner, failure/retry and provenance model (in memory).
 - [ ] LLM judge integration, structured response validation and cost metadata.
 - [ ] Experiment run results and per-item comparisons.
 
@@ -204,3 +204,11 @@ No merge or deployment approval has been given. Auto-merge was disabled
 at inspection. Check required branch rules separately before enabling it.
 Next independent slices are M2 immutable dataset snapshots and versioned
 PostgreSQL migrations with parity tests against the pilot store.
+
+## M2 domain slice
+
+PR #8 passed CI on 0fd8e98 including archive verification and upload.
+The evaluation-domain branch implements issue #3 in apps/api/src/domain.
+See ADR 0003. Run the focused tests before changing serialization or scoring.
+Next add persistence with project-scoped uniqueness and a migration path.
+Keep real data disabled. Approval for merges and deployments remains outstanding.
