@@ -36,7 +36,7 @@ Do **not** embed or fork Phoenix, Langfuse or Label Studio as a product dependen
 - **Not yet built:** persistence, auth, telemetry, SDK, evaluator engine, annotation engine, review queues, experiment workflow, statistical service and deployment.
 - Issues: [OTLP ingestion #2](https://github.com/JulienDemarque/evaluation-framework/issues/2), [dataset/evaluator domain #3](https://github.com/JulienDemarque/evaluation-framework/issues/3), [annotation engine #4](https://github.com/JulienDemarque/evaluation-framework/issues/4), [statistics #5](https://github.com/JulienDemarque/evaluation-framework/issues/5).
 - The scaffold uses `npm`, **not pnpm**, although pnpm/Turborepo had been considered. Avoid switching package managers without a specific reason and migration plan.
-- The current repo has no committed lockfile; this is an immediate reproducibility gap.
+- PR #1 includes the lockfile, ESLint and Prettier. Use Node 22 and npm ci.
 
 ## Technology direction (initial decisions, subject to ADRs)
 
@@ -113,15 +113,15 @@ For a first useful slice, implement Markdown/JSON comparison plus boolean, categ
 
 ## Milestones and exit criteria
 
-### M0 — Foundation (active)
+### M0 — Foundation (review pending)
 - [x] Public GitHub repository and README.
 - [x] Next.js/Fastify initial scaffolds and health route.
 - [x] Initial CI workflow and minimal API test; original PR CI verified successful.
 - [x] Architecture overview, ADR, roadmap and AGENTS instructions.
-- [ ] Commit and enforce a reproducible npm lockfile; prefer `npm ci` in CI.
-- [ ] Verify local instructions, tests and build after latest changes.
-- [ ] Add basic formatting/lint rules and a genuine lint check (not `next lint --help`).
-- [ ] Add API contract conventions and security baseline.
+- [x] Commit and enforce a reproducible npm lockfile; prefer `npm ci` in CI.
+- [x] Verify local instructions, tests and build after latest changes.
+- [x] Add basic formatting/lint rules and a genuine lint check (not `next lint --help`).
+- [x] Add API contract conventions and security baseline.
 - [ ] Review/merge draft PR #1 only after checks pass and approval.
 
 ### M1 — Observability

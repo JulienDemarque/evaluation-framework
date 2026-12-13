@@ -4,10 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "next dev -p 3000",
+    "dev": "next dev -H 127.0.0.1 -p ${WEB_PORT:-3000}",
     "build": "next build",
-    "typecheck": "tsc --noEmit",
-    "lint": "next lint --help"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "next": "^15.3.0",

@@ -9,7 +9,7 @@ Open-source-first workbench for AI observability, human and automated evaluation
 Requires Node.js 22+ and npm.
 
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
@@ -17,6 +17,7 @@ npm run dev
 - API: http://localhost:4000/health
 
 ```sh
+npm run lint
 npm run typecheck
 npm test
 npm run build

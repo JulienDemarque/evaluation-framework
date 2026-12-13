@@ -4,5 +4,11 @@ export const metadata = {
   description: "AI evaluation and experimentation platform",
 };
 export default function RootLayout({ children }: { children: ReactNode }) {
-  return <html lang="en"><body style={{ fontFamily: "system-ui, sans-serif", margin: 0 }}>{children}</body></html>;
+  return (
+    <html lang="en">
+      <body style={{ fontFamily: "system-ui, sans-serif", margin: 0 }}>
+        {children}
+      </body>
+    </html>
+  );
 }
