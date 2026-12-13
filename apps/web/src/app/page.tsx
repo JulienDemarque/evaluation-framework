@@ -1,26 +1,159 @@
+"use client";
+import { useRef, useState } from "react";
+import "./traces.css";
+
+type Trace = { traceId: string; spanCount: number };
+type Span = {
+  name: string;
+  service: string;
+  spanId: string;
+  parentSpanId?: string;
+  status: number;
+  startTimeUnixNano: string;
+  endTimeUnixNano: string;
+};
 export default function Home() {
+  const [key, setKey] = useState("");
+  const [filter, setFilter] = useState("");
+  const [rows, setRows] = useState<Trace[]>([]);
+  const [detail, setDetail] = useState<{
+    id: string;
+    spans: Span[];
+    truncated: boolean;
+  }>();
+  const [message, setMessage] = useState("");
+  const current = useRef<AbortController | null>(null);
+  async function load(id = "") {
+    current.current?.abort();
+    const controller = new AbortController();
+    current.current = controller;
+    setMessage("Loading…");
+    setDetail(undefined);
+    if (!id) setRows([]);
+    try {
+      const res = await fetch("/api/traces" + (id ? "?id=" + id : ""), {
+        headers: { Authorization: "Bearer " + key },
+        signal: controller.signal,
+        cache: "no-store",
+      });
+      if (!res.ok)
+        throw new Error(
+          res.status === 401
+            ? "Check your project key."
+            : res.status === 404
+              ? "Trace unavailable."
+              : "Trace service unavailable.",
+        );
+      const data = await res.json();
+      if (controller.signal.aborted) return;
+      if (id) setDetail({ ...data, id });
+      else setRows(data.traces);
+      setMessage(
+        !id && !data.traces.length
+          ? "No traces yet. Send a synthetic batch."
+          : "",
+      );
+    } catch (error) {
+      if (!controller.signal.aborted)
+        setMessage(error instanceof Error ? error.message : "Request failed.");
+    }
+  }
+  const visible = rows.filter((row) =>
+    row.traceId.includes(filter.trim().toLowerCase()),
+  );
   return (
-    <main style={{ maxWidth: 900, margin: "80px auto", padding: "0 24px" }}>
-      <p style={{ color: "#64748b" }}>Evaluation Framework · Pre-alpha</p>
-      <h1>Measure, review, and improve AI systems.</h1>
+    <main>
+      <header>
+        Evaluation Framework <small>LOCAL PILOT</small>
+      </header>
+      <h1>Trace explorer</h1>
       <p>
-        Trace behavior, evaluate experiments, collect human judgments, and
-        analyze results.
+        Inspect the 100 most recent traces in a project. Use synthetic data
+        only.
       </p>
-      <section aria-label="Planned modules">
-        <h2>Building blocks</h2>
-        <ul>
-          <li>Observability and traces</li>
-          <li>Versioned datasets</li>
-          <li>Automated and human evaluation</li>
-          <li>Reproducible experiments</li>
-          <li>Statistical analysis</li>
-        </ul>
-      </section>
-      <p>
-        Foundation milestone underway. Features listed here are planned, not yet
-        implemented.
-      </p>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void load();
+        }}
+      >
+        <input
+          aria-label="Project key"
+          placeholder="Project key"
+          type="password"
+          autoComplete="off"
+          required
+          value={key}
+          onChange={(e) => {
+            current.current?.abort();
+            setKey(e.target.value);
+            setRows([]);
+            setFilter("");
+            setMessage("");
+            setDetail(undefined);
+          }}
+        />
+        <button>Load traces</button>
+      </form>
+      <p role="status">{message}</p>
+      {rows.length > 0 && (
+        <div className="panes">
+          <section>
+            <input
+              aria-label="Filter by trace ID"
+              placeholder="Filter by trace ID"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+            />
+            {!visible.length && <p>No matching traces.</p>}
+            {visible.map((row) => (
+              <button
+                className="trace"
+                key={row.traceId}
+                aria-pressed={detail?.id === row.traceId}
+                onClick={() => void load(row.traceId)}
+              >
+                <code>{row.traceId}</code>
+                <br />
+                {row.spanCount} {row.spanCount === 1 ? "span" : "spans"}
+              </button>
+            ))}
+          </section>
+          <section>
+            {detail ? (
+              <>
+                <h2>Span details</h2>
+                <code>{detail.id}</code>
+                {detail.truncated && <p>Showing the first 1,000 spans.</p>}
+                {detail.spans.map((s) => (
+                  <details key={s.spanId}>
+                    <summary>
+                      {s.service} / {s.name} ·{" "}
+                      {["Unset", "OK", "Error"][s.status]}
+                    </summary>
+                    <p>
+                      Span <code>{s.spanId}</code>
+                    </p>
+                    <p>
+                      Parent <code>{s.parentSpanId || "Root"}</code>
+                    </p>
+                    <p>
+                      Duration{" "}
+                      {(
+                        BigInt(s.endTimeUnixNano) - BigInt(s.startTimeUnixNano)
+                      ).toString()}{" "}
+                      ns
+                    </p>
+                    <p>Start {s.startTimeUnixNano} ns since epoch</p>
+                  </details>
+                ))}
+              </>
+            ) : (
+              <p>Select a trace to inspect its spans.</p>
+            )}
+          </section>
+        </div>
+      )}
     </main>
   );
 }

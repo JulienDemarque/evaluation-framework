@@ -23,3 +23,7 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+      - name: Browser acceptance
+        run: |
+          npx playwright install --with-deps --only-shell chromium
+          npm run e2e

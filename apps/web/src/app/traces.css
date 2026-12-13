@@ -1,0 +1,93 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  background: #f6f8fa;
+  color: #182e42;
+}
+main {
+  max-width: 1080px;
+  margin: auto;
+  padding: 36px 5%;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 650;
+  border-bottom: 1px solid #ccd9de;
+  padding-bottom: 20px;
+}
+small {
+  color: #016d62;
+  letter-spacing: 0.1em;
+}
+h1 {
+  margin: 48px 0 0;
+  font-size: clamp(2rem, 5vw, 3rem);
+  letter-spacing: -0.04em;
+}
+p {
+  color: #475c6f;
+  line-height: 1.6;
+}
+form,
+.panes {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+button,
+input {
+  border-radius: 7px;
+  padding: 12px;
+  font: inherit;
+}
+button {
+  background: #076959;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+input {
+  border: 1px solid #acbcc8;
+  min-width: 0;
+  width: 100%;
+}
+form input {
+  max-width: 340px;
+}
+section {
+  flex: 1 1 320px;
+  background: white;
+  padding: 20px;
+  border: 1px solid #dce4e8;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+section + section {
+  flex-grow: 2;
+}
+.trace {
+  background: white;
+  color: #324c62;
+  text-align: left;
+  width: 100%;
+  margin-top: 6px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.trace:hover,
+.trace[aria-pressed="true"] {
+  background: #dff5ef;
+  color: #065749;
+}
+details {
+  margin-top: 16px;
+  border-top: 1px solid #dae4eb;
+  padding-top: 16px;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+}

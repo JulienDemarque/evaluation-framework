@@ -33,7 +33,7 @@ Do **not** embed or fork Phoenix, Langfuse or Label Studio as a product dependen
 - Initial scaffold branch: `chore/m0-foundation`; draft PR: https://github.com/JulienDemarque/evaluation-framework/pull/1.
 - PR #1 passed GitHub Actions at 9b8616b. Awaiting review and approval.
 - codex/trace-store adds project keys, embedded PostgreSQL and authenticated list/detail reads. See ADR 0002. Synthetic data only.
-- Next implement OTLP JSON ingestion, then the explorer. Evaluation and review workflows remain planned.
+- PR #6 passed CI at c214a7c. codex/otlp-explorer adds uncompressed OTLP JSON ingestion and a browser-tested explorer. The browser test verifies examples/trace.mjs using the JS SDK. Next review the stacked PRs in order, then plan external PostgreSQL migrations. Evaluation and review workflows remain planned.
 - Issues: [OTLP ingestion #2](https://github.com/JulienDemarque/evaluation-framework/issues/2), [dataset/evaluator domain #3](https://github.com/JulienDemarque/evaluation-framework/issues/3), [annotation engine #4](https://github.com/JulienDemarque/evaluation-framework/issues/4), [statistics #5](https://github.com/JulienDemarque/evaluation-framework/issues/5).
 - The scaffold uses `npm`, **not pnpm**, although pnpm/Turborepo had been considered. Avoid switching package managers without a specific reason and migration plan.
 - PR #1 includes the lockfile, ESLint and Prettier. Use Node 22 and npm ci.
@@ -124,12 +124,12 @@ For a first useful slice, implement Markdown/JSON comparison plus boolean, categ
 - [x] Add API contract conventions and security baseline.
 - [ ] Review/merge draft PR #1 only after checks pass and approval.
 
-### M1 — Observability
+### M1 — Observability (local synthetic pilot, pending review)
 - [x] Project-scoped auth/API keys and data isolation.
-- [ ] OTLP/HTTP ingestion with resource/span mapping, batch limits, error handling.
+- [x] OTLP/HTTP ingestion with resource/span mapping, batch limits, error handling.
 - [x] PostgreSQL trace/span schema and a retention/redaction strategy.
-- [ ] Trace explorer UI with filtering and span drilldown.
-- [ ] Integration test using synthetic OTLP payloads.
+- [x] Trace explorer UI with filtering and span drilldown.
+- [x] Integration test using synthetic OTLP payloads.
 
 ### M2 — Evaluations, datasets, experiments
 - [ ] Immutable dataset versions and import/export.
