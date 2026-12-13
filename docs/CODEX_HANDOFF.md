@@ -1,0 +1,195 @@
+# Codex project handoff — Evaluation Framework
+
+_Last updated: 2026-12-13. This document is the working plan, not evidence of implemented features._
+
+## Mission
+
+Build an independent, open-source-first, self-hostable platform combining:
+
+1. **AI observability:** OpenTelemetry-compatible tracing, span/session inspection, latency, token usage, cost and failure analysis.
+2. **Evaluation:** LLM-as-judge, code-based and human evaluators using common, provenance-preserving result contracts.
+3. **Versioned datasets and experiments:** reproducible benchmark inputs, variants, evaluator versions, per-item results, comparison across runs.
+4. **Flexible human review:** Label Studio-style declarative UI configuration, extensible React widget registry, review queues, adjudication and ground-truth curation.
+5. **Statistical analysis:** confidence intervals, paired hypothesis tests, effect sizes, multiple-testing adjustment, annotator agreement and judge calibration.
+6. **Automation:** scheduled/triggered evaluation, escalation of uncertain cases to people, regression gates and reusable SDKs.
+
+Do **not** embed or fork Phoenix, Langfuse or Label Studio as a product dependency in the initial implementation. Study their models, UX and protocols; reuse permissively licensed libraries and standards when beneficial. Aim for a platform for scientifically defensible AI experimentation, not just another tracing dashboard.
+
+## Product principles
+
+- Favor correctness, reproducibility and transparent statistical assumptions over dashboard aesthetics.
+- Separate task data, presentation schema and annotation output schema.
+- Treat human reviewers as asynchronous evaluators, but preserve reviewer identity, revisions and adjudication history.
+- Preserve individual experiment outcomes and pairing; aggregated metrics alone are insufficient.
+- Never allow untrusted UI schemas to execute arbitrary JS. Render registered, validated widgets.
+- Support self-hosting, privacy controls, project isolation and documented data retention.
+- Ship vertical slices with runnable tests instead of broad incomplete scaffolding.
+- Keep scope incremental. Do not introduce complex distributed systems without measured need.
+
+## Confirmed repository status at handoff
+
+- Repository: https://github.com/JulienDemarque/evaluation-framework (public).
+- Default branch: `main`.
+- Initial scaffold branch: `chore/m0-foundation`; draft PR: https://github.com/JulienDemarque/evaluation-framework/pull/1.
+- Initial PR CI was checked and completed successfully on commit `405a301a9e910cd1efa4e6fca33584aa173d80d6` **before this handoff update**; recheck CI after new commits.
+- Existing scaffold: npm workspaces, Next.js 15/React 19 web app, Fastify 5 API health route, Vitest API unit test, GitHub Actions CI, ADR, roadmap and CONTRIBUTING.
+- **Not yet built:** persistence, auth, telemetry, SDK, evaluator engine, annotation engine, review queues, experiment workflow, statistical service and deployment.
+- Issues: [OTLP ingestion #2](https://github.com/JulienDemarque/evaluation-framework/issues/2), [dataset/evaluator domain #3](https://github.com/JulienDemarque/evaluation-framework/issues/3), [annotation engine #4](https://github.com/JulienDemarque/evaluation-framework/issues/4), [statistics #5](https://github.com/JulienDemarque/evaluation-framework/issues/5).
+- The scaffold uses `npm`, **not pnpm**, although pnpm/Turborepo had been considered. Avoid switching package managers without a specific reason and migration plan.
+- PR #1 includes the lockfile, ESLint and Prettier. Use Node 22 and npm ci.
+
+## Technology direction (initial decisions, subject to ADRs)
+
+| Concern | Initial choice | Rationale |
+| --- | --- | --- |
+| Language | TypeScript-first | Shared contracts and engineering velocity |
+| Structure | Modular monolith, npm workspaces | Simplify iteration and deployability |
+| Web | Next.js, React, TypeScript | Product UI and composable reviewer widgets |
+| API | Fastify + OpenAPI eventually | Clear service boundary and SDK generation |
+| Data | PostgreSQL, Drizzle | Durable transactional entities |
+| Async work | BullMQ + Redis, when needed | Retryable background evaluations |
+| Trace ingestion | OTLP/HTTP first | Interoperability with existing clients |
+| Artifacts | S3-compatible storage later | Source docs, attachments, evaluation assets |
+| LLM providers | Vercel AI SDK adapter | Structured eval runners without provider lock-in |
+| Statistics | Python SciPy/statsmodels optional service | Mature methods and testable reference implementations |
+| Visualization | ECharts/Plotly later | Confidence intervals and analytical drilldowns |
+| Test & CI | Vitest, Playwright, GitHub Actions | Automated regressions |
+| Infra | Docker Compose initially, K8s-compatible later | Low operational overhead |
+
+Do not add ClickHouse, Kafka, microservices, Terraform or Kubernetes solely to mirror another platform. Investigate alternatives based on actual volumes, data model and deployment requirements.
+
+## Domain model to design
+
+- `Organization`, `Project`, `Membership`, `APIKey` and scoped permissions.
+- `Trace`, `Span`, `Session`, metadata/attributes, redaction and provenance.
+- `Dataset`, immutable `DatasetVersion`, `DatasetItem`.
+- `Experiment`, `ExperimentRun`, `RunItem` with input/output snapshots and configuration.
+- `Evaluator`, immutable `EvaluatorVersion` with type (human, llm, code), input/output schemas and execution configuration.
+- `EvaluationTask` and `EvaluationResult` with target, provenance, timestamps, revisions, failure/retry state and reviewer identity where applicable.
+- `ReviewQueue`, assignment, reviewer, adjudication, audit events.
+- `ReviewUISchema` versioned independently from `TaskSchema` and `AnnotationSchema`.
+- `Analysis` containing input run versions, method version, parameters, assumptions and result artifacts.
+
+Versioning and reliable IDs matter more than prematurely building all tables. Each milestone should introduce only the entities it uses.
+
+## Human review system
+
+Build a schema-driven renderer with a validated component registry rather than copying Label Studio XML. Compose from components such as columns/tabs, markdown, JSON, text, table, code, chat transcript, trace tree, retrieved chunks, image/PDF, comparison/diff, rating, boolean, category, free-text, highlight and later bounding boxes/audio/video.
+
+Example conceptual interface:
+
+```json
+{
+  "type": "columns",
+  "children": [
+    { "type": "markdown", "source": "$task.reference" },
+    {
+      "type": "stack",
+      "children": [
+        { "type": "markdown", "source": "$task.generatedAnswer" },
+        { "type": "rating", "name": "correctness", "scale": 5 },
+        { "type": "boolean", "name": "hallucination" },
+        { "type": "text-area", "name": "correctedAnswer" }
+      ]
+    }
+  ]
+}
+```
+
+**Important:** source bindings above are illustrative, not a finalized schema. Define versioning, validations, widget props, conditional rules, keyboard accessibility and security assumptions before implementing arbitrary schema types.
+
+For a first useful slice, implement Markdown/JSON comparison plus boolean, categorical, rating and correction text annotations. Add PDF and complex multimodal widgets after the persistence and review experience are reliable.
+
+## Statistical requirements
+
+- Distinguish paired vs independent observations.
+- Pair comparisons on identical dataset item IDs and freeze dataset/variant versions.
+- Methods initially: descriptive metrics, bootstrap confidence intervals and paired binary correctness comparison (McNemar where appropriate).
+- Next: paired differences for numerical scores, effect sizes, permutation/Wilcoxon tests, multiple-comparison corrections.
+- Annotator agreement: Cohen's kappa, Fleiss' kappa or Krippendorff's alpha as appropriate to data type and design.
+- LLM judge calibration: confusion matrix, precision/recall, Brier score and calibration plots when applicable.
+- Track missing judgments, sampling selection, repeated annotation and non-independence; do not claim significance without stating assumptions.
+- Validate statistical procedures against known fixtures or trusted libraries; include unit tests for edge cases.
+
+## Milestones and exit criteria
+
+### M0 — Foundation (review pending)
+- [x] Public GitHub repository and README.
+- [x] Next.js/Fastify initial scaffolds and health route.
+- [x] Initial CI workflow and minimal API test; original PR CI verified successful.
+- [x] Architecture overview, ADR, roadmap and AGENTS instructions.
+- [x] Commit and enforce a reproducible npm lockfile; prefer `npm ci` in CI.
+- [x] Verify local instructions, tests and build after latest changes.
+- [x] Add basic formatting/lint rules and a genuine lint check (not `next lint --help`).
+- [x] Add API contract conventions and security baseline.
+- [ ] Review/merge draft PR #1 only after checks pass and approval.
+
+### M1 — Observability
+- [ ] Project-scoped auth/API keys and data isolation.
+- [ ] OTLP/HTTP ingestion with resource/span mapping, batch limits, error handling.
+- [ ] PostgreSQL trace/span schema and a retention/redaction strategy.
+- [ ] Trace explorer UI with filtering and span drilldown.
+- [ ] Integration test using synthetic OTLP payloads.
+
+### M2 — Evaluations, datasets, experiments
+- [ ] Immutable dataset versions and import/export.
+- [ ] Evaluator definition/version contracts and deterministic evaluator.
+- [ ] Async runner, failure/retry and provenance model.
+- [ ] LLM judge integration, structured response validation and cost metadata.
+- [ ] Experiment run results and per-item comparisons.
+
+### M3 — Human review
+- [ ] Declarative UI schema and React renderer.
+- [ ] Task queue, reviewer assignment and audit history.
+- [ ] Persist multi-reviewer annotations, corrections and adjudication.
+- [ ] End-to-end RAG answer review journey.
+
+### M4 — Statistical analysis
+- [ ] Reproducible analysis contract and stored analysis runs.
+- [ ] Paired metrics and uncertainty intervals.
+- [ ] Human agreement and model-vs-human judge alignment.
+- [ ] Segment-level plots, failure exploration and appropriate caveats.
+
+### M5 — Integrated workflows
+- [ ] Escalation from evaluator uncertainty to review.
+- [ ] Human-labeled gold sets feed future evaluation.
+- [ ] CI quality gates, reporting and export.
+- [ ] RBAC, performance, robust recovery and operational safeguards.
+
+### M6 — Public alpha
+- [ ] Security review and threat model.
+- [ ] Developer docs, SDK quickstart and examples.
+- [ ] Self-hosted deployment playbook and operational monitoring.
+- [ ] Load/reliability tests and release process.
+
+## Codex first-session execution plan
+
+1. **Inspect state:** read `AGENTS.md`, this handoff, `docs/architecture/overview.md`, `docs/roadmap.md`, existing source, CI, and PR #1. Inspect status, CI and existing changes before editing. Do not assume this document is newer than repository state.
+2. **Finish M0:** create a committed lockfile (`npm install`), migrate CI to `npm ci`, replace the placeholder `lint` script with real ESLint checks, run tests/typechecks/build, fix any problems, and add basic developer instructions. Keep the change small.
+3. **Review CI:** verify the workflow for the new commit, report exact pass/fail outcomes. Work in a branch and PR; do not silently merge.
+4. **Design M1 vertical slice:** inspect OTLP/HTTP specs and current OpenTelemetry conventions; write an ADR for ingest storage/API/auth and a concrete acceptance-test plan. Avoid overengineering.
+5. **Implement M1 incrementally:** first persist a synthetic trace and query it through an authenticated API, then add ingestion and a minimal trace explorer. Ensure tenant boundaries before accepting sensitive data.
+6. **Maintain state:** update this handoff/roadmap and issues after each material milestone; identify blocking user decisions or permissions only when genuinely necessary.
+
+### Explicit operating instructions
+
+- You are the lead engineering agent for this repository. Break large work into independently reviewable steps; delegate only when suitable agent tooling is actually available.
+- Do not claim a background team or CI/CD system is operating unless actually configured.
+- Write small PRs with tests and acceptance criteria. No silent production deployments, paid resource provisioning, or third-party credential collection.
+- Default product decisions: open-source-first, TypeScript-first, modular monolith, public code but no customer data.
+- Raise architectural trade-offs via ADRs. Prefer measured simplification to premature abstraction.
+- Keep user communication concise: accomplishments, test evidence, important trade-offs, next action.
+
+## Sources for further research
+
+- Phoenix: https://github.com/Arize-ai/phoenix
+- Langfuse: https://github.com/langfuse/langfuse
+- Label Studio: https://github.com/HumanSignal/label-studio
+- OpenTelemetry specification: https://opentelemetry.io/docs/specs/
+- Vercel AI SDK: https://ai-sdk.dev/
+- Argilla: https://github.com/argilla-io/argilla
+- Inspect AI: https://github.com/UKGovernmentBEIS/inspect_ai
+- Potato: https://github.com/davidjurgens/potato
+- Promptfoo: https://github.com/promptfoo/promptfoo
+
+Check current licensing, API compatibility, activity and source documentation before reusing code or relying on feature descriptions.

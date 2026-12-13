@@ -1,0 +1,11 @@
+# Roadmap
+
+- **M0 Foundation (PR #1, pending approval):** runnable web + API, quality CI, documented architecture, developer workflow. Acceptance: installation, typecheck, test, and build succeed in CI.
+- **M1 Observability:** OTLP ingestion, authenticated projects, trace explorer, retention policy and SDK example.
+- **M2 Evaluations:** versioned datasets, evaluators, async runs, evaluation provenance, experiment results.
+- **M3 Human review:** schema-based renderer, queues, assignment, audit history, adjudication.
+- **M4 Statistics:** paired comparisons, bootstrap intervals, multiple-testing corrections, annotator agreement.
+- **M5 Integrated workflows:** review escalation, CI quality gates, reproducible dashboards.
+- **M6 Public alpha:** security review, docs, scale and failure testing, deployment guides.
+
+Milestone completion requires executable acceptance tests, not just docs.
