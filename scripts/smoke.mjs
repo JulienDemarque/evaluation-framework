@@ -71,7 +71,11 @@ try {
   const api = await start(
     "apps/api",
     ["--import", "tsx", "src/server.ts"],
-    { TRACE_KEYS: JSON.stringify({ smoke: key }), TRACE_DIR: "memory://" },
+    {
+      TRACE_KEYS: JSON.stringify({ smoke: key }),
+      TRACE_DATABASE_URL: "",
+      TRACE_DIR: "memory://",
+    },
     "/health",
   );
   assert.deepEqual(await api.response.json(), {

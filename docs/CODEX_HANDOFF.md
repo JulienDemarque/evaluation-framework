@@ -31,9 +31,9 @@ Do **not** embed or fork Phoenix, Langfuse or Label Studio as a product dependen
 - Repository: https://github.com/JulienDemarque/evaluation-framework (public).
 - Default branch: `main`.
 - Initial scaffold branch: `chore/m0-foundation`; draft PR: https://github.com/JulienDemarque/evaluation-framework/pull/1.
-- PR #1 passed GitHub Actions at 9b8616b. Awaiting review and approval.
+- PR #1 passed GitHub Actions at 9b8616b. Merged at 502bd86 after independent review.
 - codex/trace-store adds project keys, embedded PostgreSQL and authenticated list/detail reads. See ADR 0002. Synthetic data only.
-- PR #6 passed CI at c214a7c. codex/otlp-explorer adds uncompressed OTLP JSON ingestion and a browser-tested explorer. The browser test verifies examples/trace.mjs using the JS SDK. Next review the stacked PRs in order, then plan external PostgreSQL migrations. Evaluation and review workflows remain planned.
+- PR #6 passed CI at c214a7c. codex/otlp-explorer adds uncompressed OTLP JSON ingestion and a browser-tested explorer. The browser test verifies examples/trace.mjs using the JS SDK. PR #9 adds in-memory evaluation. Durable experiments and human review remain planned.
 - Issues: [OTLP ingestion #2](https://github.com/JulienDemarque/evaluation-framework/issues/2), [dataset/evaluator domain #3](https://github.com/JulienDemarque/evaluation-framework/issues/3), [annotation engine #4](https://github.com/JulienDemarque/evaluation-framework/issues/4), [statistics #5](https://github.com/JulienDemarque/evaluation-framework/issues/5).
 - The scaffold uses `npm`, **not pnpm**, although pnpm/Turborepo had been considered. Avoid switching package managers without a specific reason and migration plan.
 - PR #1 includes the lockfile, ESLint and Prettier. Use Node 22 and npm ci.
@@ -113,7 +113,7 @@ For a first useful slice, implement Markdown/JSON comparison plus boolean, categ
 
 ## Milestones and exit criteria
 
-### M0 — Foundation (review pending)
+### M0 — Foundation (merged)
 - [x] Public GitHub repository and README.
 - [x] Next.js/Fastify initial scaffolds and health route.
 - [x] Initial CI workflow and minimal API test; original PR CI verified successful.
@@ -122,7 +122,7 @@ For a first useful slice, implement Markdown/JSON comparison plus boolean, categ
 - [x] Verify local instructions, tests and build after latest changes.
 - [x] Add basic formatting/lint rules and a genuine lint check (not `next lint --help`).
 - [x] Add API contract conventions and security baseline.
-- [ ] Review/merge draft PR #1 only after checks pass and approval.
+- [x] Review and merge PR #1 after successful checks and approval.
 
 ### M1 — Observability (local synthetic pilot, pending review)
 - [x] Project-scoped auth/API keys and data isolation.
@@ -200,10 +200,10 @@ PR #7 passed CI at 6985c98 including SDK browser acceptance.
 See AGENTS.md for specialist delegation and CONTRIBUTING.md for verification.
 The delivery branch tests extracted candidates, then uploads source,
 revision and checksum. Review #1, #6 and #7 in order before the delivery PR.
-No merge or deployment approval has been given. Auto-merge was disabled
-at inspection. Check required branch rules separately before enabling it.
-Next independent slices are M2 immutable dataset snapshots and versioned
-PostgreSQL migrations with parity tests against the pilot store.
+Only merge after successful checks and independent agent review on the
+current revision. Respect any active hold from the owner. Production
+deployments, paid resources and destructive migrations require separate
+approval. Verify live GitHub settings before relying on automatic merging.
 
 ## M2 domain slice
 
@@ -211,4 +211,12 @@ PR #8 passed CI on 0fd8e98 including archive verification and upload.
 The evaluation-domain branch implements issue #3 in apps/api/src/domain.
 See ADR 0003. Run the focused tests before changing serialization or scoring.
 Next add persistence with project-scoped uniqueness and a migration path.
-Keep real data disabled. Approval for merges and deployments remains outstanding.
+PR #9 passed CI at e6f1069. Keep real data disabled.
+
+## Trace storage
+
+codex/postgres-store adds optional PostgreSQL with serialized, additive
+migration 1. See ADR 0004 and run bash scripts/test-postgres.sh separately
+from npm run verify. Use a dedicated database for synthetic traces only.
+The next M2 slice must persist datasets and run outcomes independently of
+the seven-day trace retention policy.

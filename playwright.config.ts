@@ -15,6 +15,7 @@ export default defineConfig({
       env: {
         PORT: "4311",
         TRACE_KEYS: JSON.stringify({ demo: key }),
+        TRACE_DATABASE_URL: "",
         TRACE_DIR: "memory://",
       },
     },

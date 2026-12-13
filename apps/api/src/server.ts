@@ -1,14 +1,30 @@
+import { openPostgresStore } from "./postgres.js";
 import { projectKeys } from "./routes.js";
 import { openStore } from "./store.js";
 import { buildApp } from "./app.js";
 
 const raw = process.env.TRACE_KEYS;
+async function configuredStore() {
+  const url = process.env.TRACE_DATABASE_URL;
+  if (
+    url === undefined ||
+    (url === "" && process.env.TRACE_DIR === "memory://")
+  )
+    return openStore(process.env.TRACE_DIR || ".trace-data");
+  if (process.env.TRACE_DIR)
+    throw new Error("Choose either TRACE_DATABASE_URL or TRACE_DIR");
+  try {
+    return await openPostgresStore(url);
+  } catch {
+    throw new Error("Trace database startup failed");
+  }
+}
 const app = buildApp(
   raw === undefined
     ? undefined
     : {
         keys: projectKeys(raw),
-        store: await openStore(process.env.TRACE_DIR || ".trace-data"),
+        store: await configuredStore(),
       },
 );
 for (const signal of ["SIGTERM", "SIGINT"])
