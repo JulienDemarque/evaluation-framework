@@ -40,3 +40,22 @@ outside source control. Require isolation tests, redaction and retention
 before accepting real data.
 
 If port 3000 is occupied, run `WEB_PORT=3100 npm run dev` and visit http://127.0.0.1:3100.
+
+## Release verification
+
+Use Node 22, stop local development servers and reserve ports 3311 and 4311.
+Run `npm ci`, `npx playwright install --only-shell chromium`, then
+`npm run verify`. Smoke tests start isolated production-mode processes
+before the browser suite starts Next development mode.
+
+CI builds and exercises the extracted source from `bash scripts/package.sh`.
+The package includes committed files only. Download the seven-day source
+artifact from a successful CI run. Compare revision.txt with the run's
+checkout SHA (a merge revision for PRs). In the extracted artifact run
+`shasum -a 256 -c evaluation-framework.tar.gz.sha256` before unpacking.
+Rebuild with Node 22 and npm ci. The checksum detects corruption and does
+not authenticate the publisher. Treat PR artifacts as untrusted previews.
+Only successful main builds are candidates for later manual promotion.
+For recovery, retrieve and verify a previously successful main artifact
+or rerun its workflow. Review database compatibility before any rollback.
+No job deploys, publishes a release or merges.

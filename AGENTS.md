@@ -21,3 +21,22 @@ Repository goal: self-hostable AI evaluation platform with observability, progra
 - Typecheck and build complete
 - Documentation updated
 - CI green and reviewable pull request
+
+## Engineering team
+
+The lead owns planning, integration, PRs, CI follow-through and the handoff.
+Use the role prompts in .cursor/agents/ when delegating. Pass their contents
+explicitly when native role discovery is unavailable. Assign nonoverlapping
+files, base revision, acceptance criteria and a return format. Keep work
+read-only for reviews. Run in waves within the session's worker limit.
+
+- Architect reviews changes to contracts, storage and ADRs.
+- SecOps reviews authorization, privacy, dependencies and workflow permissions.
+- QA covers failure paths and regression tests.
+- DevX verifies clean setup, scripts and contributor docs.
+- SRE verifies delivery, operational failure modes and recovery.
+
+For each PR record relevant roles, commands, findings and unresolved risks.
+Use a reviewer distinct from the author for sensitive changes. Agent reviews
+do not grant GitHub approval. Only the user may authorize merging, enabling
+auto-merge, deploying or provisioning paid infrastructure.
