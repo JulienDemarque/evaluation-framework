@@ -30,9 +30,9 @@ Do **not** embed or fork Phoenix, Langfuse or Label Studio as a product dependen
 
 - Repository: https://github.com/JulienDemarque/evaluation-framework (public).
 - Default branch: `main`.
-- PRs #1, #6, #7, #8 and #9 merged in order through 0552942.
+- PRs #1 and #6–11 merged through 4dd4700, including MIT licensing and CI gates.
 - The synthetic pilot includes project keys, OTLP JSON, trace inspection and the JS SDK example. Exact-match evaluation uses immutable dataset versions and preserves failed outcomes.
-- Check live PR status for PostgreSQL (#10), quality gates and MIT licensing (#11), and experiment history. Never infer merge status from a feature checkout.
+- Check live PR status for history (#12) and the judge adapter. Never infer merge status from a feature checkout.
 - Issues: [OTLP ingestion #2](https://github.com/JulienDemarque/evaluation-framework/issues/2), [dataset/evaluator domain #3](https://github.com/JulienDemarque/evaluation-framework/issues/3), [annotation engine #4](https://github.com/JulienDemarque/evaluation-framework/issues/4), [statistics #5](https://github.com/JulienDemarque/evaluation-framework/issues/5).
 - The scaffold uses `npm`, **not pnpm**, although pnpm/Turborepo had been considered. Avoid switching package managers without a specific reason and migration plan.
 - PR #1 includes the lockfile, ESLint and Prettier. Use Node 22 and npm ci.
@@ -134,7 +134,8 @@ For a first useful slice, implement Markdown/JSON comparison plus boolean, categ
 - [x] Immutable dataset versions and import/export.
 - [x] Evaluator definition/version contracts and deterministic evaluator (exact JSON v1).
 - [x] Async runner, failure/retry and provenance model (in memory).
-- [ ] LLM judge integration, structured response validation and cost metadata.
+- [x] Injected structured judge, response validation and cost estimates (synthetic adapter).
+- [ ] Real LLM provider integration with a mock transport and explicit cost controls.
 - [x] Experiment run results and per-item comparisons in the library.
 - [ ] Experiment comparison UI and resumable jobs.
 
@@ -210,5 +211,7 @@ migrations still require separate explicit approval.
 Migration 2 in the history branch adds project-scoped dataset versions and
 completed runs. Read ADRs 0003–0005 before modifying these contracts.
 DATA-02 and RUN-02 exercise reopen, isolation, duplicate IDs and retention.
-Next define stories for structured judge responses, usage and cost
-provenance with a synthetic adapter. Keep real data disabled.
+JUDGE-01 and JUDGE-02 exercise structured replies, evaluator versions,
+missing scores, usage and cost estimation. See ADR 0006. Next define
+provider transport and budget stories before implementing real integrations.
+Use local synthetic responses only and keep network inference disabled.

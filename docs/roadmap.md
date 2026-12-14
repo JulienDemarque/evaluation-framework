@@ -15,5 +15,5 @@ Milestone completion requires executable acceptance tests, not just docs.
 - M0 and the synthetic M1 pilot merged through #7. [ADR 0002](decisions/0002-trace-ingest.md) documents the limits.
 - PR #8 added delivery of tested source candidates. PR #9 added [exact-match runs](decisions/0003-evaluation-domain.md).
 - [PostgreSQL](decisions/0004-postgres.md) supports concurrent clients. [Experiment history](decisions/0005-experiment-history.md) preserves exact dataset versions and outcomes beyond trace expiry.
-- See [story acceptance](stories.json) for the eleven initial journeys. Require independent QA and 100% coverage of each application source file across statements, functions, lines and branches.
-- Next M2 work covers model judging, durable job recovery and experiment comparison UI.
+- See [story acceptance](stories.json) for the thirteen registered journeys. Require independent QA and 100% coverage of each application source file across statements, functions, lines and branches.
+- [Structured judgments](decisions/0006-structured-judge.md) support synthetic adapters. Remaining M2 work includes provider transport, durable job recovery and experiment comparison UI.
