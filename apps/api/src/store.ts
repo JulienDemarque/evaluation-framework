@@ -1,5 +1,6 @@
 import { PGlite } from "@electric-sql/pglite";
-import { drizzle } from "drizzle-orm/pglite";
+import type { NodePgDatabase } from "drizzle-orm/node-postgres";
+import { drizzle, type PgliteDatabase } from "drizzle-orm/pglite";
 import { sql } from "drizzle-orm";
 
 export interface Span {
@@ -15,18 +16,58 @@ export interface Span {
 
 export async function openStore(directory?: string, now = Date.now) {
   const client = new PGlite(directory);
-  const db = drizzle(client);
+  return createStore(drizzle(client), () => client.close(), now);
+}
+
+export async function createStore(
+  db: PgliteDatabase | NodePgDatabase,
+  close: () => Promise<void>,
+  now: () => number,
+  external = false,
+) {
   const cutoff = () => new Date(now() - 7 * 86400000).toISOString();
   const purge = () =>
     db.execute(sql`DELETE FROM spans WHERE received <= ${cutoff()}`);
   try {
-    await db.execute(sql`CREATE TABLE IF NOT EXISTS spans (
+    await db.transaction(async (tx) => {
+      // Serialize bootstrap before any DDL, even on a fresh database.
+      await tx.execute(sql`SELECT pg_advisory_xact_lock(473829,1)`);
+      if (external) {
+        await tx.execute(sql`CREATE SCHEMA IF NOT EXISTS eval_traces`);
+        const schema = await tx.execute<{ name: string }>(
+          sql`SELECT current_schema() AS name`,
+        );
+        if (schema.rows[0].name !== "eval_traces")
+          throw Error("Unexpected trace schema");
+      }
+      await tx.execute(sql`CREATE TABLE IF NOT EXISTS trace_migrations (
+        version integer PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())`);
+      const applied = await tx.execute<{ version: number }>(
+        sql`SELECT version FROM trace_migrations ORDER BY version`,
+      );
+      if (applied.rows.some((row) => row.version !== 1))
+        throw new Error("Unsupported trace schema");
+      if (!applied.rows.length) {
+        // Only the embedded pilot predates the version ledger.
+        if (external) {
+          const existing = await tx.execute(
+            sql`SELECT 1 WHERE to_regclass('eval_traces.spans') IS NOT NULL`,
+          );
+          if (existing.rows.length) throw Error("Unmanaged spans table");
+        }
+        await tx.execute(sql`CREATE TABLE IF NOT EXISTS spans (
  project text NOT NULL, trace text NOT NULL, id text NOT NULL,
  received timestamptz NOT NULL, data jsonb NOT NULL,
  PRIMARY KEY(project,trace,id))`);
+        await tx.execute(
+          sql`CREATE INDEX IF NOT EXISTS spans_received_idx ON spans(received)`,
+        );
+        await tx.execute(sql`INSERT INTO trace_migrations(version) VALUES (1)`);
+      }
+    });
     await purge();
   } catch (error) {
-    await client.close();
+    await close();
     throw error;
   }
   const timer = setInterval(() => {
@@ -36,7 +77,7 @@ export async function openStore(directory?: string, now = Date.now) {
   return {
     async close() {
       clearInterval(timer);
-      await client.close();
+      await close();
     },
     async save(project: string, spans: Span[]) {
       if (!spans.length) return;

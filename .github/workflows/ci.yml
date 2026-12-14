@@ -35,6 +35,9 @@ jobs:
       - name: Typecheck and test
         working-directory: candidate
         run: npm run typecheck && npm test
+      - name: PostgreSQL integration
+        working-directory: candidate
+        run: bash scripts/test-postgres.sh
       - name: Build and smoke test
         working-directory: candidate
         run: npm run build && npm run smoke

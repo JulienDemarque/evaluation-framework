@@ -49,3 +49,38 @@ it("persists, isolates and expires synthetic spans", async () => {
     await rm(dir, { recursive: true });
   }
 }, 30000);
+
+it("adopts the original pilot table and refuses a newer schema before purging", async () => {
+  const { PGlite } = await import("@electric-sql/pglite");
+  const dir = await mkdtemp(join(tmpdir(), "eval-upgrade-"));
+  try {
+    const legacy = new PGlite(dir);
+    await legacy.exec(`CREATE TABLE spans(project text NOT NULL, trace text NOT NULL, id text NOT NULL, received timestamptz NOT NULL, data jsonb NOT NULL, PRIMARY KEY(project,trace,id));
+ INSERT INTO spans VALUES('demo','trace','id',now(),'{"name":"before","startTimeUnixNano":"12"}')`);
+    await legacy.close();
+    const store = await openStore(dir);
+    try {
+      expect(await store.read("demo", "trace")).toEqual([
+        { name: "before", startTimeUnixNano: "12" },
+      ]);
+    } finally {
+      await store.close();
+    }
+    const newer = new PGlite(dir);
+    await newer.exec("INSERT INTO trace_migrations(version) VALUES(2)");
+    await newer.close();
+    await expect(
+      openStore(dir, () => Date.now() + 8 * 86400000),
+    ).rejects.toThrow("Unsupported trace schema");
+    const check = new PGlite(dir);
+    try {
+      expect((await check.query("SELECT project FROM spans")).rows).toEqual([
+        { project: "demo" },
+      ]);
+    } finally {
+      await check.close();
+    }
+  } finally {
+    await rm(dir, { recursive: true });
+  }
+}, 30000);

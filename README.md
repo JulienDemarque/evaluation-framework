@@ -58,3 +58,18 @@ then `npm run e2e` with the development servers stopped.
 Read [architecture](docs/architecture/overview.md), [roadmap](docs/roadmap.md), and [contribution guidelines](CONTRIBUTING.md).
 
 To try the JavaScript SDK, set KEY in a second terminal and run `TRACE_KEY="$KEY" node examples/trace.mjs`. Filter by the printed trace ID.
+
+## Optional PostgreSQL trace storage
+
+For synthetic testing across API processes, set TRACE_DATABASE_URL on
+the API process and leave TRACE_DIR unset. Use a dedicated PostgreSQL
+database with a role that owns the eval_traces schema and can create it.
+Use a private Unix socket locally or verified TLS remotely. Keep credentials
+in the server environment. TRACE_KEYS is still required. See
+[ADR 0004](docs/decisions/0004-postgres.md) before changing backends.
+
+To run the integration test locally, install PostgreSQL server tools,
+put their pg_config on PATH and run `bash scripts/test-postgres.sh` as a
+non-root user. The script creates a temporary cluster with no TCP listener,
+tests parallel writers and expiry, then stops and removes the cluster.
+The ordinary test suite skips this integration case. CI runs it separately.

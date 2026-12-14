@@ -1,6 +1,6 @@
 # Roadmap
 
-- **M0 Foundation (PR #1, pending approval):** runnable web + API, quality CI, documented architecture, developer workflow. Acceptance: installation, typecheck, test, and build succeed in CI.
+- **M0 Foundation (PR #1 merged):** runnable web + API, quality CI, documented architecture, developer workflow. Acceptance: installation, typecheck, test, and build succeed in CI.
 - **M1 Observability:** OTLP ingestion, authenticated projects, trace explorer, retention policy and SDK example.
 - **M2 Evaluations:** versioned datasets, evaluators, async runs, evaluation provenance, experiment results.
 - **M3 Human review:** schema-based renderer, queues, assignment, audit history, adjudication.
@@ -19,3 +19,5 @@ Delivery gate before further feature work — verify the extracted source candid
 PR #8 delivered a verified source preview at 0fd8e98. M2 starts with
 [immutable JSONL datasets and exact-match experiments](decisions/0003-evaluation-domain.md).
 Durable runs, provider-based judging and the experiment UI remain open.
+
+[PostgreSQL trace storage](decisions/0004-postgres.md) adds an optional concurrent backend. The next M2 persistence slice covers project-scoped dataset versions and run history.

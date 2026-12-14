@@ -1,0 +1,105 @@
+import { randomUUID } from "node:crypto";
+import { expect, it } from "vitest";
+import { openPostgresStore } from "./postgres.js";
+import type { Span } from "./store.js";
+
+// Supply a fresh, disposable database. Startup applies migrations and purges expired rows.
+const url = process.env.EVAL_DISPOSABLE_POSTGRES_URL;
+
+it.skipIf(!url)(
+  "starts two PostgreSQL stores concurrently and preserves scoped spans across restarts",
+  async () => {
+    const project = randomUUID();
+    const other = randomUUID();
+    const traceId = "a".repeat(32);
+    const first: Span = {
+      traceId,
+      spanId: "b".repeat(16),
+      service: "synthetic",
+      name: "first",
+      startTimeUnixNano: "1700000000000000001",
+      endTimeUnixNano: "1700000000000000002",
+      status: 1,
+    };
+    const second = { ...first, name: "second" };
+    const isolated = { ...first, name: "other project" };
+    let time = Date.now();
+    const expiresAt = time + 7 * 86400000;
+    const open = () => openPostgresStore(url!, () => time);
+    const startup = await Promise.allSettled([open(), open()]);
+    let winner: Span;
+    try {
+      const [left, right] = startup.map((result) => {
+        if (result.status === "rejected") throw result.reason;
+        return result.value;
+      });
+      await Promise.all([
+        left.save(project, [first]),
+        right.save(project, [second]),
+      ]);
+      const stored = await right.read(project, traceId);
+      expect(stored).toHaveLength(1);
+      winner = stored[0];
+      expect([first, second]).toContainEqual(winner);
+      expect(await left.list(project)).toEqual([{ traceId, spanCount: 1 }]);
+      expect(await left.read(other, traceId)).toEqual([]);
+      expect(await right.list(other)).toEqual([]);
+      time += 1000;
+      await right.save(other, [isolated]);
+      await left.save(project, [{ ...first, name: "retry" }]);
+      expect(await right.read(project, traceId)).toEqual([winner]);
+      expect(await left.read(other, traceId)).toEqual([isolated]);
+    } finally {
+      await Promise.all(
+        startup.map((s) => s.status === "fulfilled" && s.value.close()),
+      );
+    }
+
+    const reopened = await open();
+    try {
+      time = expiresAt - 1;
+      expect(await reopened.read(project, traceId)).toEqual([winner]);
+      time = expiresAt;
+      expect(await reopened.read(project, traceId)).toEqual([]);
+      expect(await reopened.list(project)).toEqual([]);
+      expect(await reopened.read(other, traceId)).toEqual([isolated]);
+      await reopened.save(project, [second]);
+      expect(await reopened.read(project, traceId)).toEqual([second]);
+    } finally {
+      await reopened.close();
+    }
+  },
+  30000,
+);
+
+const unmanaged = process.env.EVAL_DISPOSABLE_UNMANAGED_URL;
+it.skipIf(!unmanaged)(
+  "rejects an unmanaged view before retention and rolls back the ledger",
+  async () => {
+    const { Client } = await import("pg");
+    const db = new Client({ connectionString: unmanaged });
+    await db.connect();
+    try {
+      await db.query(`CREATE SCHEMA eval_traces;
+ CREATE TABLE eval_traces.original(received timestamptz);
+ INSERT INTO eval_traces.original VALUES(now()-interval '30 days');
+ CREATE VIEW eval_traces.spans AS SELECT * FROM eval_traces.original`);
+      await expect(openPostgresStore(unmanaged!)).rejects.toThrow(
+        "Unmanaged spans table",
+      );
+      expect(
+        (await db.query("SELECT count(*)::int AS n FROM eval_traces.original"))
+          .rows,
+      ).toEqual([{ n: 1 }]);
+      expect(
+        (
+          await db.query(
+            "SELECT to_regclass('eval_traces.trace_migrations') AS ledger",
+          )
+        ).rows,
+      ).toEqual([{ ledger: null }]);
+    } finally {
+      await db.end();
+    }
+  },
+);
