@@ -77,3 +77,19 @@ The ordinary test suite skips this integration case. CI runs it separately.
 ## License
 
 [MIT](LICENSE) © 2026 Julien Demarque.
+
+## Experiment history
+
+From trusted TypeScript code using the API store, save synthetic results
+after evaluating an imported dataset. The store must already be open.
+
+```ts
+await store.history.saveDataset(projectId, dataset)
+await store.history.saveRun(projectId, run)
+const restored = await store.history.loadRun(projectId, run.runId)
+```
+
+Use `loadDataset(projectId, dataset.datasetId, dataset.version)` to
+retrieve the original benchmark. Run IDs are unique within a project.
+History outlives the seven-day trace window. See
+[ADR 0005](docs/decisions/0005-experiment-history.md) before upgrading.

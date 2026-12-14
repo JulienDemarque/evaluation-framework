@@ -1,6 +1,6 @@
 # Codex project handoff — Evaluation Framework
 
-_Last updated: 2026-12-13. This document is the working plan, not evidence of implemented features._
+_Last updated: 2026-12-14. This document is the working plan, not evidence of implemented features._
 
 ## Mission
 
@@ -30,10 +30,9 @@ Do **not** embed or fork Phoenix, Langfuse or Label Studio as a product dependen
 
 - Repository: https://github.com/JulienDemarque/evaluation-framework (public).
 - Default branch: `main`.
-- Initial scaffold branch: `chore/m0-foundation`; draft PR: https://github.com/JulienDemarque/evaluation-framework/pull/1.
-- PR #1 passed GitHub Actions at 9b8616b. Merged at 502bd86 after independent review.
-- codex/trace-store adds project keys, embedded PostgreSQL and authenticated list/detail reads. See ADR 0002. Synthetic data only.
-- PR #6 passed CI at c214a7c. codex/otlp-explorer adds uncompressed OTLP JSON ingestion and a browser-tested explorer. The browser test verifies examples/trace.mjs using the JS SDK. PR #9 adds in-memory evaluation. Durable experiments and human review remain planned.
+- PRs #1, #6, #7, #8 and #9 merged in order through 0552942.
+- The synthetic pilot includes project keys, OTLP JSON, trace inspection and the JS SDK example. Exact-match evaluation uses immutable dataset versions and preserves failed outcomes.
+- Check live PR status for PostgreSQL (#10), quality gates and MIT licensing (#11), and experiment history. Never infer merge status from a feature checkout.
 - Issues: [OTLP ingestion #2](https://github.com/JulienDemarque/evaluation-framework/issues/2), [dataset/evaluator domain #3](https://github.com/JulienDemarque/evaluation-framework/issues/3), [annotation engine #4](https://github.com/JulienDemarque/evaluation-framework/issues/4), [statistics #5](https://github.com/JulienDemarque/evaluation-framework/issues/5).
 - The scaffold uses `npm`, **not pnpm**, although pnpm/Turborepo had been considered. Avoid switching package managers without a specific reason and migration plan.
 - PR #1 includes the lockfile, ESLint and Prettier. Use Node 22 and npm ci.
@@ -124,7 +123,7 @@ For a first useful slice, implement Markdown/JSON comparison plus boolean, categ
 - [x] Add API contract conventions and security baseline.
 - [x] Review and merge PR #1 after successful checks and approval.
 
-### M1 — Observability (local synthetic pilot, pending review)
+### M1 — Observability (local synthetic pilot merged)
 - [x] Project-scoped auth/API keys and data isolation.
 - [x] OTLP/HTTP ingestion with resource/span mapping, batch limits, error handling.
 - [x] PostgreSQL trace/span schema and a retention/redaction strategy.
@@ -136,7 +135,8 @@ For a first useful slice, implement Markdown/JSON comparison plus boolean, categ
 - [x] Evaluator definition/version contracts and deterministic evaluator (exact JSON v1).
 - [x] Async runner, failure/retry and provenance model (in memory).
 - [ ] LLM judge integration, structured response validation and cost metadata.
-- [ ] Experiment run results and per-item comparisons.
+- [x] Experiment run results and per-item comparisons in the library.
+- [ ] Experiment comparison UI and resumable jobs.
 
 ### M3 — Human review
 - [ ] Declarative UI schema and React renderer.
@@ -194,36 +194,21 @@ For a first useful slice, implement Markdown/JSON comparison plus boolean, categ
 
 Check current licensing, API compatibility, activity and source documentation before reusing code or relying on feature descriptions.
 
-## Team and continuous delivery
+## Current delivery procedure
 
-PR #7 passed CI at 6985c98 including SDK browser acceptance.
-See AGENTS.md for specialist delegation and CONTRIBUTING.md for verification.
-The delivery branch tests extracted candidates, then uploads source,
-revision and checksum. Review #1, #6 and #7 in order before the delivery PR.
-Only merge after successful checks and independent agent review on the
-current revision. Respect any active hold from the owner. Production
-deployments, paid resources and destructive migrations require separate
-approval. Verify live GitHub settings before relying on automatic merging.
+Use the roles in AGENTS.md. Run npm run verify with Node 22, PostgreSQL
+server tools and Playwright Chromium. CI checks the MIT license in the
+candidate and publishes quality evidence. Review the actual coverage and
+story results in addition to job status. Obtain independent agent review
+for each revision and independent QA verification for every story.
+The owner authorized merges after these checks. Verify current permissions
+before acting. Production deployments, paid resources and destructive
+migrations still require separate explicit approval.
 
-## M2 domain slice
+## Next work
 
-PR #8 passed CI on 0fd8e98 including archive verification and upload.
-The evaluation-domain branch implements issue #3 in apps/api/src/domain.
-See ADR 0003. Run the focused tests before changing serialization or scoring.
-Next add persistence with project-scoped uniqueness and a migration path.
-PR #9 passed CI at e6f1069. Keep real data disabled.
-
-## Trace storage
-
-codex/postgres-store adds optional PostgreSQL with serialized, additive
-migration 1. See ADR 0004 and run bash scripts/test-postgres.sh separately
-from npm run verify. Use a dedicated database for synthetic traces only.
-The next M2 slice must persist datasets and run outcomes independently of
-the seven-day trace retention policy.
-
-## Story acceptance and licensing
-
-The story-quality branch adds PM and product designer role profiles.
-See docs/stories.json and CONTRIBUTING.md for the nine initial journeys,
-evidence and independent QA process. Run npm run coverage and npm run stories
-with PostgreSQL tools installed. CI checks the MIT license in each candidate.
+Migration 2 in the history branch adds project-scoped dataset versions and
+completed runs. Read ADRs 0003–0005 before modifying these contracts.
+DATA-02 and RUN-02 exercise reopen, isolation, duplicate IDs and retention.
+Next define stories for structured judge responses, usage and cost
+provenance with a synthetic adapter. Keep real data disabled.

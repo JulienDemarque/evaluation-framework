@@ -10,18 +10,10 @@
 
 Milestone completion requires executable acceptance tests, not just docs.
 
-M1 storage and authenticated reads are staged on `codex/trace-store`. See [ADR 0002](decisions/0002-trace-ingest.md) for limits and acceptance tests.
+## Progress
 
-PR #6 passed CI. The dependent `codex/otlp-explorer` change adds JSON ingest and trace inspection. Playwright verified the synthetic JS SDK example against the receiver locally. Production use remains out of scope.
-
-Delivery gate before further feature work — verify the extracted source candidate with lint, types, tests, production smoke and browser acceptance. Keep deployment approval separate.
-
-PR #8 delivered a verified source preview at 0fd8e98. M2 starts with
-[immutable JSONL datasets and exact-match experiments](decisions/0003-evaluation-domain.md).
-Durable runs, provider-based judging and the experiment UI remain open.
-
-[PostgreSQL trace storage](decisions/0004-postgres.md) adds an optional concurrent backend. The next M2 persistence slice covers project-scoped dataset versions and run history.
-
-Release quality target — all registered user stories require end-to-end
-evidence and independent QA verification. Track coverage per application
-source file across statements, functions, lines and branches at 100%.
+- M0 and the synthetic M1 pilot merged through #7. [ADR 0002](decisions/0002-trace-ingest.md) documents the limits.
+- PR #8 added delivery of tested source candidates. PR #9 added [exact-match runs](decisions/0003-evaluation-domain.md).
+- [PostgreSQL](decisions/0004-postgres.md) supports concurrent clients. [Experiment history](decisions/0005-experiment-history.md) preserves exact dataset versions and outcomes beyond trace expiry.
+- See [story acceptance](stories.json) for the eleven initial journeys. Require independent QA and 100% coverage of each application source file across statements, functions, lines and branches.
+- Next M2 work covers model judging, durable job recovery and experiment comparison UI.

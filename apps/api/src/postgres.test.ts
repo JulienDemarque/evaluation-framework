@@ -1,3 +1,5 @@
+import { importDataset } from "./domain/dataset.js";
+import { evaluate } from "./domain/experiment.js";
 import { randomUUID } from "node:crypto";
 import { expect, it } from "vitest";
 import { openPostgresStore } from "./postgres.js";
@@ -37,6 +39,33 @@ it.skipIf(!url)(
         left.save(project, [first]),
         right.save(project, [second]),
       ]);
+      const snapshot = importDataset(
+        "test",
+        '{"id":"a","input":1,"reference":1}',
+      );
+      const run = await evaluate(
+        {
+          projectId: project,
+          experimentId: "e",
+          runId: "shared",
+          variantId: "test",
+          variantVersion: "1",
+          parameters: null,
+        },
+        snapshot,
+        async () => 1,
+      );
+      await Promise.all(
+        [left, right].map((store) =>
+          store.history.saveDataset(project, snapshot),
+        ),
+      );
+      const writes = await Promise.allSettled(
+        [left, right].map((store) => store.history.saveRun(project, run)),
+      );
+      expect(writes.filter((w) => w.status === "fulfilled")).toHaveLength(1);
+      expect(await left.history.loadRun(project, "shared")).toStrictEqual(run);
+      expect(await right.history.loadRun(other, "shared")).toBeUndefined();
       const stored = await right.read(project, traceId);
       expect(stored).toHaveLength(1);
       winner = stored[0];

@@ -1,3 +1,4 @@
+import { history } from "./history.js";
 import { PGlite } from "@electric-sql/pglite";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { drizzle, type PgliteDatabase } from "drizzle-orm/pglite";
@@ -45,7 +46,10 @@ export async function createStore(
       const applied = await tx.execute<{ version: number }>(
         sql`SELECT version FROM trace_migrations ORDER BY version`,
       );
-      if (applied.rows.some((row) => row.version !== 1))
+      if (
+        applied.rows.length > 2 ||
+        applied.rows.some((row, index) => row.version !== index + 1)
+      )
         throw new Error("Unsupported trace schema");
       if (!applied.rows.length) {
         // Only the embedded pilot predates the version ledger.
@@ -64,6 +68,17 @@ export async function createStore(
         );
         await tx.execute(sql`INSERT INTO trace_migrations(version) VALUES (1)`);
       }
+      if (applied.rows.length < 2) {
+        await tx.execute(sql`CREATE TABLE dataset_versions (
+          project text NOT NULL, dataset text NOT NULL, version text NOT NULL,
+          body text NOT NULL, PRIMARY KEY(project,dataset,version))`);
+        await tx.execute(sql`CREATE TABLE experiment_runs (
+          project text NOT NULL, id text NOT NULL, dataset text NOT NULL,
+          version text NOT NULL, body text NOT NULL, checksum text NOT NULL,
+          PRIMARY KEY(project,id),
+          FOREIGN KEY(project,dataset,version) REFERENCES dataset_versions(project,dataset,version))`);
+        await tx.execute(sql`INSERT INTO trace_migrations(version) VALUES (2)`);
+      }
     });
     await purge();
   } catch (error) {
@@ -75,6 +90,7 @@ export async function createStore(
   }, 3600000);
   timer.unref();
   return {
+    history: history(db),
     async close() {
       clearInterval(timer);
       await close();
