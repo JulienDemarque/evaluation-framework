@@ -35,9 +35,9 @@ jobs:
       - name: Typecheck and test
         working-directory: candidate
         run: npm run typecheck && npm test
-      - name: PostgreSQL integration
+      - name: Application coverage with disposable PostgreSQL
         working-directory: candidate
-        run: bash scripts/test-postgres.sh
+        run: bash scripts/test-postgres.sh --coverage
       - name: Build and smoke test
         working-directory: candidate
         run: npm run build && npm run smoke
@@ -45,10 +45,20 @@ jobs:
         working-directory: candidate
         run: |
           npx playwright install --with-deps --only-shell chromium
-          npm run e2e
+          npm run stories
+      - name: Record automated acceptance evidence
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: quality-${{ github.sha }}
+          path: |
+            candidate/story-results.json
+            candidate/coverage/coverage-summary.json
+          if-no-files-found: error
+          retention-days: 7
       - name: Verify candidate identity
         working-directory: dist
         run: |
+          cmp ../LICENSE ../candidate/LICENSE
           test "$(cat revision.txt)" = "$GITHUB_SHA"
           shasum -a 256 -c evaluation-framework.tar.gz.sha256
           gzip -dc evaluation-framework.tar.gz > candidate.tar

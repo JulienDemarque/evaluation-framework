@@ -21,3 +21,7 @@ PR #8 delivered a verified source preview at 0fd8e98. M2 starts with
 Durable runs, provider-based judging and the experiment UI remain open.
 
 [PostgreSQL trace storage](decisions/0004-postgres.md) adds an optional concurrent backend. The next M2 persistence slice covers project-scoped dataset versions and run history.
+
+Release quality target — all registered user stories require end-to-end
+evidence and independent QA verification. Track coverage per application
+source file across statements, functions, lines and branches at 100%.

@@ -2,7 +2,13 @@ import { defineConfig } from "@playwright/test";
 import { randomBytes } from "node:crypto";
 const key = process.env.PILOT_TEST_KEY ?? randomBytes(32).toString("hex");
 process.env.PILOT_TEST_KEY = key;
+const projects: Record<string, string> = { demo: key };
+for (const role of ["design", "service", "other"]) {
+  const name = role.toUpperCase() + "_TEST_KEY";
+  projects[role] = process.env[name] ??= randomBytes(32).toString("hex");
+}
 export default defineConfig({
+  reporter: [["line"], ["./scripts/stories.ts"]],
   testDir: "./e2e",
   use: {
     baseURL: "http://127.0.0.1:3311",
@@ -14,7 +20,7 @@ export default defineConfig({
       url: "http://127.0.0.1:4311/health",
       env: {
         PORT: "4311",
-        TRACE_KEYS: JSON.stringify({ demo: key }),
+        TRACE_KEYS: JSON.stringify(projects),
         TRACE_DATABASE_URL: "",
         TRACE_DIR: "memory://",
       },

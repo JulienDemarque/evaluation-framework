@@ -30,11 +30,20 @@ explicitly when native role discovery is unavailable. Assign nonoverlapping
 files, base revision, acceptance criteria and a return format. Keep work
 read-only for reviews. Run in waves within the session's worker limit.
 
+- Product manager owns story IDs, acceptance criteria and release priorities.
+- Product designer owns interaction states, responsive layouts and accessibility.
 - Architect reviews changes to contracts, storage and ADRs.
 - SecOps reviews authorization, privacy, dependencies and workflow permissions.
 - QA covers failure paths and regression tests.
 - DevX verifies clean setup, scripts and contributor docs.
 - SRE verifies delivery, operational failure modes and recovery.
+
+Before feature work, define stories in docs/stories.json. Every story needs
+a passing end-to-end journey and independent QA verification against each
+criterion. Identify the verifier as an agent or human. Never infer human
+approval from test results. Enforce 100% coverage per application source
+file for statements, branches, functions and lines. Include new application
+source roots in coverage.config.ts when adding packages.
 
 For each PR record relevant roles, commands, findings and unresolved risks.
 Use a reviewer distinct from the author for sensitive changes. Agent reviews

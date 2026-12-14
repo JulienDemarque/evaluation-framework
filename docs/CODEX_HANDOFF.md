@@ -220,3 +220,10 @@ migration 1. See ADR 0004 and run bash scripts/test-postgres.sh separately
 from npm run verify. Use a dedicated database for synthetic traces only.
 The next M2 slice must persist datasets and run outcomes independently of
 the seven-day trace retention policy.
+
+## Story acceptance and licensing
+
+The story-quality branch adds PM and product designer role profiles.
+See docs/stories.json and CONTRIBUTING.md for the nine initial journeys,
+evidence and independent QA process. Run npm run coverage and npm run stories
+with PostgreSQL tools installed. CI checks the MIT license in each candidate.

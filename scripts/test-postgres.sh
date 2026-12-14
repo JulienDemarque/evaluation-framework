@@ -42,4 +42,8 @@ export PGHOST="$work" PGPORT=5432 PGUSER=eval_test PGDATABASE=postgres
 export EVAL_DISPOSABLE_POSTGRES_URL="postgresql://eval_test@${work//\//%2F}:5432/postgres?sslmode=disable"
 "$bindir/createdb" -h "$work" -U eval_test -p 5432 eval_unmanaged
 export EVAL_DISPOSABLE_UNMANAGED_URL="postgresql://eval_test@${work//\//%2F}:5432/eval_unmanaged?sslmode=disable"
-npm test -w @eval/api -- src/postgres.test.ts
+if [[ ${1:-} == --coverage ]]; then
+  npx --no-install vitest run --config coverage.config.ts --coverage
+else
+  npm test -w @eval/api -- src/postgres.test.ts
+fi

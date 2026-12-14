@@ -1,6 +1,9 @@
 import { execFileSync } from "node:child_process";
 import { test, expect } from "@playwright/test";
-test("inspect an authenticated synthetic export", async ({ page, request }) => {
+test("[AUTH-01] [OTLP-02] inspect an authenticated synthetic export", async ({
+  page,
+  request,
+}) => {
   const key = process.env.PILOT_TEST_KEY!;
   await page.goto("/");
   const input = page.getByLabel("Project key");
@@ -44,6 +47,9 @@ test("inspect an authenticated synthetic export", async ({ page, request }) => {
   await page.getByText(/retrieval/).click();
   await expect(page.getByText("Duration 19 ns")).toBeVisible();
   await input.clear();
+  await expect(
+    page.getByRole("button", { name: new RegExp(traceId) }),
+  ).toHaveCount(0);
   await expect(page.getByText(/retrieval/)).toHaveCount(0);
   await expect(filter).toHaveCount(0);
   const sdkId = execFileSync(process.execPath, ["examples/trace.mjs"], {

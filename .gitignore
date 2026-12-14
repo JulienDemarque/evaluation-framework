@@ -10,3 +10,4 @@ coverage/
 .trace-data/
 test-results/
 playwright-report/
+story-results.json
