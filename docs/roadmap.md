@@ -15,3 +15,7 @@ M1 storage and authenticated reads are staged on `codex/trace-store`. See [ADR 0
 PR #6 passed CI. The dependent `codex/otlp-explorer` change adds JSON ingest and trace inspection. Playwright verified the synthetic JS SDK example against the receiver locally. Production use remains out of scope.
 
 Delivery gate before further feature work — verify the extracted source candidate with lint, types, tests, production smoke and browser acceptance. Keep deployment approval separate.
+
+PR #8 delivered a verified source preview at 0fd8e98. M2 starts with
+[immutable JSONL datasets and exact-match experiments](decisions/0003-evaluation-domain.md).
+Durable runs, provider-based judging and the experiment UI remain open.
