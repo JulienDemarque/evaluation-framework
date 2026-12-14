@@ -59,3 +59,23 @@ Only successful main builds are candidates for later manual promotion.
 For recovery, retrieve and verify a previously successful main artifact
 or rerun its workflow. Review database compatibility before any rollback.
 No job deploys, publishes a release or merges.
+
+## Story acceptance
+
+PM records each user outcome and its observable criteria in
+`docs/stories.json`. The designer checks loading, empty, success and error
+states plus keyboard and mobile behavior. Tag Playwright test titles with
+the relevant story IDs. Exercise the supported entry point, including the
+real SDK, database or in-process API when those are the product interface.
+
+On Node 22 with PostgreSQL server tools installed, run `npm run coverage`
+and `npm run stories`. The first checks every application TypeScript file
+under apps/*/src with a per-file 100% threshold for lines, statements,
+functions and branches. The second fails for missing or unknown story IDs.
+Tests, build tooling, samples and CSS are outside the application metric.
+Keep assertions meaningful and do not narrow coverage to make CI pass.
+
+CI publishes story-results.json and coverage-summary.json alongside the
+separate source candidate. Independent QA must rerun the journeys and
+compare assertions with every criterion. Report gaps, revision and verifier
+type in the PR. Human verification must be recorded by an actual reviewer.

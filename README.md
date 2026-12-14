@@ -73,3 +73,7 @@ put their pg_config on PATH and run `bash scripts/test-postgres.sh` as a
 non-root user. The script creates a temporary cluster with no TCP listener,
 tests parallel writers and expiry, then stops and removes the cluster.
 The ordinary test suite skips this integration case. CI runs it separately.
+
+## License
+
+[MIT](LICENSE) © 2026 Julien Demarque.

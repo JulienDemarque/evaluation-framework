@@ -16,7 +16,9 @@
     "format": "prettier --write \"apps/*/src/**/*.{ts,tsx}\"",
     "e2e": "playwright test",
     "smoke": "node scripts/smoke.mjs",
-    "verify": "npm run lint && npm run typecheck && npm test && npm run build && npm run smoke && npm run e2e"
+    "verify": "npm run lint && npm run typecheck && npm run coverage && npm run build && npm run smoke && npm run stories",
+    "coverage": "bash scripts/test-postgres.sh --coverage",
+    "stories": "STORY_GATE=1 playwright test"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
@@ -24,10 +26,15 @@
     "@opentelemetry/exporter-trace-otlp-http": "0.302.0",
     "@opentelemetry/sdk-trace": "3.1.2",
     "@playwright/test": "^1.66.0",
+    "@testing-library/react": "^16.3.3",
+    "@vitest/coverage-v8": "^3.2.7",
     "concurrently": "^9.1.2",
     "eslint": "^9.39.5",
+    "jsdom": "^26.1.0",
     "prettier": "^3.10.2",
     "typescript": "~5.8.3",
-    "typescript-eslint": "^8.75.0"
-  }
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^3.2.7"
+  },
+  "license": "MIT"
 }

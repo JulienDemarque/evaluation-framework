@@ -1,0 +1,73 @@
+[
+  {
+    "id": "OPS-01",
+    "story": "As an operator, I can check that the API is running without a project key.",
+    "acceptance": [
+      "An unauthenticated GET /health returns HTTP 200 with status ok and service evaluation-api."
+    ]
+  },
+  {
+    "id": "AUTH-01",
+    "story": "As a reviewer, I can correct a project key without leaving the previous project's traces on screen.",
+    "acceptance": [
+      "An invalid key prompts me to check the key, and a valid key for an empty project shows an empty state.",
+      "Editing the key clears the trace list, filter and selected span."
+    ]
+  },
+  {
+    "id": "AUTH-02",
+    "story": "As a project owner, I can keep my traces separate from other projects.",
+    "acceptance": [
+      "A different project's key cannot list my trace and receives HTTP 404 when requesting it by ID."
+    ]
+  },
+  {
+    "id": "OTLP-01",
+    "story": "As an application developer, I can send a synthetic OTLP JSON batch and detect invalid exports.",
+    "acceptance": [
+      "A valid authenticated export returns HTTP 200 and the submitted span can be read by trace ID.",
+      "A batch containing an invalid span returns HTTP 400 and leaves no partial trace."
+    ]
+  },
+  {
+    "id": "OTLP-02",
+    "story": "As an SDK user, I can verify the JavaScript exporter against a running receiver.",
+    "acceptance": [
+      "The SDK example prints a trace ID that opens the synthetic.lookup span in the explorer."
+    ]
+  },
+  {
+    "id": "TRACE-01",
+    "story": "As a reviewer, I can find a trace and inspect its timing on a narrow screen or with a keyboard.",
+    "acceptance": [
+      "The filter reports no matches for an absent ID and finds a case-insensitive substring of an existing ID.",
+      "Selecting a trace and expanding a span shows the exact duration in nanoseconds.",
+      "The trace and span controls work by keyboard and the page fits a mobile viewport without horizontal scrolling."
+    ]
+  },
+  {
+    "id": "STORE-01",
+    "story": "As an operator, I can restart PostgreSQL-backed trace stores and retain valid spans for seven days.",
+    "acceptance": [
+      "Concurrent writers using the same project, trace and span IDs leave one stable result across a restart.",
+      "The span becomes unavailable seven days after receipt and a retry does not extend that deadline.",
+      "Startup refuses an unmanaged spans view without deleting its rows."
+    ]
+  },
+  {
+    "id": "DATA-01",
+    "story": "As a TypeScript caller, I can exchange immutable benchmark snapshots through JSONL.",
+    "acceptance": [
+      "Exporting and reimporting preserves the dataset version, item IDs and row order.",
+      "Changing a reference produces a new version and leaves the earlier snapshot unchanged."
+    ]
+  },
+  {
+    "id": "RUN-01",
+    "story": "As a TypeScript caller, I can compare two exact-match experiments on the same dataset in memory.",
+    "acceptance": [
+      "Results pair by item ID and distinguish failed predictions with a null score from incorrect predictions with a zero score.",
+      "Comparing runs from different dataset versions is rejected."
+    ]
+  }
+]
