@@ -69,5 +69,23 @@
       "Results pair by item ID and distinguish failed predictions with a null score from incorrect predictions with a zero score.",
       "Comparing runs from different dataset versions is rejected."
     ]
+  },
+  {
+    "id": "DATA-02",
+    "story": "As a TypeScript caller, I can reopen my project's benchmark snapshots and reproduce the exact dataset used by an experiment.",
+    "acceptance": [
+      "After saving two versions of one dataset and reopening the store, each version returns its original ordered items, inputs and references.",
+      "Saving an identical snapshot again succeeds without changing either version.",
+      "A lookup with a different project, dataset ID or version cannot return the saved snapshot."
+    ]
+  },
+  {
+    "id": "RUN-02",
+    "story": "As an experiment owner, I can recover my project's run history and audit each prediction after trace expiry.",
+    "acceptance": [
+      "After reopening the store, the run retains its experiment and run IDs, dataset, variant and evaluator versions, parameters, retry limit, item snapshots, outputs, scores and timed attempt outcomes.",
+      "Saving a duplicate run ID within the same project fails and leaves the original run intact.",
+      "Another project cannot retrieve the run, and trace cleanup after seven days leaves the full run available to the owning project."
+    ]
   }
 ]
