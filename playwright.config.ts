@@ -9,6 +9,7 @@ for (const role of ["design", "service", "other"]) {
 }
 export default defineConfig({
   reporter: [["line"], ["./scripts/stories.ts"]],
+  workers: 2,
   testDir: "./e2e",
   use: {
     baseURL: "http://127.0.0.1:3311",

@@ -1,3 +1,4 @@
+import type { JudgeDefinition, Judgment } from "./judge.js";
 import { canonical, type Dataset, type Item, type Json } from "./dataset.js";
 
 export const exactMatch = Object.freeze({
@@ -25,10 +26,11 @@ type Attempt = Readonly<{
 
 type Result = Readonly<
   {
+    judgment?: Judgment;
     item: Item;
     attempts: readonly Attempt[];
   } & (
-    | { status: "completed"; output: Json; score: 0 | 1 }
+    | { status: "completed"; output: Json; score: 0 | 1 | null }
     | { status: "failed"; score: null }
   )
 >;
@@ -36,7 +38,8 @@ type Result = Readonly<
 export interface Run extends Experiment {
   readonly datasetId: string;
   readonly datasetVersion: string;
-  readonly evaluator: typeof exactMatch;
+  readonly evaluator: typeof exactMatch | JudgeDefinition;
+  readonly sourceRunId?: string;
   readonly maxAttempts: number;
   readonly results: readonly Result[];
 }

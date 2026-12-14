@@ -93,3 +93,30 @@ Use `loadDataset(projectId, dataset.datasetId, dataset.version)` to
 retrieve the original benchmark. Run IDs are unique within a project.
 History outlives the seven-day trace window. See
 [ADR 0005](docs/decisions/0005-experiment-history.md) before upgrading.
+
+## Structured judge example
+
+Use the trusted library with a synthetic adapter. The prediction run must
+come from evaluate. Preserve the returned run under its own ID.
+
+```ts
+import { judgeRun } from "./apps/api/src/domain/judge.js"
+
+const judged = await judgeRun(run, {
+  runId: "judged-1",
+  provider: "synthetic",
+  modelRevision: "fixture-1",
+  rubric: { id: "number", version: "1", text: "Match the reference number." },
+  pricing: { version: "sample", inputMicros: 2, outputMicros: 5 }
+}, async ({ prediction, reference }) => ({
+  judgment: {
+    score: prediction === reference ? 1 : 0,
+    rationale: "Compared the two numeric values."
+  },
+  usage: { inputTokens: 7, outputTokens: 3 }
+}))
+```
+
+This fixture estimates 29 USD microdollars for each successful call.
+See [ADR 0006](docs/decisions/0006-structured-judge.md) for missing costs,
+invalid results and the distinction between prediction and judgment status.

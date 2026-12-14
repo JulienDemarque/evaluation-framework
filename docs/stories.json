@@ -87,5 +87,22 @@
       "Saving a duplicate run ID within the same project fails and leaves the original run intact.",
       "Another project cannot retrieve the run, and trace cleanup after seven days leaves the full run available to the owning project."
     ]
+  },
+  {
+    "id": "JUDGE-01",
+    "story": "As an experiment owner, I can evaluate successful predictions against a versioned rubric using an injected judge.",
+    "acceptance": [
+      "Send input, reference, prediction and pinned rubric to the judge. Skip failed predictions and retain every original item and output.",
+      "Accept only a binary numeric score and a trimmed nonempty rationale of at most 2000 characters. Keep zero distinct from invalid replies and sanitized failures."
+    ]
+  },
+  {
+    "id": "JUDGE-02",
+    "story": "As an experiment owner, I can recover the provenance and estimated cost of each judgment after reopening the store.",
+    "acceptance": [
+      "Freeze provider, model revision, rubric and evaluator revisions, timing, usage and versioned pricing in the result.",
+      "Estimate integer USD microdollars, keep valid usage on malformed judgments, reject invalid counts and report unknown cost when usage or pricing is absent.",
+      "Reopen a project-scoped judged run without invoking the judge again. Refuse comparisons between different judge versions."
+    ]
   }
 ]

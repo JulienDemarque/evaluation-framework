@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { createHash } from "node:crypto";
 import { sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
@@ -26,6 +27,30 @@ export function history(db: PgliteDatabase | NodePgDatabase) {
       throw Error("Dataset integrity check failed");
     return snapshot;
   }
+  async function loadRun(
+    project: string,
+    id: string,
+  ): Promise<Run | undefined> {
+    const { rows } = await db.execute<{
+      body: string;
+      checksum: string;
+      dataset: string;
+      version: string;
+    }>(sql`SELECT body,checksum,dataset,version FROM experiment_runs
+ WHERE project=${project} AND id=${id}`);
+    if (!rows.length) return undefined;
+    const { body, checksum, dataset, version } = rows[0];
+    if (digest(body) !== checksum) throw Error("Run integrity check failed");
+    const run: Run = JSON.parse(body, (_key, v) => Object.freeze(v));
+    if (
+      run.projectId !== project ||
+      run.runId !== id ||
+      run.datasetId !== dataset ||
+      run.datasetVersion !== version
+    )
+      throw Error("Run identity mismatch");
+    return run;
+  }
   return {
     loadDataset,
     async saveDataset(project: string, dataset: Dataset) {
@@ -44,32 +69,40 @@ export function history(db: PgliteDatabase | NodePgDatabase) {
       if (dataset.version !== run.datasetVersion)
         throw Error("Run items do not match dataset");
       const body = JSON.stringify(run);
+      if (run.evaluator.id === "structured-judge") {
+        if (!run.sourceRunId) throw Error("Missing source run ID");
+        const original = await loadRun(project, run.sourceRunId);
+        if (
+          !original ||
+          original.evaluator.id !== "exact-json" ||
+          !isDeepStrictEqual(predictions(original), predictions(run))
+        )
+          throw Error("Source predictions do not match");
+      }
       const { rows } =
         await db.execute(sql`INSERT INTO experiment_runs(project,id,dataset,version,body,checksum)
  VALUES(${project},${run.runId},${run.datasetId},${run.datasetVersion},${body},${digest(body)})
  ON CONFLICT(project,id) DO NOTHING RETURNING id`);
       if (!rows.length) throw Error("Duplicate run ID");
     },
-    async loadRun(project: string, id: string): Promise<Run | undefined> {
-      const { rows } = await db.execute<{
-        body: string;
-        checksum: string;
-        dataset: string;
-        version: string;
-      }>(sql`SELECT body,checksum,dataset,version FROM experiment_runs
- WHERE project=${project} AND id=${id}`);
-      if (!rows.length) return undefined;
-      const { body, checksum, dataset, version } = rows[0];
-      if (digest(body) !== checksum) throw Error("Run integrity check failed");
-      const run: Run = JSON.parse(body, (_key, v) => Object.freeze(v));
-      if (
-        run.projectId !== project ||
-        run.runId !== id ||
-        run.datasetId !== dataset ||
-        run.datasetVersion !== version
-      )
-        throw Error("Run identity mismatch");
-      return run;
-    },
+    loadRun,
+  };
+}
+
+function predictions(run: Run) {
+  return {
+    experimentId: run.experimentId,
+    datasetId: run.datasetId,
+    datasetVersion: run.datasetVersion,
+    variantId: run.variantId,
+    variantVersion: run.variantVersion,
+    parameters: run.parameters,
+    maxAttempts: run.maxAttempts,
+    results: run.results.map((r) => ({
+      item: r.item,
+      status: r.status,
+      attempts: r.attempts,
+      output: r.status === "completed" ? r.output : undefined,
+    })),
   };
 }
