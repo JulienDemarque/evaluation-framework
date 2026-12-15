@@ -8,6 +8,7 @@
     "packages/*"
   ],
   "scripts": {
+    "demo:compare": "concurrently -k -n web,api \"npm run dev -w @eval/web\" \"node --import tsx examples/comparison.ts\"",
     "dev": "concurrently -n web,api -c blue,green \"npm run dev -w @eval/web\" \"npm run dev -w @eval/api\"",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",

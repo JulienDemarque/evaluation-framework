@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto";
 const key = process.env.PILOT_TEST_KEY ?? randomBytes(32).toString("hex");
 process.env.PILOT_TEST_KEY = key;
 const projects: Record<string, string> = { demo: key };
-for (const role of ["design", "service", "other"]) {
+for (const role of ["design", "service", "other", "compare"]) {
   const name = role.toUpperCase() + "_TEST_KEY";
   projects[role] = process.env[name] ??= randomBytes(32).toString("hex");
 }
@@ -17,7 +17,7 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: "npm exec -w @eval/api -- tsx src/server.ts",
+      command: "node --import tsx examples/comparison.ts",
       url: "http://127.0.0.1:4311/health",
       env: {
         PORT: "4311",

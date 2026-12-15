@@ -66,6 +66,11 @@ export default function Home() {
       <header>
         Evaluation Framework <small>LOCAL PILOT</small>
       </header>
+      <nav style={{ marginTop: 16 }}>
+        <a href="/compare" style={{ color: "#076959" }}>
+          Compare runs
+        </a>
+      </nav>
       <h1>Trace explorer</h1>
       <p>
         Inspect the 100 most recent traces in a project. Use synthetic data

@@ -1,9 +1,9 @@
 import { traceRoutes } from "./routes.js";
-import type { Store } from "./store.js";
+import type { ApiStore } from "./routes.js";
 import Fastify, { LogController } from "fastify";
 
 export function buildApp(config?: {
-  store: Omit<Store, "history" | "jobs">;
+  store: ApiStore;
   keys: Map<string, string>;
 }) {
   const app = Fastify({

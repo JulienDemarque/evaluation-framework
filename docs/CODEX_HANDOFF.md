@@ -138,7 +138,7 @@ For a first useful slice, implement Markdown/JSON comparison plus boolean, categ
 - [x] OpenAI chat SDK with a mock transport and explicit cost controls (#14).
 - [x] Experiment run results and per-item comparisons in the library.
 - [x] Resumable prediction jobs with explicit recovery of uncertain attempts.
-- [ ] Experiment comparison UI.
+- [x] Experiment comparison UI for completed project runs (COMPARE-01/02).
 
 ### M3 — Human review
 - [ ] Declarative UI schema and React renderer.
@@ -216,6 +216,10 @@ JUDGE-01 and JUDGE-02 exercise structured replies, evaluator versions,
 missing scores, usage and cost estimation. See ADR 0006. PROVIDER-01 and BUDGET-01 cover the synthetic
 SDK path in gradeSynthetic and sequential per-run reservations.
 JOB-01 and JOB-02 cover restart, duplicate delivery and uncertain predictions
-under migration 3 (ADR 0007). Next define comparison UI stories. Keep judgment dispatch separate until
+under migration 3 (ADR 0007). The comparison view uses authenticated
+completed runs and paired item outcomes (ADR 0008). Run the README
+comparison demo for synthetic exact and judged examples. Next define M3
+stories for versioned review schemas, validated registry rendering and
+reviewer identity before accepting human submissions. Keep judgment dispatch separate until
 budget reservations and usage can be durably reconciled.
 Use local synthetic responses only and keep network inference disabled.
