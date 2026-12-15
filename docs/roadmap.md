@@ -16,4 +16,4 @@ Milestone completion requires executable acceptance tests, not just docs.
 - PR #8 added delivery of tested source candidates. PR #9 added [exact-match runs](decisions/0003-evaluation-domain.md).
 - [PostgreSQL](decisions/0004-postgres.md) supports concurrent clients. [Experiment history](decisions/0005-experiment-history.md) preserves exact dataset versions and outcomes beyond trace expiry.
 - See [story acceptance](stories.json) for the thirteen registered journeys. Require independent QA and 100% coverage of each application source file across statements, functions, lines and branches.
-- [Structured judgments](decisions/0006-structured-judge.md) support synthetic adapters. Remaining M2 work includes provider transport, durable job recovery and experiment comparison UI.
+- [Structured judgments](decisions/0006-structured-judge.md) support injected synthetic OpenAI chat responses and per-run cost and call limits. Remaining M2 work includes durable job recovery and experiment comparison UI.

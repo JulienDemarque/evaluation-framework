@@ -197,3 +197,139 @@ test("JUDGE-02 recover immutable judgment evidence and pricing without rejudging
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+import { gradeSynthetic } from "../apps/api/src/grade.js";
+const policy = {
+  runId: "synthetic",
+  rubric,
+  pricing: { version: "test", inputMicros: 1, outputMicros: 2 },
+  maxCalls: 6,
+  maxMicros: 200000,
+};
+function completion(
+  content: string,
+  usage: unknown = {
+    prompt_tokens: 10,
+    completion_tokens: 5,
+    total_tokens: 15,
+  },
+) {
+  return Response.json({
+    choices: [
+      {
+        index: 0,
+        message: { role: "assistant", content },
+        finish_reason: "stop",
+      },
+    ],
+    usage,
+  });
+}
+const valid = JSON.stringify({ score: 0, rationale: "Mismatch" });
+
+test("PROVIDER-01 pass a pinned structured request through the synthetic SDK transport", async () => {
+  const requests: unknown[] = [];
+  const run = await gradeSynthetic(await source(), policy, async (payload) => {
+    requests.push(payload);
+    if (requests.length === 3) throw Error("private provider failure");
+    return completion(requests.length === 1 ? valid : "bad json");
+  });
+  expect(requests).toHaveLength(3);
+  expect(requests[0]).toMatchObject({
+    model: "gpt-4o-mini-2024-07-18",
+    max_tokens: 1024,
+    messages: [
+      { role: "system", content: JSON.stringify(rubric) },
+      {
+        role: "user",
+        content: JSON.stringify({ input: 0, reference: 1, prediction: 2 }),
+      },
+    ],
+    response_format: {
+      type: "json_schema",
+      json_schema: {
+        schema: {
+          required: ["score", "rationale"],
+          additionalProperties: false,
+        },
+      },
+    },
+  });
+  expect(run.results[0]).toMatchObject({
+    score: 0,
+    judgment: { status: "completed", rationale: "Mismatch" },
+  });
+  expect(run.results[1]).toMatchObject({
+    score: null,
+    judgment: {
+      status: "invalid_output",
+      usage: { inputTokens: 10, outputTokens: 5 },
+      costMicros: 20,
+    },
+  });
+  expect(run.results[2].judgment?.status).toBe("failed");
+  expect(run.results[3].judgment?.skipReason).toBe("uncertain");
+  expect(JSON.stringify(run)).not.toContain("private provider failure");
+});
+
+test("BUDGET-01 settle usage before reserving another call and retain skipped outcomes", async () => {
+  const original = await source();
+  let calls = 0;
+  const send = async () => {
+    calls++;
+    return completion(valid);
+  };
+  for (const overrides of [
+    { pricing: undefined },
+    { maxCalls: -1 },
+    { maxMicros: Number.MAX_SAFE_INTEGER + 1 },
+  ]) {
+    await expect(
+      gradeSynthetic(
+        original,
+        { ...policy, ...overrides } as typeof policy,
+        send,
+      ),
+    ).rejects.toThrow();
+  }
+  expect(calls).toBe(0);
+  const run = await gradeSynthetic(
+    original,
+    { ...policy, maxMicros: 130068 },
+    send,
+  );
+  expect(calls).toBe(2);
+  expect(run.evaluator.budget).toEqual({
+    maxCalls: 6,
+    maxMicros: 130068,
+    maxInputTokens: 128000,
+    maxOutputTokens: 1024,
+  });
+  expect(run.results.map((r) => r.judgment?.skipReason)).toEqual([
+    undefined,
+    undefined,
+    "cost",
+    "cost",
+    "cost",
+    "cost",
+    "prediction",
+  ]);
+  expect(
+    run.results
+      .slice(2)
+      .every((r) => r.score === null && r.judgment?.startedAt === null),
+  ).toBe(true);
+  const capped = await gradeSynthetic(
+    original,
+    { ...policy, maxCalls: 1 },
+    send,
+  );
+  expect(calls).toBe(3);
+  expect(capped.results[1].judgment?.skipReason).toBe("calls");
+  const uncertain = await gradeSynthetic(original, policy, async () => {
+    calls++;
+    return completion(valid, null);
+  });
+  expect(calls).toBe(4);
+  expect(uncertain.results[1].judgment?.skipReason).toBe("uncertain");
+});

@@ -15,6 +15,15 @@ const config = z.strictObject({
   rubric: z
     .strictObject({ id, version: id, text: z.string().trim().min(1) })
     .readonly(),
+  budget: z
+    .strictObject({
+      maxCalls: units,
+      maxMicros: units,
+      maxInputTokens: z.number().int().positive(),
+      maxOutputTokens: z.number().int().positive(),
+    })
+    .readonly()
+    .optional(),
   pricing: z
     .strictObject({ version: id, inputMicros: units, outputMicros: units })
     .readonly()
@@ -42,13 +51,14 @@ export type JudgeDefinition = Readonly<
 export type Judgment = Readonly<{
   status:
     "completed" | "failed" | "skipped" | "invalid_output" | "invalid_usage";
+  skipReason?: "prediction" | "calls" | "cost" | "uncertain";
   rationale: string | null;
   usage: z.infer<typeof usage> | null;
   costMicros: number | null;
   startedAt: string | null;
   finishedAt: string | null;
 }>;
-type Judge = (
+export type Judge = (
   task: Readonly<{
     input: Json;
     reference: Json;
@@ -92,10 +102,26 @@ export async function judgeRun(source: Run, options: Options, judge: Judge) {
     modelRevision,
     rubric,
     pricing = null,
+    budget,
   } = config.parse(options);
   if (runId === source.runId || source.evaluator.id !== "exact-json")
     throw Error("Expected a distinct run ID and original predictions");
-  const pinned = { provider, modelRevision, rubric, pricing };
+  const pinned = {
+    provider,
+    modelRevision,
+    rubric,
+    pricing,
+    ...(budget && { budget }),
+  };
+  let allowance;
+  if (budget) {
+    if (!pricing) throw Error("Budget requires pricing");
+    const reserve =
+      budget.maxInputTokens * pricing.inputMicros +
+      budget.maxOutputTokens * pricing.outputMicros;
+    if (!Number.isSafeInteger(reserve)) throw Error("Unsafe reservation");
+    allowance = { ...budget, reserve, uncertain: false };
+  }
   const version = createHash("sha256")
     .update(canonical({ format: 1, ...pinned }))
     .digest("hex");
@@ -108,15 +134,26 @@ export async function judgeRun(source: Run, options: Options, judge: Judge) {
   for (const result of source.results) {
     let score: 0 | 1 | null = null;
     let judgment: Judgment;
-    if (result.status === "failed") {
+    let skipReason: Judgment["skipReason"];
+    if (result.status === "completed" && allowance) {
+      if (allowance.uncertain) skipReason = "uncertain";
+      else if (!allowance.maxCalls) skipReason = "calls";
+      else if (allowance.maxMicros < allowance.reserve) skipReason = "cost";
+      else {
+        allowance.maxCalls--;
+        allowance.maxMicros -= allowance.reserve;
+      }
+    }
+    if (result.status === "failed" || skipReason) {
       judgment = {
         ...empty,
         status: "skipped",
+        skipReason: skipReason ?? "prediction",
         startedAt: null,
         finishedAt: null,
       };
       results.push(
-        Object.freeze({ ...result, judgment: Object.freeze(judgment) }),
+        Object.freeze({ ...result, score, judgment: Object.freeze(judgment) }),
       );
       continue;
     }
@@ -138,6 +175,15 @@ export async function judgeRun(source: Run, options: Options, judge: Judge) {
         startedAt,
         finishedAt: new Date().toISOString(),
       };
+    }
+    if (allowance) {
+      if (
+        judgment.costMicros === null ||
+        judgment.usage!.inputTokens > allowance.maxInputTokens ||
+        judgment.usage!.outputTokens > allowance.maxOutputTokens
+      ) {
+        allowance.uncertain = true;
+      } else allowance.maxMicros += allowance.reserve - judgment.costMicros;
     }
     results.push(
       Object.freeze({ ...result, score, judgment: Object.freeze(judgment) }),

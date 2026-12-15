@@ -1,6 +1,6 @@
 # Codex project handoff — Evaluation Framework
 
-_Last updated: 2026-12-14. This document is the working plan, not evidence of implemented features._
+_Last updated: 2026-12-15. This document is the working plan, not evidence of implemented features._
 
 ## Mission
 
@@ -212,6 +212,8 @@ Migration 2 in the history branch adds project-scoped dataset versions and
 completed runs. Read ADRs 0003–0005 before modifying these contracts.
 DATA-02 and RUN-02 exercise reopen, isolation, duplicate IDs and retention.
 JUDGE-01 and JUDGE-02 exercise structured replies, evaluator versions,
-missing scores, usage and cost estimation. See ADR 0006. Next define
-provider transport and budget stories before implementing real integrations.
+missing scores, usage and cost estimation. See ADR 0006. PROVIDER-01 and BUDGET-01 cover the synthetic
+SDK path in gradeSynthetic and sequential per-run reservations.
+Next define durable job recovery stories including restart, duplicate
+delivery and uncertain provider outcomes before retrying work.
 Use local synthetic responses only and keep network inference disabled.

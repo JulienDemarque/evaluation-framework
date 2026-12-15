@@ -104,5 +104,21 @@
       "Estimate integer USD microdollars, keep valid usage on malformed judgments, reject invalid counts and report unknown cost when usage or pricing is absent.",
       "Reopen a project-scoped judged run without invoking the judge again. Refuse comparisons between different judge versions."
     ]
+  },
+  {
+    "id": "PROVIDER-01",
+    "story": "As a benchmark developer, I can exercise the OpenAI chat adapter using a local synthetic transport.",
+    "acceptance": [
+      "Send a pinned model, versioned rubric and JSON task through the SDK with structured output and a completion cap. Do not read ambient credentials or enable default network access.",
+      "Validate responses with the existing judge contract and record token usage on malformed judgments. Do not store raw provider errors."
+    ]
+  },
+  {
+    "id": "BUDGET-01",
+    "story": "As an operator, I can limit judge calls and estimated cost per run.",
+    "acceptance": [
+      "Require explicit rates and a safe per-run call and microdollar budget. Reserve worst-case cost before each call and skip unaffordable work.",
+      "Settle from reported usage, stop after unaccountable spend or a provider error, and preserve every skipped outcome and policy for audit."
+    ]
   }
 ]

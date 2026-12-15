@@ -282,3 +282,74 @@ it("distinguishes malformed envelopes from invalid usage and handles overflow wi
     },
   });
 });
+
+const budget = {
+  maxCalls: 2,
+  maxMicros: 58,
+  maxInputTokens: 7,
+  maxOutputTokens: 3,
+};
+it("rejects unsafe or unpriced reservations before sending data", async () => {
+  const raw = await source();
+  const call = vi.fn();
+  for (const options of [
+    { ...config, budget, pricing: undefined },
+    { ...config, budget: { ...budget, maxCalls: -1 } },
+    { ...config, budget: { ...budget, maxMicros: 0.1 } },
+    {
+      ...config,
+      budget: { ...budget, maxInputTokens: Number.MAX_SAFE_INTEGER },
+    },
+  ])
+    await expect(judgeRun(raw, options, call)).rejects.toThrow();
+  expect(call).not.toHaveBeenCalled();
+});
+
+it("reserves before dispatch, refunds unused tokens and stops on uncertain spend", async () => {
+  const raw = await source();
+  const batch = { ...raw, results: Array(3).fill(raw.results[0]) };
+  for (const counts of [
+    undefined,
+    { inputTokens: 8, outputTokens: 0 },
+    { inputTokens: 0, outputTokens: 4 },
+  ]) {
+    const run = await judgeRun(batch, { ...config, budget }, async () => ({
+      judgment,
+      usage: counts,
+    }));
+    expect(run.results[1].judgment?.skipReason).toBe("uncertain");
+  }
+  const run = await judgeRun(
+    batch,
+    { ...config, budget: { ...budget, maxMicros: 31 } },
+    async () => ({ judgment, usage: { inputTokens: 1, outputTokens: 0 } }),
+  );
+  expect(run.results.map((r) => r.judgment?.skipReason)).toEqual([
+    undefined,
+    undefined,
+    "calls",
+  ]);
+  const capped = await judgeRun(
+    batch,
+    { ...config, budget: { ...budget, maxMicros: 29 } },
+    async () => ({ judgment, usage }),
+  );
+  expect(capped.results[1]).toMatchObject({
+    score: null,
+    judgment: { skipReason: "cost" },
+  });
+  expect(Object.isFrozen(run.evaluator.budget)).toBe(true);
+  expect(run.evaluator.version).not.toEqual(capped.evaluator.version);
+});
+
+it("binds synthetic requests to the adapter's actual token bounds", async () => {
+  const { gradeSynthetic } = await import("../grade.js");
+  const send = vi.fn();
+  const run = await gradeSynthetic(
+    await source(),
+    { ...config, maxCalls: 1, maxMicros: 261119 },
+    send,
+  );
+  expect(send).not.toHaveBeenCalled();
+  expect(run.results[0].judgment?.skipReason).toBe("cost");
+});
