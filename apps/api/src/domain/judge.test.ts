@@ -353,3 +353,20 @@ it("binds synthetic requests to the adapter's actual token bounds", async () => 
   expect(send).not.toHaveBeenCalled();
   expect(run.results[0].judgment?.skipReason).toBe("cost");
 });
+
+it("never dispatches unknown runtime prediction statuses", async () => {
+  const raw = await source();
+  const malformed = JSON.parse(JSON.stringify(raw));
+  malformed.results[0].status = "unknown";
+  const send = vi.fn();
+  const run = await judgeRun(
+    malformed,
+    { ...config, budget: { ...budget, maxCalls: 0, maxMicros: 0 } },
+    send,
+  );
+  expect(send).not.toHaveBeenCalled();
+  expect(run.results[0]).toMatchObject({
+    score: null,
+    judgment: { skipReason: "prediction" },
+  });
+});

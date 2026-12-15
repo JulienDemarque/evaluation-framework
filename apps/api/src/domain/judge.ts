@@ -135,7 +135,8 @@ export async function judgeRun(source: Run, options: Options, judge: Judge) {
     let score: 0 | 1 | null = null;
     let judgment: Judgment;
     let skipReason: Judgment["skipReason"];
-    if (result.status === "completed" && allowance) {
+    const status = result.status;
+    if (status === "completed" && allowance) {
       if (allowance.uncertain) skipReason = "uncertain";
       else if (!allowance.maxCalls) skipReason = "calls";
       else if (allowance.maxMicros < allowance.reserve) skipReason = "cost";
@@ -144,7 +145,7 @@ export async function judgeRun(source: Run, options: Options, judge: Judge) {
         allowance.maxMicros -= allowance.reserve;
       }
     }
-    if (result.status === "failed" || skipReason) {
+    if (status !== "completed" || skipReason) {
       judgment = {
         ...empty,
         status: "skipped",
