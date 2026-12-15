@@ -132,3 +132,85 @@ it.skipIf(!unmanaged)(
     }
   },
 );
+
+it.skipIf(!url)(
+  "JOB-02 fences competing workers and rejects a stale prediction after resolution",
+  async () => {
+    const projectId = randomUUID();
+    const runId = "race";
+    const data = importDataset(
+      "shared",
+      '{"id":"one","input":1,"reference":1}',
+    );
+    const first = await openPostgresStore(url!);
+    try {
+      const second = await openPostgresStore(url!);
+      try {
+        await first.history.saveDataset(projectId, data);
+        await first.jobs.submit(
+          projectId,
+          {
+            projectId,
+            runId,
+            experimentId: "e",
+            variantId: "fixture",
+            variantVersion: "1",
+            parameters: null,
+          },
+          data,
+        );
+        let release!: () => void;
+        const barrier = new Promise<void>((resolve) => {
+          release = resolve;
+        });
+        let entered!: () => void;
+        const started = new Promise<void>((resolve) => {
+          entered = resolve;
+        });
+        let calls = 0;
+        const predict = async () => {
+          calls++;
+          entered();
+          await barrier;
+          return 1;
+        };
+        const workers = [first, second].map((store) =>
+          store.jobs.step(projectId, runId, predict).then(
+            () => "accepted",
+            () => "rejected",
+          ),
+        );
+        try {
+          await started;
+          expect(await Promise.race(workers)).toBe("rejected");
+          expect(calls).toBe(1);
+          const active = await second.jobs.inspect(projectId, runId);
+          expect(active?.state).toBe("uncertain");
+          const resolved = await second.jobs.resolve(
+            projectId,
+            runId,
+            active!.claim!,
+            "operator",
+          );
+          expect(resolved.state).toBe("complete");
+        } finally {
+          release();
+        }
+        expect(await Promise.all(workers)).toEqual(["rejected", "rejected"]);
+        expect(calls).toBe(1);
+        const saved = await first.history.loadRun(projectId, runId);
+        expect(saved?.results).toMatchObject([
+          {
+            status: "failed",
+            score: null,
+            attempts: [{ status: "uncertain", operator: "operator" }],
+          },
+        ]);
+      } finally {
+        await second.close();
+      }
+    } finally {
+      await first.close();
+    }
+  },
+);

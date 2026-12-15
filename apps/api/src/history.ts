@@ -10,7 +10,7 @@ import {
 } from "./domain/dataset.js";
 import { type Run } from "./domain/experiment.js";
 
-const digest = (body: string) =>
+export const digest = (body: string) =>
   createHash("sha256").update(body).digest("hex");
 
 // Trusted library boundary. The caller supplies the authenticated project.
@@ -37,7 +37,7 @@ export function history(db: PgliteDatabase | NodePgDatabase) {
       dataset: string;
       version: string;
     }>(sql`SELECT body,checksum,dataset,version FROM experiment_runs
- WHERE project=${project} AND id=${id}`);
+ WHERE project=${project} AND id=${id} AND (job IS NULL OR job='complete')`);
     if (!rows.length) return undefined;
     const { body, checksum, dataset, version } = rows[0];
     if (digest(body) !== checksum) throw Error("Run integrity check failed");

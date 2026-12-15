@@ -17,11 +17,12 @@ export interface Experiment {
   readonly parameters: Json;
 }
 
-type Attempt = Readonly<{
+export type Attempt = Readonly<{
   number: number;
   startedAt: string;
   finishedAt: string;
-  status: "completed" | "failed" | "invalid_output";
+  status: "completed" | "failed" | "invalid_output" | "uncertain";
+  operator?: string;
 }>;
 
 type Result = Readonly<
@@ -58,36 +59,30 @@ export async function evaluate(
     item: Pick<Item, "id" | "input">,
     parameters: Json,
   ) => Promise<Json>,
-  options: { maxAttempts?: number; now?: () => Date } = {},
+  options: {
+    maxAttempts?: number;
+    now?: () => Date;
+    beforeAttempt?: (
+      startedAt: string,
+      attempts: readonly Attempt[],
+    ) => Promise<void>;
+  } = {},
 ): Promise<Run> {
-  const { projectId, experimentId, runId, variantId, variantVersion } =
-    experiment;
-  for (const id of [
-    projectId,
-    experimentId,
-    runId,
-    variantId,
-    variantVersion,
-  ]) {
-    if (typeof id !== "string" || !id.trim() || id !== id.trim())
-      throw new Error("Expected a nonempty, trimmed identifier");
-  }
   const { maxAttempts = 1, now = () => new Date() } = options;
-  if (!Number.isInteger(maxAttempts) || maxAttempts < 1 || maxAttempts > 3)
-    throw new Error("Expected one to three attempts");
-  const parameters = snapshot(experiment.parameters);
+  const run = initializeRun(experiment, dataset, maxAttempts);
   const results: Result[] = [];
   for (const item of dataset.items) {
     const attempts: Attempt[] = [];
     let result: Result | undefined;
     for (let number = 1; number <= maxAttempts; number++) {
       const startedAt = now().toISOString();
+      await options.beforeAttempt?.(startedAt, attempts.slice());
       let status: Attempt["status"] = "failed";
       let output: Json | undefined;
       try {
         const raw = await predict(
           { id: item.id, input: item.input },
-          parameters,
+          run.parameters,
         );
         status = "invalid_output";
         output = snapshot(raw);
@@ -122,6 +117,30 @@ export async function evaluate(
       ),
     );
   }
+  return Object.freeze({ ...run, results: Object.freeze(results) });
+}
+
+export function initializeRun(
+  experiment: Experiment,
+  dataset: Dataset,
+  maxAttempts: number,
+): Run {
+  const { projectId, experimentId, runId, variantId, variantVersion } =
+    experiment;
+  for (const id of [
+    projectId,
+    experimentId,
+    runId,
+    variantId,
+    variantVersion,
+  ]) {
+    if (typeof id !== "string" || !id.trim() || id !== id.trim())
+      throw new Error("Expected a nonempty, trimmed identifier");
+  }
+
+  if (!Number.isInteger(maxAttempts) || maxAttempts < 1 || maxAttempts > 3)
+    throw new Error("Expected one to three attempts");
+  const parameters = snapshot(experiment.parameters);
   return Object.freeze({
     projectId,
     experimentId,
@@ -133,7 +152,7 @@ export async function evaluate(
     datasetVersion: dataset.version,
     evaluator: exactMatch,
     maxAttempts,
-    results: Object.freeze(results),
+    results: Object.freeze([]),
   });
 }
 

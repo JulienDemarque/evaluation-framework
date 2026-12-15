@@ -28,7 +28,7 @@ export function projectKeys(raw: string) {
 
 export function traceRoutes(
   app: FastifyInstance,
-  store: Omit<Store, "history">,
+  store: Omit<Store, "history" | "jobs">,
   keys: Map<string, string>,
 ) {
   const projects = new WeakMap<object, string>();

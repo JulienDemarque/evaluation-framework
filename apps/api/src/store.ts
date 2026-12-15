@@ -1,3 +1,4 @@
+import { jobs } from "./jobs.js";
 import { history } from "./history.js";
 import { PGlite } from "@electric-sql/pglite";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
@@ -47,7 +48,7 @@ export async function createStore(
         sql`SELECT version FROM trace_migrations ORDER BY version`,
       );
       if (
-        applied.rows.length > 2 ||
+        applied.rows.length > 3 ||
         applied.rows.some((row, index) => row.version !== index + 1)
       )
         throw new Error("Unsupported trace schema");
@@ -79,6 +80,10 @@ export async function createStore(
           FOREIGN KEY(project,dataset,version) REFERENCES dataset_versions(project,dataset,version))`);
         await tx.execute(sql`INSERT INTO trace_migrations(version) VALUES (2)`);
       }
+      if (applied.rows.length < 3) {
+        await tx.execute(sql`ALTER TABLE experiment_runs ADD COLUMN job text`);
+        await tx.execute(sql`INSERT INTO trace_migrations(version) VALUES (3)`);
+      }
     });
     await purge();
   } catch (error) {
@@ -91,6 +96,7 @@ export async function createStore(
   timer.unref();
   return {
     history: history(db),
+    jobs: jobs(db),
     async close() {
       clearInterval(timer);
       await close();

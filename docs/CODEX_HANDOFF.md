@@ -135,9 +135,10 @@ For a first useful slice, implement Markdown/JSON comparison plus boolean, categ
 - [x] Evaluator definition/version contracts and deterministic evaluator (exact JSON v1).
 - [x] Async runner, failure/retry and provenance model (in memory).
 - [x] Injected structured judge, response validation and cost estimates (synthetic adapter).
-- [ ] Real LLM provider integration with a mock transport and explicit cost controls.
+- [x] OpenAI chat SDK with a mock transport and explicit cost controls (#14).
 - [x] Experiment run results and per-item comparisons in the library.
-- [ ] Experiment comparison UI and resumable jobs.
+- [x] Resumable prediction jobs with explicit recovery of uncertain attempts.
+- [ ] Experiment comparison UI.
 
 ### M3 — Human review
 - [ ] Declarative UI schema and React renderer.
@@ -214,6 +215,7 @@ DATA-02 and RUN-02 exercise reopen, isolation, duplicate IDs and retention.
 JUDGE-01 and JUDGE-02 exercise structured replies, evaluator versions,
 missing scores, usage and cost estimation. See ADR 0006. PROVIDER-01 and BUDGET-01 cover the synthetic
 SDK path in gradeSynthetic and sequential per-run reservations.
-Next define durable job recovery stories including restart, duplicate
-delivery and uncertain provider outcomes before retrying work.
+JOB-01 and JOB-02 cover restart, duplicate delivery and uncertain predictions
+under migration 3 (ADR 0007). Next define comparison UI stories. Keep judgment dispatch separate until
+budget reservations and usage can be durably reconciled.
 Use local synthetic responses only and keep network inference disabled.
