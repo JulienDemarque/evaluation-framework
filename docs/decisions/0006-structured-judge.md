@@ -21,3 +21,22 @@ in a valid envelope. A failed prediction never reaches the provider.
 Adapters own timeouts, secrets and provider-specific response conversion.
 Store only synthetic rationale text. A real provider needs separate data
 handling review and explicit approval before any paid invocation.
+
+## Synthetic OpenAI chat and run limits
+
+Use gradeSynthetic in apps/api/src/grade.ts for the SDK path. Supply an
+in-process fixture returning a Response. The SDK uses a dummy key, an
+invalid host and an injected fetch that forwards only the JSON payload.
+The caller controls fixture code. Never forward the payload to a service.
+The 30-second deadline bounds waiting. Fixture code may still be running.
+
+This entry point fixes the model revision, adapter version and token
+bounds. Provide explicit per-token pricing, maxCalls and maxMicros.
+Before each sequential dispatch, reserve 128,000 input tokens and 1,024
+output tokens at the configured rates. This conservative reservation
+can skip a short task. Refund unused capacity on valid usage even when
+the answer is invalid. Stop dispatch on error, absent or invalid usage,
+or counts outside the reservation. Preserve skipReason and null scores.
+Limits are hashed into evaluator versions. Generic judgeRun callers can
+still omit the policy for prior fixtures. These estimates apply to one
+invocation in memory and cannot enforce account-wide billing limits.

@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@ai-sdk/openai": "^4.0.134",
     "@electric-sql/pglite": "^0.6.3",
     "drizzle-orm": "^0.45.4",
     "fastify": "^5.2.0",
