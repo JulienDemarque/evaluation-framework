@@ -23,6 +23,29 @@ npm test
 npm run build
 ```
 
+## Compare synthetic experiment runs
+
+Run the disposable demo in place of the normal development servers.
+
+```sh
+KEY=$(openssl rand -hex 32)
+echo "$KEY"
+TRACE_KEYS="{\"compare\":\"$KEY\"}" npm run demo:compare
+```
+
+Visit [Compare runs](http://127.0.0.1:3000/compare), enter the disposable
+key and choose **Load runs**. Compare **baseline** with **candidate**.
+The four support questions show one improvement, one regression, one
+unchanged result and one unscored item. Expand a row to inspect both
+outputs. Try **judged-baseline** with **judged-candidate** to see how a
+malformed judgment affects the counts. The demo uses memory only and
+discards its data on exit. It makes no inference requests.
+
+The regular development server reads completed runs saved through
+the history library. The same project bearer key grants trace and
+experiment read access, including inputs, references and outputs.
+Use synthetic data only. See [comparison behavior](docs/decisions/0008-comparison.md).
+
 ## Synthetic trace pilot
 
 Without TRACE_KEYS only liveness is enabled on the API. Run the following

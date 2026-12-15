@@ -1,0 +1,132 @@
+.comparison a {
+  color: #076959;
+}
+.comparison header {
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.comparison :focus-visible {
+  outline: 3px solid #185597;
+  outline-offset: 3px;
+}
+.comparison .columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.comparison section {
+  margin: 18px 0;
+}
+.comparison section button {
+  margin-top: 18px;
+}
+.comparison label {
+  font-weight: 650;
+}
+.comparison select {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px;
+  font: inherit;
+  font-weight: 400;
+  border: 1px solid #acbcc8;
+  background: white;
+  color: inherit;
+  border-radius: 7px;
+}
+.comparison button:disabled {
+  background: #e4eaf0;
+  color: #465b70;
+  cursor: default;
+}
+.comparison .record {
+  font-size: 0.9rem;
+  color: #42576a;
+  line-height: 1.6;
+  margin-top: 14px;
+}
+.comparison h2 {
+  margin: 0;
+}
+.comparison h3 {
+  margin-bottom: 6px;
+  font-size: 1rem;
+}
+.comparison pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #f4f7f9;
+  border-radius: 8px;
+  padding: 14px;
+  line-height: 1.5;
+}
+.comparison dl {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+.comparison dl div,
+.comparison summary b {
+  background: #edf2f6;
+  padding: 12px;
+  border-radius: 8px;
+}
+.comparison dt {
+  font-size: 0.875rem;
+}
+.comparison dd {
+  font-size: 1.6rem;
+  margin: 4px 0 0;
+  font-weight: 650;
+}
+.comparison [data-change="Improved"] {
+  background: #dff5ef;
+  color: #065749;
+}
+.comparison [data-change="Regressed"] {
+  background: #ffebe7;
+  color: #982f26;
+}
+.comparison summary {
+  line-height: 2.1;
+}
+.comparison summary span {
+  margin: 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+.comparison summary b {
+  font-size: 0.85rem;
+  padding: 5px 8px;
+}
+@media (max-width: 700px) {
+  .comparison .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .comparison dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .comparison dl div:first-child {
+    grid-column: 1/-1;
+  }
+  .comparison summary span {
+    display: block;
+    margin: 0;
+  }
+}
+
+.comparison summary span {
+  white-space: nowrap;
+}
+.comparison summary b {
+  white-space: nowrap;
+}
+.comparison .record {
+  font-variant-numeric: tabular-nums;
+}
+.comparison .columns > div {
+  min-width: 0;
+}
+.comparison :is(header, section) a {
+  text-underline-offset: 0.2em;
+}

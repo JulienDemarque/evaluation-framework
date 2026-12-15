@@ -14,7 +14,13 @@ it("sanitizes failed storage operations and rejects unsupported media", async ()
   const token = "a".repeat(32);
   const app = buildApp({
     keys: projectKeys(JSON.stringify({ demo: token })),
-    store: { read: fail, list: fail, save: fail, close: async () => {} },
+    store: {
+      history: { loadRun: fail, listRuns: fail },
+      read: fail,
+      list: fail,
+      save: fail,
+      close: async () => {},
+    },
   });
   const headers = { authorization: "Bearer " + token };
   try {
@@ -24,6 +30,16 @@ it("sanitizes failed storage operations and rejects unsupported media", async ()
     expect(
       (await app.inject({ url: "/api/v1/traces/no", headers })).statusCode,
     ).toBe(404);
+    expect(
+      (
+        await app.inject({
+          method: "POST",
+          url: "/api/v1/compare",
+          headers,
+          payload: { baseline: "a", candidate: "b" },
+        })
+      ).json(),
+    ).toEqual({ error: { code: "internal" } });
     const url = "/v1/traces";
     for (const extra of [
       { "content-type": "text/plain" },

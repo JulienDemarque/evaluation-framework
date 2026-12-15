@@ -27,19 +27,27 @@ export function history(db: PgliteDatabase | NodePgDatabase) {
       throw Error("Dataset integrity check failed");
     return snapshot;
   }
+  type StoredRun = {
+    id: string;
+    body: string;
+    checksum: string;
+    dataset: string;
+    version: string;
+  };
   async function loadRun(
     project: string,
     id: string,
   ): Promise<Run | undefined> {
-    const { rows } = await db.execute<{
-      body: string;
-      checksum: string;
-      dataset: string;
-      version: string;
-    }>(sql`SELECT body,checksum,dataset,version FROM experiment_runs
+    const { rows } =
+      await db.execute<StoredRun>(sql`SELECT id,body,checksum,dataset,version FROM experiment_runs
  WHERE project=${project} AND id=${id} AND (job IS NULL OR job='complete')`);
     if (!rows.length) return undefined;
-    const { body, checksum, dataset, version } = rows[0];
+    return decodeRun(project, rows[0]);
+  }
+  function decodeRun(
+    project: string,
+    { id, body, checksum, dataset, version }: StoredRun,
+  ): Run {
     if (digest(body) !== checksum) throw Error("Run integrity check failed");
     const run: Run = JSON.parse(body, (_key, v) => Object.freeze(v));
     if (
@@ -53,6 +61,31 @@ export function history(db: PgliteDatabase | NodePgDatabase) {
   }
   return {
     loadDataset,
+    async listRuns(project: string) {
+      const { rows } =
+        await db.execute<StoredRun>(sql`SELECT id,body,checksum,dataset,version FROM experiment_runs
+ WHERE project=${project} AND (job IS NULL OR job='complete') ORDER BY id`);
+      return rows.map((row) => {
+        const {
+          runId,
+          experimentId,
+          variantId,
+          variantVersion,
+          datasetId,
+          datasetVersion,
+          evaluator: { id, version },
+        } = decodeRun(project, row);
+        return {
+          runId,
+          experimentId,
+          variantId,
+          variantVersion,
+          datasetId,
+          datasetVersion,
+          evaluator: { id, version },
+        };
+      });
+    },
     async saveDataset(project: string, dataset: Dataset) {
       const body = exportDataset(dataset);
       const { datasetId, version } = importDataset(dataset.datasetId, body);

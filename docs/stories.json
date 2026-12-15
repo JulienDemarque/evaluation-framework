@@ -138,5 +138,23 @@
       "An interrupted in-flight prediction remains visibly uncertain. Require explicit operator resolution before continuing, record the decision and never automatically dispatch that item again.",
       "Keep job state and decision history scoped to the authorized project through restart and recovery."
     ]
+  },
+  {
+    "id": "COMPARE-01",
+    "story": "As an experiment owner, I can select a baseline and a compatible candidate from completed runs in my project.",
+    "acceptance": [
+      "Link from the explorer. Show run IDs, experiment, variant revisions, dataset version and evaluator version. Exclude partial jobs and explain when no candidate matches.",
+      "Authenticate list and comparison requests. Resolve IDs within the authorized project, return 404 for inaccessible runs and enforce pairRuns compatibility on the server.",
+      "Announce loading, empty, failure and retry states. Clear results on selection changes and all project data on key or permission changes. Ignore late responses."
+    ]
+  },
+  {
+    "id": "COMPARE-02",
+    "story": "As a reviewer, I can inspect paired predictions and distinguish regressions from missing scores.",
+    "acceptance": [
+      "Pair by item ID. Show total, improved, regressed, unchanged and unscored counts. A missing score on either side is unscored.",
+      "Expand an item to inspect its input, reference, both outputs, scores, prediction and judgment states. Distinguish zero, unscored, no prediction and valid JSON null.",
+      "Support keyboard selection and expansion with visible focus. Keep labels, long IDs and JSON readable at 390px and desktop widths."
+    ]
   }
 ]
