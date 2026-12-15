@@ -67,7 +67,7 @@ it("adopts the original pilot table and refuses a newer schema before purging", 
       await store.close();
     }
     const newer = new PGlite(dir);
-    await newer.exec("INSERT INTO trace_migrations(version) VALUES(3)");
+    await newer.exec("INSERT INTO trace_migrations(version) VALUES(4)");
     await newer.close();
     await expect(
       openStore(dir, () => Date.now() + 8 * 86400000),

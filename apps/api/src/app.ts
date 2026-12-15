@@ -3,7 +3,7 @@ import type { Store } from "./store.js";
 import Fastify, { LogController } from "fastify";
 
 export function buildApp(config?: {
-  store: Omit<Store, "history">;
+  store: Omit<Store, "history" | "jobs">;
   keys: Map<string, string>;
 }) {
   const app = Fastify({

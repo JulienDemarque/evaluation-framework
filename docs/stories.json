@@ -120,5 +120,23 @@
       "Require explicit rates and a safe per-run call and microdollar budget. Reserve worst-case cost before each call and skip unaffordable work.",
       "Settle from reported usage, stop after unaccountable spend or a provider error, and preserve every skipped outcome and policy for audit."
     ]
+  },
+  {
+    "id": "JOB-01",
+    "story": "As an experiment operator, I can resume an interrupted prediction run from its last durable item.",
+    "acceptance": [
+      "Pin project, run identity, exact dataset version, variant, parameters and retry limit. Reject conflicting submissions and isolate identical IDs across projects.",
+      "Reopen the database after a partial run. Preserve completed and failed items, scores, timestamps and attempts without replaying them. Publish one complete ordered run in experiment history.",
+      "Redelivery after completion returns the stored run without invoking the predictor."
+    ]
+  },
+  {
+    "id": "JOB-02",
+    "story": "As an operator, I can recover abandoned work without silently repeating a potentially billable prediction.",
+    "acceptance": [
+      "Competing PostgreSQL workers cannot dispatch the same item concurrently. Reject stale completion after recovery.",
+      "An interrupted in-flight prediction remains visibly uncertain. Require explicit operator resolution before continuing, record the decision and never automatically dispatch that item again.",
+      "Keep job state and decision history scoped to the authorized project through restart and recovery."
+    ]
   }
 ]
