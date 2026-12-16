@@ -3,6 +3,7 @@ import { z } from "zod";
 import { canonical } from "@eval/contracts/json";
 import {
   reviewSnapshot,
+  reviewLimit,
   type Compiled,
   type Widget,
 } from "@eval/contracts/review";
@@ -71,7 +72,19 @@ export function compileDefinition(value: unknown): Compiled {
   const { task, annotation } = parsed;
   const sources = index(task);
   const controls = index(annotation);
+  // Include braces, separators, keys and quotes. A UTF-16 code unit
+  // may require six JSON characters. Count even optional fields.
+  let capacity = 2;
   for (const f of annotation) {
+    const valueSize =
+      f.type === "correction"
+        ? 2 + 6 * f.maxLength
+        : f.type === "category"
+          ? Math.max(...f.choices.map((c) => JSON.stringify(c).length))
+          : 5;
+    capacity += f.name.length + 4 + valueSize;
+    if (capacity > reviewLimit)
+      throw Error("Annotation capacity exceeds review limit");
     if (f.type === "correction" && f.when) {
       const dependency = controls.get(f.when.field);
       if (dependency?.type !== "boolean" || !dependency.required)

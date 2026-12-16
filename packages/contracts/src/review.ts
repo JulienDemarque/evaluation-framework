@@ -26,6 +26,7 @@ export type Task = Record<string, Json>;
 
 // Bound recursive work before canonicalization, including shared subtrees.
 // Never invoke getters. canonical rejects accessors and other lossy values.
+export const reviewLimit = 1_048_576;
 export function reviewSnapshot(value: unknown) {
   let remaining = 16384;
   function check(v: unknown, depth: number) {
@@ -37,7 +38,7 @@ export function reviewSnapshot(value: unknown) {
   }
   check(value, 0);
   const text = canonical(value as Json);
-  if (text.length > 1_048_576) throw Error("Review data too large");
+  if (text.length > reviewLimit) throw Error("Review data too large");
   return JSON.parse(text, (_, v) => Object.freeze(v));
 }
 

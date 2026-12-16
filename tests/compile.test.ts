@@ -135,3 +135,26 @@ it("limits depth, expansion and lossy input", () => {
     "lossless",
   );
 });
+
+it("rejects forms that can exceed the aggregate limit after JSON escaping", () => {
+  const build = (count: number) => {
+    const fields = Array.from({ length: count }, (_, i) => ({
+      name: "answer" + i,
+      type: "correction",
+      label: "Reason",
+      required: true,
+      maxLength: 10000,
+    }));
+    return {
+      task,
+      annotation: fields,
+      layout: {
+        type: "stack",
+        children: fields.map(({ name, type }) => ({ name, type })),
+      },
+    };
+  };
+  expect(() => compileDefinition(build(54))).toThrow("Annotation capacity");
+  expect(() => compileDefinition(build(18))).toThrow("Annotation capacity");
+  expect(compileDefinition(build(17)).annotation).toHaveLength(17);
+});

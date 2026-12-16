@@ -54,3 +54,7 @@ UTF-16 code units, 16,384 values and recursion depth 20. A layout permits
 with a maximum between 2 and 10. Correction fields accept up to 10,000
 code units subject to the schema limit. These checks complement transport
 byte limits. Compile on the server and render only the validated definition.
+
+The compiler also reserves space for all possible answers together,
+including optional fields and JSON escaping. It rejects forms whose
+worst-case serialized annotations could exceed the same review limit.
