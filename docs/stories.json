@@ -156,5 +156,23 @@
       "Expand an item to inspect its input, reference, both outputs, scores, prediction and judgment states. Distinguish zero, unscored, no prediction and valid JSON null.",
       "Support keyboard selection and expansion with visible focus. Keep labels, long IDs and JSON readable at 390px and desktop widths."
     ]
+  },
+  {
+    "id": "SCHEMA-01",
+    "story": "As a review designer, I can publish an immutable review definition with independent task, presentation and annotation versions.",
+    "acceptance": [
+      "Compile a synthetic retrieval QA definition and freeze its task, layout and annotation contracts. Equivalent JSON object order yields identical versions. Layout edits leave the task and annotation versions intact.",
+      "Reject unknown widgets, unregistered props, invalid source bindings, duplicate or missing annotation fields, mismatched types and unsupported conditions before rendering.",
+      "Validate task values and annotations against their pinned contracts. Reject unknown fields, invalid categories, out-of-range ratings and submitted hidden fields. Preserve false and enforce required corrections when shown."
+    ]
+  },
+  {
+    "id": "RENDER-01",
+    "story": "As a reviewer, I can inspect retrieved evidence and a generated answer, then validate an annotation in a keyboard-accessible preview.",
+    "acceptance": [
+      "Render the registered columns, stack, Markdown and JSON widgets for a synthetic retrieval task. Render untrusted markup as inert content and initiate no external requests.",
+      "Complete a boolean, category, rating and conditional correction using the keyboard at desktop and 390px widths. Announce validation errors, focus the first invalid field and clear hidden values.",
+      "Show the validated annotation with all three schema versions. Clear stale results on edits and identify this as a preview without submitting a review."
+    ]
   }
 ]

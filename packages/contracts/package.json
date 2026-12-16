@@ -1,0 +1,24 @@
+{
+  "name": "@eval/contracts",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "license": "MIT",
+  "exports": {
+    "./json": "./src/json.ts",
+    "./review": "./src/review.ts",
+    "./compile": "./src/compile.ts",
+    "./example": "./src/example.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "typescript": "~5.8.3"
+  }
+}
