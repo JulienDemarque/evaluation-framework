@@ -1,0 +1,82 @@
+/* global document */
+import process from "node:process";
+import { URL } from "node:url";
+import console from "node:console";
+// Design smoke test only. Product stories require separate end-to-end tests.
+import { chromium, expect } from "@playwright/test";
+import { join } from "node:path";
+const browser = await chromium.launch();
+try {
+  for (const width of [390, 1280]) {
+    const page = await browser.newPage({ viewport: { width, height: 850 } });
+    page.setDefaultTimeout(3500);
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("request", (r) => {
+      if (!r.url().startsWith("file:")) errors.push(r.url());
+    });
+    const click = async (key) =>
+      page.locator('[data-do="' + key + '"]').press("Enter");
+    async function check(name) {
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width);
+      if (process.env.DESIGN_OUTPUT)
+        await page.screenshot({
+          path: join(process.env.DESIGN_OUTPUT, name + "-" + width + ".png"),
+          fullPage: true,
+        });
+    }
+    await page.goto(new URL("workbench.html", import.meta.url).href);
+    await check("search");
+    await page.getByRole("textbox").fill("absent");
+    await page.getByRole("textbox").press("Enter");
+    await expect(page.getByText(/No matching/)).toBeVisible();
+    await click("clear");
+    await click("inspect");
+    await check("inspect");
+    await click("session");
+    await expect(page.getByText(/ship internationally/)).toBeVisible();
+    await click("span3");
+    await expect(page.getByText(/312 input/)).toBeVisible();
+    await page.getByRole("button", { name: /Add example/ }).press("Enter");
+    await check("curate");
+    const days = page.getByRole("spinbutton");
+    await days.fill("14");
+    await page.getByRole("checkbox").check();
+    const publish = page.getByRole("button", { name: /Publish/ });
+    await publish.click();
+    await expect(days).toBeFocused();
+    await days.fill("30");
+    await publish.click();
+    await click("advance");
+    await expect(page.getByText(/2 pending/)).toBeVisible();
+    await check("progress");
+    await click("advance");
+    await click("advance");
+    await click("filter4");
+    await expect(page.getByText("No prediction")).toBeVisible();
+    await expect(page.getByText("null", { exact: true })).toHaveCount(2);
+    await click("filter2");
+    await check("compare");
+    for (const [key, text] of [
+      ["exec0", "EXEC-B01"],
+      ["exec1", "EXEC-C01"],
+      ["source", "SRC-001"],
+    ]) {
+      await click(key);
+      await expect(page.getByText(new RegExp(text, "i"))).toBeVisible();
+      await page.locator('[data-do="back"]').first().click();
+      await expect(page.locator('[data-do="filter2"]')).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+      await expect(page.locator('[data-do="item0"]')).toBeFocused();
+    }
+    expect(errors).toEqual([]);
+    console.log(width, "px prototype passed");
+    await page.close();
+  }
+} finally {
+  await browser.close();
+}
