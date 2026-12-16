@@ -1,6 +1,6 @@
 # Codex project handoff — Evaluation Framework
 
-_Last updated: 2026-12-15. This document is the working plan, not evidence of implemented features._
+_Last updated: 2026-12-16. This document is the working plan, not evidence of implemented features._
 
 ## Mission
 
@@ -30,9 +30,9 @@ Do **not** embed or fork Phoenix, Langfuse or Label Studio as a product dependen
 
 - Repository: https://github.com/JulienDemarque/evaluation-framework (public).
 - Default branch: `main`.
-- PRs #1 and #6–11 merged through 4dd4700, including MIT licensing and CI gates.
+- PRs #1 and #6–17 merged through 5eebb54, including MIT licensing and CI gates.
 - The synthetic pilot includes project keys, OTLP JSON, trace inspection and the JS SDK example. Exact-match evaluation uses immutable dataset versions and preserves failed outcomes.
-- Check live PR status for history (#12) and the judge adapter. Never infer merge status from a feature checkout.
+- PRs #12–16 introduced experiment history, structured judging, mock SDK transport, prediction recovery and run comparison. Check GitHub for subsequent changes.
 - Issues: [OTLP ingestion #2](https://github.com/JulienDemarque/evaluation-framework/issues/2), [dataset/evaluator domain #3](https://github.com/JulienDemarque/evaluation-framework/issues/3), [annotation engine #4](https://github.com/JulienDemarque/evaluation-framework/issues/4), [statistics #5](https://github.com/JulienDemarque/evaluation-framework/issues/5).
 - The scaffold uses `npm`, **not pnpm**, although pnpm/Turborepo had been considered. Avoid switching package managers without a specific reason and migration plan.
 - PR #1 includes the lockfile, ESLint and Prettier. Use Node 22 and npm ci.
@@ -218,12 +218,11 @@ SDK path in gradeSynthetic and sequential per-run reservations.
 JOB-01 and JOB-02 cover restart, duplicate delivery and uncertain predictions
 under migration 3 (ADR 0007). The comparison view uses authenticated
 completed runs and paired item outcomes (ADR 0008). Run the README
-comparison demo for synthetic exact and judged examples. Next define M3
-stories for versioned review schemas, validated registry rendering and
-reviewer identity before accepting human submissions. Keep judgment dispatch separate until
+comparison demo for synthetic exact and judged examples. SCHEMA-01 and RENDER-01 provide a local preview (ADR 0009). Establish authenticated
+reviewer identity and assignment before accepting human submissions. Keep judgment dispatch separate until
 budget reservations and usage can be durably reconciled.
 Use local synthetic responses only and keep network inference disabled.
 
 ## Cross-milestone design reference
 
-Use the [trace-to-experiment spec](alignment/README.md) for planned work on trace search, session navigation, dataset provenance, launch and result drilldown. The clickable design uses synthetic fixtures. Its eight proposed stories enter docs/stories.json individually before implementation. Preserve the separate M3 review schema work. Verify current branch and CI before relying on any milestone status.
+Use the [trace-to-experiment spec](alignment/README.md) for planned work on trace search, session navigation, dataset provenance, launch and result drilldown. The clickable design uses synthetic fixtures. Track implementation in [issue #18](https://github.com/JulienDemarque/evaluation-framework/issues/18). Its eight proposed stories enter docs/stories.json individually before implementation. Preserve the separate M3 review schema work. Verify current branch and CI before relying on any milestone status.

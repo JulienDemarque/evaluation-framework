@@ -17,7 +17,7 @@ Milestone completion requires executable acceptance tests, not just docs.
 - [PostgreSQL](decisions/0004-postgres.md) supports concurrent clients. [Experiment history](decisions/0005-experiment-history.md) preserves exact dataset versions and outcomes beyond trace expiry.
 - See [story acceptance](stories.json) for registered journeys and acceptance criteria. Require independent QA and 100% coverage of each application source file across statements, functions, lines and branches.
 - [Structured judgments](decisions/0006-structured-judge.md) support injected synthetic OpenAI chat responses and per-run cost and call limits. [Prediction jobs](decisions/0007-job-recovery.md) checkpoint attempts and support operator recovery. The [comparison interface](decisions/0008-comparison.md) pairs completed runs by item ID and reports missing scores separately.
-- Next for M3, define the versioned review schema and renderer, then reviewer assignment, audit history and adjudication. Run metadata pagination and scale checks remain open for M6.
+- M3 begins with a [versioned schema and local preview](decisions/0009-review-schemas.md). Reviewer identity, assignment, audit history and adjudication remain open. Run metadata pagination and scale checks remain open for M6.
 
 ## Trace-to-experiment backlog
 

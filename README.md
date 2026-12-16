@@ -25,6 +25,16 @@ npm test
 npm run build
 ```
 
+## Preview a human review task
+
+With the web app running, open [Review preview](http://127.0.0.1:3000/review).
+The synthetic answer cites the sale-item policy for a standard order.
+Choose **No** and **Contradiction**, select a quality rating and enter
+a correction. **Validate preview** shows the typed annotation with task,
+layout and annotation digests. Changing an answer clears the result.
+No key is needed. This preview does not submit or save decisions.
+See [review contracts](docs/decisions/0009-review-schemas.md).
+
 ## Compare synthetic experiment runs
 
 Run the disposable demo in place of the normal development servers.

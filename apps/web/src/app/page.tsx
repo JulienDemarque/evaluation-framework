@@ -66,9 +66,14 @@ export default function Home() {
       <header>
         Evaluation Framework <small>LOCAL PILOT</small>
       </header>
-      <nav style={{ marginTop: 16 }}>
+      <nav
+        style={{ marginTop: 16, display: "flex", gap: 20, flexWrap: "wrap" }}
+      >
         <a href="/compare" style={{ color: "#076959" }}>
           Compare runs
+        </a>
+        <a href="/review" style={{ color: "#076959" }}>
+          Review preview
         </a>
       </nav>
       <h1>Trace explorer</h1>
