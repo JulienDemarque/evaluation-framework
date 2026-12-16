@@ -4,6 +4,8 @@ Open-source-first workbench for AI observability, human and automated evaluation
 
 **Status:** early scaffold, not production-ready.
 
+See the [trace-to-experiment proposal and interactive design](docs/alignment/README.md) for planned workflows, API boundaries and QA criteria.
+
 ## Quick start
 
 Requires Node.js 22+ and npm.

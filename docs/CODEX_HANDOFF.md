@@ -223,3 +223,7 @@ stories for versioned review schemas, validated registry rendering and
 reviewer identity before accepting human submissions. Keep judgment dispatch separate until
 budget reservations and usage can be durably reconciled.
 Use local synthetic responses only and keep network inference disabled.
+
+## Cross-milestone design reference
+
+Use the [trace-to-experiment spec](alignment/README.md) for planned work on trace search, session navigation, dataset provenance, launch and result drilldown. The clickable design uses synthetic fixtures. Its eight proposed stories enter docs/stories.json individually before implementation. Preserve the separate M3 review schema work. Verify current branch and CI before relying on any milestone status.
