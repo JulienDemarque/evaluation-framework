@@ -48,7 +48,7 @@ erDiagram
   RESULT ||--o{ ANNOTATION_REVISION : receives
 ```
 
-Every lookup and uniqueness constraint starts with the authenticated project. A span is identified by trace ID plus span ID. An item is identified by dataset ID, version and item ID. A result adds run ID. An attempt adds its ordinal. Experiment, variant and evaluator identities travel with the run. The authorization layer resolves identity before any lookup, including linked reads.
+Every lookup and uniqueness constraint starts with the authenticated project. Within a live trace, a span is identified by trace ID plus span ID. Durable links also pin a server-issued trace generation. Allocate it atomically when the first span arrives for a project and trace ID with no live spans. Retain the generation while any span is live. Reuse after full expiry starts a new generation. Verify that generation on every source and execution link read. A mismatch returns unavailable, even if all external IDs match. If a linked span expires while its trace remains live, also require its original ingestion record ID to prevent a reused span ID resolving to new content. An item is identified by dataset ID, version and item ID. A result adds run ID. An attempt adds its ordinal. Experiment, variant and evaluator identities travel with the run. The authorization layer resolves identity before any lookup, including linked reads.
 
 | Boundary | Current state at 0e8ee5e | Proposed change |
 |---|---|---|
