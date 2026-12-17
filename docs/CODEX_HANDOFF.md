@@ -144,7 +144,7 @@ For a first useful slice, implement Markdown/JSON comparison plus boolean, categ
 - [x] Declarative UI schema and React renderer (#19).
 - [x] Task queue, reviewer assignment and audit history through trusted assignment and authenticated review APIs.
 - [x] Persist multi-reviewer annotations, corrections and adjudication through migration 4 (ADR 0010).
-- [ ] End-to-end RAG answer review journey.
+- [x] End-to-end RAG answer review journey.
 
 ### M4 — Statistical analysis
 - [ ] Reproducible analysis contract and stored analysis runs.
@@ -219,7 +219,7 @@ JOB-01 and JOB-02 cover restart, duplicate delivery and uncertain predictions
 under migration 3 (ADR 0007). The comparison view uses authenticated
 completed runs and paired item outcomes (ADR 0008). Run the README
 comparison demo for synthetic exact and judged examples. SCHEMA-01 and RENDER-01 provide a local preview (ADR 0009). QUEUE-01, ANNOTATE-01 and ADJUDICATE-01 exercise the separate review API.
-Next add the authenticated browser journey for a retrieval task, including stale writes, reauthentication and finalization. Keep judgment dispatch separate until
+INBOX-01 and RAG-01 cover /inbox with separate reviewer and adjudicator keys, stale writes, reauthentication and finalization. Next define M4 analysis inputs, reproducibility metadata, pairing and missingness rules before implementing statistics. Keep judgment dispatch separate until
 budget reservations and usage can be durably reconciled.
 Use local synthetic responses only and keep network inference disabled.
 

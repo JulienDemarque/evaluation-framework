@@ -35,6 +35,36 @@ layout and annotation digests. Changing an answer clears the result.
 No key is needed. This preview does not submit or save decisions.
 See [review contracts](docs/decisions/0009-review-schemas.md).
 
+## Review and adjudicate an answer
+
+Stop any development servers first. Generate disposable keys for the
+in-memory demo in a private terminal. Restarting clears all decisions.
+
+```sh
+REVIEWS=$(node -e '
+  const actors = ["alice", "bob", "judge", "empty"];
+  console.log(JSON.stringify(actors.map(actor => ({
+    project: "compare", actor, key: require("node:crypto").randomBytes(32).toString("hex")
+  }))))
+')
+echo "$REVIEWS"
+TRACE_KEYS="{\"compare\":\"$(openssl rand -hex 32)\"}" REVIEW_KEYS="$REVIEWS" npm run demo:compare
+```
+
+Open [Review queue](http://127.0.0.1:3000/inbox) in three tabs.
+For each tab, paste the corresponding actor's key and choose **Open queue**.
+Use **returns-1280** throughout. The other tasks repeat the same example.
+
+1. As **alice**, mark the answer supported, choose **Complete**, rate it and submit.
+2. As **judge**, check that Bob's review is outstanding.
+3. As **bob**, choose **No**, **Contradiction**, rate it and correct the window to 30 days.
+   Submit the review.
+4. As **judge**, reload the task. Compare both reviews with the policy,
+   enter a rationale and finalize a corrected decision. Reload each tab's
+   task to inspect the closed state.
+
+Try the **empty** key to see an account with no assignments.
+
 ## Compare synthetic experiment runs
 
 Run the disposable demo in place of the normal development servers.

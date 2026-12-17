@@ -1,0 +1,85 @@
+.inbox {
+  max-width: 1180px;
+  margin: auto;
+  padding: clamp(14px, 3vw, 40px);
+  color: #173335;
+  overflow-wrap: anywhere;
+}
+.inbox a {
+  color: #076959;
+}
+.inbox :is(button, input, textarea) {
+  font: inherit;
+  padding: 0.7rem;
+  border-radius: 6px;
+  border: 1px solid #738989;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.inbox button {
+  color: white;
+  background: #086456;
+  cursor: pointer;
+}
+.inbox button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+.inbox > form {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.inbox :is(input, textarea, small) {
+  display: block;
+  margin-top: 5px;
+}
+.inbox .desk {
+  display: grid;
+  grid-template-columns: minmax(180px, 24%) minmax(0, 1fr);
+  gap: 24px;
+}
+.inbox nav button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin-bottom: 8px;
+  background: #f6faf9;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+.inbox nav button[aria-current="true"] {
+  background: #d6f2eb;
+  border-color: #086456;
+}
+.inbox fieldset {
+  border: none;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.inbox dl div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.inbox dd {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.inbox dt {
+  color: #52696a;
+}
+.inbox [data-testid="history"] > div {
+  border-top: 1px solid #bdd3cf;
+  padding: 16px 0;
+}
+.inbox textarea {
+  width: 100%;
+}
+@media (max-width: 720px) {
+  .inbox .desk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

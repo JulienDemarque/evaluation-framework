@@ -7,6 +7,11 @@ for (const role of ["design", "service", "other", "compare"]) {
   const name = role.toUpperCase() + "_TEST_KEY";
   projects[role] = process.env[name] ??= randomBytes(32).toString("hex");
 }
+const reviewers = ["alice", "bob", "judge", "empty"].map((actor) => {
+  const name = actor.toUpperCase() + "_REVIEW_KEY";
+  const key = (process.env[name] ??= randomBytes(32).toString("hex"));
+  return { project: "compare", actor, key };
+});
 export default defineConfig({
   reporter: [["line"], ["./scripts/stories.ts"]],
   workers: 2,
@@ -22,6 +27,7 @@ export default defineConfig({
       env: {
         PORT: "4311",
         TRACE_KEYS: JSON.stringify(projects),
+        REVIEW_KEYS: JSON.stringify(reviewers),
         TRACE_DATABASE_URL: "",
         TRACE_DIR: "memory://",
       },

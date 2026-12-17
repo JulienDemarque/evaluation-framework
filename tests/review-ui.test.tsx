@@ -86,3 +86,45 @@ it("keeps Markdown inert and allows omitted optional fields", () => {
   submit();
   expect(output().annotation).toEqual({ supported: true, quality: 3 });
 });
+
+it("INBOX-01 submits only validated edits and RAG-01 preserves read-only evidence", () => {
+  const saved: unknown[] = [];
+  const initial = {
+    supported: false,
+    quality: 2,
+    reason: "Contradiction",
+    correction: "30 days",
+  };
+  const props = {
+    task,
+    definition: compiled,
+    initial,
+    onSave: (answer: unknown) => saved.push(answer),
+  };
+  const view = render(<Review {...props} />);
+  expect(screen.queryByRole("main")).toBeNull();
+  expect(screen.getByText("14 days")).toBeTruthy();
+  change("Corrected answer", "");
+  fireEvent.click(screen.getByRole("button", { name: "Submit review" }));
+  expect(saved).toEqual([]);
+  expect(document.activeElement).toBe(
+    screen.getByLabelText("Corrected answer"),
+  );
+  change("Corrected answer", "Within 30 days");
+  view.rerender(<Review {...props} submitLabel="Resolve" />);
+  fireEvent.click(screen.getByRole("button", { name: "Resolve" }));
+  expect(saved).toEqual([{ ...initial, correction: "Within 30 days" }]);
+  expect(screen.queryByTestId("preview-result")).toBeNull();
+  view.rerender(
+    <Review {...props} initial={{ ...initial, quality: 3 }} readOnly />,
+  );
+  expect(screen.queryByRole("button")).toBeNull();
+  expect(
+    (screen.getByLabelText("Answer quality") as HTMLSelectElement).value,
+  ).toBe("3");
+  expect(
+    (screen.getByLabelText("Corrected answer") as HTMLTextAreaElement).disabled,
+  ).toBe(true);
+  fireEvent.submit(view.container.querySelector("form")!);
+  expect(saved).toHaveLength(1);
+});
