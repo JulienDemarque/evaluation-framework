@@ -207,7 +207,14 @@ for (const width of [1280, 390]) {
     await expect(rows.locator("summary")).toContainText("pickup");
     await rows.locator("summary").click();
     await expect(rows.getByText("No prediction")).toBeVisible();
-    await expect(rows.getByText("null", { exact: true }).last()).toBeVisible();
+    const candidateOutput = rows
+      .locator(".columns > div")
+      .filter({
+        has: page.getByRole("heading", { name: /Candidate ·/ }),
+      })
+      .locator("pre");
+    await expect(candidateOutput).toBeVisible();
+    await expect(candidateOutput).toHaveText("null");
     await expect(context).toHaveText(
       "Showing 1 of 4 items · Scored pairs 3 of 4",
     );
