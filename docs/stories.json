@@ -174,5 +174,31 @@
       "Complete a boolean, category, rating and conditional correction using the keyboard at desktop and 390px widths. Announce validation errors, focus the first invalid field and clear hidden values.",
       "Show the validated annotation with all three schema versions. Clear stale results on edits and identify this as a preview without submitting a review."
     ]
+  },
+  {
+    "id": "QUEUE-01",
+    "story": "As an assigned reviewer, I can open my project queue without seeing another reviewer’s tasks or answers.",
+    "acceptance": [
+      "Use a distinct reviewer credential. Reject unknown credentials, repeated keys and collisions with project keys. Never accept identity from the request body.",
+      "List only assigned tasks under the authenticated project and role. Hide foreign or unassigned IDs even when projects reuse identifiers. Return the pinned schema versions, immutable task and own history.",
+      "Reopening the store preserves the original task, assignment, target and creator. Reject duplicate task IDs and an adjudicator assigned as a reviewer."
+    ]
+  },
+  {
+    "id": "ANNOTATE-01",
+    "story": "As a reviewer, I can submit and correct an annotation without losing earlier decisions.",
+    "acceptance": [
+      "Validate the submitted annotation and all three schema versions on the server. Reject hidden corrections, forged identity and invalid choices without writing.",
+      "Append actor, server timestamp, revision and decision. Reject stale revisions and guarantee a single winner under concurrent PostgreSQL submissions.",
+      "After restart, retain ordered revisions and prevent another assigned reviewer from seeing them."
+    ]
+  },
+  {
+    "id": "ADJUDICATE-01",
+    "story": "As the assigned adjudicator, I can resolve a completed review while retaining all independent opinions.",
+    "acceptance": [
+      "Only the assigned adjudicator can read all reviewer histories and finalize after every reviewer has submitted. Require the exact reviewer revisions inspected.",
+      "Reject stale adjudications after a correction. Save the validated resolution and rationale separately, freeze further writes and preserve the audit trail after restart."
+    ]
   }
 ]

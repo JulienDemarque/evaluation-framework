@@ -21,7 +21,7 @@ beforeEach(() => {
   vi.resetModules();
   vi.clearAllMocks();
   api.build.mockReturnValue(api);
-  for (const name of ["TRACE_DATABASE_URL", "TRACE_DIR", "PORT"])
+  for (const name of ["TRACE_DATABASE_URL", "TRACE_DIR", "PORT", "REVIEW_KEYS"])
     vi.stubEnv(name, undefined);
   vi.stubEnv("TRACE_KEYS", JSON.stringify({ demo: "a".repeat(32) }));
 });
@@ -48,7 +48,7 @@ it("supports health-only mode and cleans up a failed listen", async () => {
   vi.stubEnv("PORT", "4200");
   api.listen.mockRejectedValueOnce(Error("occupied"));
   await start();
-  expect(api.build).toHaveBeenCalledWith(undefined);
+  expect(api.build).toHaveBeenCalledWith();
   expect(api.listen).toHaveBeenCalledWith({ host: "127.0.0.1", port: 4200 });
   expect(api.close).toHaveBeenCalledOnce();
   expect(process.exitCode).toBe(1);
@@ -74,4 +74,22 @@ it("opens the selected database and sanitizes failures without fallback", async 
   await start();
   expect(api.external).toHaveBeenCalledTimes(2);
   expect(api.listen).toHaveBeenCalledOnce();
+});
+it("rejects reviewer credentials without project configuration", async () => {
+  vi.stubEnv("TRACE_KEYS", undefined);
+  vi.stubEnv("REVIEW_KEYS", "[]");
+  await expect(start()).rejects.toThrow("requires TRACE_KEYS");
+  expect(api.embedded).not.toHaveBeenCalled();
+});
+it("closes the store if app configuration fails", async () => {
+  vi.stubEnv("REVIEW_KEYS", "[]");
+  api.embedded.mockResolvedValueOnce(api);
+  api.build.mockImplementationOnce(() => {
+    throw Error("Invalid REVIEW_KEYS");
+  });
+  await expect(start()).rejects.toThrow("Invalid REVIEW_KEYS");
+  expect(api.build).toHaveBeenCalledWith(
+    expect.objectContaining({ reviewerKeys: "[]" }),
+  );
+  expect(api.close).toHaveBeenCalledOnce();
 });

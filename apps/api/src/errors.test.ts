@@ -15,6 +15,7 @@ it("sanitizes failed storage operations and rejects unsupported media", async ()
   const app = buildApp({
     keys: projectKeys(JSON.stringify({ demo: token })),
     store: {
+      reviews: { list: fail, read: fail, submit: fail },
       history: { loadRun: fail, listRuns: fail },
       read: fail,
       list: fail,

@@ -1,3 +1,5 @@
+import { definition, task } from "@eval/contracts/example";
+import { compileDefinition } from "@eval/contracts/compile";
 import { importDataset } from "./domain/dataset.js";
 import { evaluate } from "./domain/experiment.js";
 import { randomUUID } from "node:crypto";
@@ -206,6 +208,66 @@ it.skipIf(!url)(
             attempts: [{ status: "uncertain", operator: "operator" }],
           },
         ]);
+      } finally {
+        await second.close();
+      }
+    } finally {
+      await first.close();
+    }
+  },
+);
+
+it.skipIf(!url)(
+  "ANNOTATE-01 permits one concurrent revision per assigned reviewer",
+  async () => {
+    const project = randomUUID();
+    const reviewer = { project, actor: "alice" };
+    const first = await openPostgresStore(url!);
+    try {
+      const second = await openPostgresStore(url!);
+      try {
+        await first.reviews.assign(
+          { project, actor: "owner" },
+          {
+            id: "returns",
+            queue: "support",
+            target: "example",
+            reviewers: ["alice", "bob"],
+            adjudicator: "judge",
+            definition,
+            task,
+          },
+        );
+        const results = await Promise.allSettled(
+          [first, second].map((db, i) =>
+            db.reviews.submit(reviewer, "returns", {
+              kind: "review",
+              expectedRevision: 0,
+              versions: compileDefinition(definition).versions,
+              annotation: {
+                supported: true,
+                reason: "Complete",
+                quality: i + 1,
+              },
+            }),
+          ),
+        );
+        expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+        expect(results.find((r) => r.status === "rejected")).toMatchObject({
+          reason: { status: 409 },
+        });
+        const winner = results.findIndex((r) => r.status === "fulfilled");
+        for (const db of [first, second]) {
+          expect(
+            (await db.reviews.read(reviewer, "returns")).events,
+          ).toMatchObject([
+            {
+              actor: "alice",
+              revision: 1,
+              annotation: { quality: winner + 1 },
+            },
+          ]);
+        }
       } finally {
         await second.close();
       }

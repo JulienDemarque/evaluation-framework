@@ -19,14 +19,23 @@ async function configuredStore() {
     throw new Error("Trace database startup failed");
   }
 }
-const app = buildApp(
-  raw === undefined
-    ? undefined
-    : {
-        keys: projectKeys(raw),
-        store: await configuredStore(),
-      },
-);
+async function configuredApp() {
+  const reviewerKeys = process.env.REVIEW_KEYS;
+  if (raw === undefined) {
+    if (reviewerKeys !== undefined)
+      throw Error("REVIEW_KEYS requires TRACE_KEYS");
+    return buildApp();
+  }
+  const keys = projectKeys(raw);
+  const store = await configuredStore();
+  try {
+    return buildApp({ keys, store, reviewerKeys });
+  } catch (error) {
+    await store.close();
+    throw error;
+  }
+}
+const app = await configuredApp();
 for (const signal of ["SIGTERM", "SIGINT"])
   process.once(signal, () => void app.close());
 const port = Number(process.env.PORT ?? 4000);

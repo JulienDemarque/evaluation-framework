@@ -1,3 +1,4 @@
+import { reviews } from "./reviews.js";
 import { jobs } from "./jobs.js";
 import { history } from "./history.js";
 import { PGlite } from "@electric-sql/pglite";
@@ -48,7 +49,7 @@ export async function createStore(
         sql`SELECT version FROM trace_migrations ORDER BY version`,
       );
       if (
-        applied.rows.length > 3 ||
+        applied.rows.length > 4 ||
         applied.rows.some((row, index) => row.version !== index + 1)
       )
         throw new Error("Unsupported trace schema");
@@ -84,6 +85,23 @@ export async function createStore(
         await tx.execute(sql`ALTER TABLE experiment_runs ADD COLUMN job text`);
         await tx.execute(sql`INSERT INTO trace_migrations(version) VALUES (3)`);
       }
+      if (applied.rows.length < 4) {
+        await tx.execute(sql`CREATE TABLE review_tasks (
+          project text NOT NULL, id text NOT NULL, queue text NOT NULL,
+          creator text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(),
+          reviewers text[] NOT NULL, adjudicator text NOT NULL, body text NOT NULL,
+          checksum text NOT NULL, PRIMARY KEY(project,id))`);
+        await tx.execute(sql`CREATE TABLE review_events (
+          project text NOT NULL, task text NOT NULL, actor text NOT NULL,
+          revision integer NOT NULL CHECK(revision>0), kind text NOT NULL CHECK(kind IN ('review','resolution')),
+          sequence bigint GENERATED ALWAYS AS IDENTITY,
+          body text NOT NULL, PRIMARY KEY(project,task,actor,revision),
+          FOREIGN KEY(project,task) REFERENCES review_tasks(project,id))`);
+        await tx.execute(
+          sql`CREATE UNIQUE INDEX one_resolution ON review_events(project,task) WHERE kind='resolution'`,
+        );
+        await tx.execute(sql`INSERT INTO trace_migrations(version) VALUES (4)`);
+      }
     });
     await purge();
   } catch (error) {
@@ -95,6 +113,7 @@ export async function createStore(
   }, 3600000);
   timer.unref();
   return {
+    reviews: reviews(db),
     history: history(db),
     jobs: jobs(db),
     async close() {
