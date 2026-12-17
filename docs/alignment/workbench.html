@@ -1,830 +1,842 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Evaluation Framework · Trace to experiment</title>
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>Experiments · Evaluation Framework</title>
   <style>
     * {
       box-sizing: border-box;
     }
     body {
       margin: 0;
-      background: #f5f7f9;
-      color: #172c40;
       font:
-        15px/1.5 system-ui,
+        13px/1.5 -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
         sans-serif;
+      color: #18181b;
+      display: grid;
+      grid-template-columns: 205px minmax(0, 1fr);
+      font-variant-numeric: tabular-nums;
+    }
+    aside {
+      background: #fafafa;
+      border-right: 1px solid #e4e4e7;
+      min-height: 100vh;
+      padding: 15px 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 14px;
+      font-weight: 650;
+      margin: 0 6px 24px;
+    }
+    .mark {
+      background: #18181b;
+      color: white;
+      padding: 3px 7px;
+      border-radius: 6px;
     }
     button,
-    input,
     select {
       font: inherit;
       color: inherit;
-      border: 1px solid #cbd6df;
-      background: white;
-      border-radius: 8px;
-      padding: 9px 14px;
-      max-width: 100%;
-    }
-    button {
       cursor: pointer;
-      font-weight: 600;
+      border: 1px solid #d4d4d8;
+      border-radius: 6px;
+      background: white;
+      padding: 6px 11px;
+      font-weight: 500;
     }
-    button:hover {
-      border-color: #007560;
-      background: #f1fbf7;
+    button:hover,
+    tbody tr:hover {
+      background: #f4f4f5;
     }
     button:disabled {
+      opacity: 0.5;
       cursor: default;
-      opacity: 0.6;
     }
-    :focus-visible {
-      outline: 3px solid #296ccb;
-      outline-offset: 3px;
+    button:focus-visible,
+    a:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 2px solid #4f46e5;
+      outline-offset: 2px;
     }
-    header {
-      background: #132b3a;
-      color: white;
-    }
-    header div,
-    main {
-      width: min(1170px, 94%);
-      margin: auto;
-    }
-    header div,
-    .row,
-    nav,
-    .spread {
+    aside button,
+    aside a {
       display: flex;
       align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
+      gap: 10px;
+      width: 100%;
+      background: none;
+      border: 0;
+      padding: 7px 10px;
+      text-decoration: none;
+      color: #3f3f46;
+      white-space: nowrap;
     }
-    .spread,
-    header div {
-      justify-content: space-between;
+    aside button[aria-current="true"] {
+      background: #e9e9ec;
+      color: #09090b;
+      font-weight: 600;
     }
-    header div {
-      padding: 18px 0;
+    aside small {
+      display: block;
+      margin: 24px 10px 7px;
     }
-    header b {
-      letter-spacing: -0.4px;
-      font-size: 18px;
-    }
-    header small {
-      color: #a2e6cd;
+    svg {
+      vertical-align: middle;
     }
     main {
-      padding-bottom: 60px;
+      min-width: 0;
+      padding: 0 26px 40px;
+    }
+    header,
+    .bar,
+    nav,
+    .tools {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header {
+      margin: 0 -26px 22px;
+      padding: 12px 26px;
+      border-bottom: 1px solid #e4e4e7;
+      color: #52525b;
+    }
+    header span {
+      margin-left: auto;
+    }
+    .bar {
+      justify-content: space-between;
+      margin: 16px 0;
+    }
+    .tools {
+      margin: 16px 0;
+    }
+    h1 {
+      font-size: 22px;
+      letter-spacing: -0.6px;
+      margin: 0;
+    }
+    h2 {
+      font-size: 15px;
+      margin: 22px 0 8px;
+    }
+    p,
+    small,
+    summary {
+      color: #62626c;
+    }
+    small {
+      font-size: 12px;
+    }
+    p {
+      margin: 6px 0 12px;
     }
     nav {
-      padding: 20px 0;
-      border-bottom: 1px solid #d7e0e5;
-      gap: 5px;
+      border-bottom: 1px solid #e4e4e7;
+      gap: 18px;
+    }
+    nav button,
+    .text {
+      padding: 8px 0;
+      border: 0;
+      background: transparent;
+      border-radius: 0;
     }
     nav button {
-      background: transparent;
-      border-color: transparent;
-      color: #506477;
+      border-bottom: 2px solid transparent;
+      color: #62626c;
     }
-    button[aria-pressed="true"] {
-      background: #e0f3ee;
-      color: #075e51;
-      border-color: #87cabb;
+    nav [aria-current="true"] {
+      color: #09090b;
+      border-color: #18181b;
+    }
+    .text {
+      color: #4338ca;
+      padding: 1px 0;
+      text-align: left;
     }
     .primary,
     .primary:hover {
-      background: #076959;
+      background: #18181b;
       color: white;
-      border-color: #076959;
     }
-    .primary:hover {
-      background: #045343;
+    .frame {
+      border: 1px solid #dedee4;
+      border-radius: 8px;
+      overflow: auto;
+      margin: 12px 0;
     }
-    h1,
-    h2,
-    h3,
-    p {
-      margin: 0;
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      white-space: nowrap;
+      text-align: left;
     }
-    h1 {
-      font-size: clamp(28px, 4vw, 38px);
-      line-height: 1.2;
-      letter-spacing: -1.5px;
-      margin: 6px 0 10px;
+    td,
+    th {
+      padding: 11px 14px;
+      border-bottom: 1px solid #ececf0;
     }
-    h2 {
-      font-size: 19px;
-      letter-spacing: -0.45px;
+    th {
+      color: #52525b;
+      background: #fafafa;
+      font-size: 12px;
+      font-weight: 500;
     }
-    h3 {
-      font-size: 15px;
+    tr:last-child td {
+      border: 0;
     }
-    p {
-      color: #526579;
+    td small {
+      display: block;
     }
-    small,
-    .tag {
-      font:
-        600 12px/1.5 ui-monospace,
-        monospace;
-      letter-spacing: 0.06em;
+    input {
+      accent-color: #18181b;
+      width: 15px;
+      height: 15px;
     }
-    small {
-      color: #476072;
+    tbody tr:has(:checked) {
+      background: #f5f5fb;
     }
-    code {
-      overflow-wrap: anywhere;
-      color: #425f76;
-    }
-    .tag {
-      background: #e0f3ee;
-      color: #075e51;
+    .pill {
       border-radius: 5px;
-      padding: 4px 7px;
+      font-size: 12px;
+      padding: 3px 7px;
+      color: #52525b;
+      background: #f4f4f5;
+    }
+    .ok {
+      background: #e5f7ee;
+      color: #006441;
     }
     .bad {
-      background: #fce7e1;
-      color: #9b371f;
+      background: #fff0eb;
+      color: #a83718;
     }
-    .neutral {
-      background: #edf1f6;
-      color: #405875;
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 7px;
     }
-    .heading {
-      padding: 24px 0;
-    }
-    .grid,
-    .pair,
-    .scores {
+    .grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-      gap: 18px;
-      align-items: start;
-    }
-    .pair {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
     }
-    .card {
-      border: 1px solid #dae2e8;
-      background: white;
-      border-radius: 14px;
-      padding: 22px;
-      box-shadow: 0 3px 5px #173a4a04;
+    article,
+    details {
+      border: 1px solid #e4e4e7;
+      border-radius: 8px;
+      padding: 14px;
       overflow-wrap: anywhere;
     }
-    .card > * + * {
-      margin-top: 16px;
+    details {
+      margin: 12px 0;
     }
-    .card + .card {
-      margin-top: 16px;
+    summary {
+      cursor: pointer;
     }
-    .grid > .card,
-    .pair > .card {
-      margin-top: 0;
+    pre,
+    code {
+      font:
+        12px/1.6 ui-monospace,
+        monospace;
     }
-    .box {
-      background: #f3f6f8;
-      padding: 15px;
-      border-radius: 9px;
+    pre {
+      white-space: pre-wrap;
+      background: #f7f7f8;
+      border-radius: 6px;
+      padding: 14px;
+      overflow-wrap: anywhere;
     }
-    .box > * + * {
-      margin-top: 6px;
+    .meter {
+      display: inline-block;
+      width: 56px;
+      background: #eeeef2;
+      height: 6px;
+      margin-right: 8px;
+      border-radius: 3px;
+      overflow: hidden;
     }
-    .warn {
-      background: #fff4e2;
-      color: #784613;
-    }
-    .big {
-      font-size: 23px;
-      font-weight: 650;
-      letter-spacing: -0.7px;
-    }
-    .list {
-      display: grid;
-      gap: 7px;
-    }
-    .line,
-    .span {
-      display: grid;
-      width: 100%;
-      gap: 10px;
-      align-items: center;
-      text-align: left;
-      font-size: 14px;
-    }
-    .line {
-      grid-template-columns: 1fr 110px 85px;
-    }
-    .span {
-      grid-template-columns: 42% 1fr 72px;
-      border-color: transparent;
-      padding: 13px 10px;
-    }
-    .span b:last-child,
-    .line b:last-child {
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-    }
-    .track {
-      background: #e6ecf2;
-      border-radius: 4px;
-    }
-    .track i {
-      height: 12px;
+    .meter i {
       display: block;
-      border-radius: 4px;
-      background: #5284bd;
+      height: 100%;
+      background: #7664d9;
     }
-    .span[aria-pressed="true"] i {
-      background: #008670;
-    }
-    .scores {
-      grid-template-columns: repeat(5, 1fr);
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-    .scores button {
-      text-align: left;
-      padding: 15px;
-    }
-    .scores strong {
-      display: block;
-      font-size: 28px;
-    }
-    label {
-      display: grid;
-      gap: 6px;
-      font-weight: 600;
-    }
-    input:not([type="checkbox"]) {
-      width: 100%;
-    }
-    input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      accent-color: #076959;
-    }
-    .check {
-      display: flex;
-      align-items: center;
-    }
-    .muted {
-      font-size: 13px;
-      color: #526579;
-    }
-    .steps {
-      margin: 16px 0;
-    }
-    progress {
-      width: 100%;
-      height: 18px;
-      accent-color: #007560;
-    }
-    footer {
-      padding: 20px 0;
-      color: #566a7d;
-      font-size: 13px;
-    }
-    button.link {
-      border: none;
-      padding: 3px;
-      color: #076959;
-      text-decoration: underline;
-      text-underline-offset: 4px;
-    }
-    @media (max-width: 800px) {
-      .grid,
-      .pair {
-        grid-template-columns: 1fr;
+    @media (max-width: 780px) {
+      body {
+        display: block;
       }
-      .scores {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+      aside {
+        display: flex;
+        min-height: 0;
+        overflow: auto;
+        border-bottom: 1px solid #ddd;
+        padding: 6px;
       }
-      .scores button:first-child {
-        grid-column: 1/-1;
-      }
-      .card {
-        padding: 15px;
-      }
-      .span {
-        grid-template-columns: 1fr 65px;
-      }
-      .track {
-        grid-column: 1/-1;
-        grid-row: 2;
-      }
-      .line {
-        grid-template-columns: 1fr auto;
-      }
-      .line b:last-child {
-        text-align: left;
-      }
-      .heading {
-        padding: 20px 0;
-      }
-      .line span {
-        word-break: break-word;
-      }
-      nav button {
-        padding: 8px;
-      }
-      .row {
-        gap: 8px;
+      aside small,
+      .brand {
+        display: none;
       }
       main {
-        width: 92%;
+        padding: 0 12px 30px;
+      }
+      header {
+        margin: 0 0 12px;
+        padding: 10px 0;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .frame {
+        max-width: 100%;
+      }
+      nav {
+        gap: 10px;
+      }
+      td,
+      th {
+        padding: 9px;
+      }
+      h1 {
+        font-size: 19px;
       }
     }
   </style>
-  <header>
-    <div>
-      <b>◫ &nbsp; Evaluation Framework</b
-      ><small>DESIGN PROTOTYPE &nbsp; / &nbsp; SYNTHETIC DATA</small>
-    </div>
-  </header>
+  <aside></aside>
   <main>
-    <nav aria-label="Workflow"></nav>
-    <div id="screen"></div>
-    <footer>
-      Interactive proposal · No data is sent or saved. Reload to reset the
-      scenario.
-    </footer>
+    <header>
+      Workspace &nbsp; / &nbsp; Support assistant
+      <span class="pill">Prototype · synthetic data</span>
+    </header>
+    <div id="view"></div>
   </main>
   <script>
-    const screenArea = document.querySelector("#screen"),
-      nav = document.querySelector("nav");
-    const names = ["Traces", "Inspect", "Dataset", "Experiment", "Compare"];
-    const traces = [
-      ["Returns policy", "14 days", "852 ms", "Mismatch"],
-      ["Delivery estimate", "3 days", "447 ms", "Match"],
-      ["Pickup locations", "No response", "1.2 s", "Error"],
+    const names = ["Baseline", "Hybrid retrieval", "Reranker v2"],
+      colors = ["#6366f1", "#089981", "#d97706"],
+      metrics = ["Exact match · v1", "Groundedness · v2"];
+    const examples = [
+      ["Standard return window", "30 days", "14 days"],
+      ["Standard delivery", "3 days", "5 days"],
+      ["Order tracking", "Included", "Unavailable"],
+      ["Pickup locations", "None", "Central store"],
+      ["Express delivery", "1 day", "3 days"],
+      ["Refund processing", "5 days", "10 days"],
+      ["Gift wrapping", "$4", "Free"],
+      ["Shipping threshold", "$50", "$75"],
+      ["Warranty", "2 years", "1 year"],
+      ["Sale return window", "14 days", "30 days"],
+      ["Weekend delivery", "Saturday", "Sunday"],
+      ["Support hours", "9–5", "24 hours"],
     ];
-    const spans = [
-      ["support.answer", 0, 100, 852],
-      ["↳ retrieve", 2, 17, 145],
-      ["↳ rerank", 12, 13, 111],
-      ["↳ generate", 25, 75, 639],
-    ];
-    const items = [
-      [
-        "returns",
-        "Regressed",
-        "How many days to return a standard order?",
-        "30",
-        "30",
-        "14",
-        "1",
-        "0",
-      ],
-      [
-        "delivery",
-        "Improved",
-        "How many days for standard delivery?",
-        "3",
-        "5",
-        "3",
-        "0",
-        "1",
-      ],
-      [
-        "tracking",
-        "Unchanged",
-        "Is tracking included?",
-        "true",
-        "true",
-        "true",
-        "1",
-        "1",
-      ],
-      [
-        "pickup",
-        "Unscored",
-        "Which pickup point is open?",
-        "null",
-        "No prediction",
-        "null",
-        "Unscored",
-        "1",
-      ],
-    ];
-    let stage = 0,
-      span = 1,
-      side = "",
-      filter = "All",
-      item = 0,
-      saved = false,
-      phase = 0,
-      session = false,
-      step = 0,
-      search = "",
-      selected = 0;
-    function btn(text, action, css = "", extra = "") {
-      return (
-        '<button type="button" class="' +
-        css +
-        '" data-do="' +
-        action +
-        '" ' +
-        extra +
-        ">" +
-        text +
-        "</button>"
-      );
+    const data = names.map((_, e) =>
+      examples.map(([q, ref, wrong], i) =>
+        [0, 1, 2].map((r) => {
+          const pass =
+            i === 0
+              ? e === 0 || r === 2
+              : (i * 7 + r * 3 + e * 5) % 13 < [8, 10, 11][e];
+          const grounded = (i * 3 + r + e) % 5 !== 0;
+          const output = pass ? ref : wrong;
+          return {
+            id:
+              "exec-" +
+              (e + 1) +
+              "-" +
+              String(i + 1).padStart(2, "0") +
+              "-" +
+              (r + 1),
+            q,
+            output,
+            ref,
+            evidence: grounded ? output : pass ? wrong : ref,
+            scores: [
+              Number(pass),
+              e === 1 && i === 3 && r === 2 ? null : Number(grounded),
+            ],
+          };
+        }),
+      ),
+    );
+    const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+    function score(e, i, k) {
+      const scores = data[e][i].map((x) => x.scores[k]);
+      return scores.includes(null) ? null : mean(scores);
     }
-    function heading(kicker, title, sub) {
-      return (
-        '<div class="heading"><small>' +
-        kicker +
-        '</small><h1 tabindex="-1">' +
-        title +
-        "</h1><p>" +
-        sub +
-        "</p></div>"
-      );
+    function interval(ds) {
+      if (ds.length < 2 || new Set(ds).size === 1) return null;
+      let seed = 42;
+      const draws = Array.from({ length: 10000 }, () =>
+        mean(
+          ds.map(() => {
+            seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+            return ds[Math.floor((seed / 4294967296) * ds.length)];
+          }),
+        ),
+      ).sort((a, b) => a - b);
+      return [draws[249], draws[9749]];
     }
-    function box(label, body) {
-      return (
-        '<div class="box"><small>' +
-        label +
-        "</small><div>" +
-        body +
-        "</div></div>"
-      );
-    }
-    function badge(value) {
-      return (
-        '<span class="tag ' +
-        (["Mismatch", "Error", "Regressed"].includes(value)
-          ? "bad"
-          : ["Unscored", "Unchanged"].includes(value)
-            ? "neutral"
-            : "") +
-        '">' +
-        value +
-        "</span>"
-      );
-    }
-    function pick(test) {
-      return 'aria-pressed="' + test + '"';
-    }
-    function list() {
-      const shown = traces
-        .map((t, i) =>
-          t.join(" ").toLowerCase().includes(search.toLowerCase())
-            ? btn(
-                "<span>" +
-                  t[0] +
-                  "<br><code>src-00" +
-                  (i + 1) +
-                  "</code></span>" +
-                  badge(t[3]) +
-                  "<b>" +
-                  t[2] +
-                  "</b>",
-                "trace" + i,
-                "line",
-                pick(i === selected),
-              )
-            : "",
+    const pct = (n) => (n === null ? "Missing" : (100 * n).toFixed(1) + "%");
+    const pp = (n) => (n > 0 ? "+" : "") + (100 * n).toFixed(1);
+    const btn = (text, action, cls = "text", attr = "") =>
+      '<button data-do="' +
+      action +
+      '" class="' +
+      cls +
+      '" ' +
+      attr +
+      ">" +
+      text +
+      "</button>";
+    const table = (headers, rows) =>
+      '<div class="frame" tabindex="0"><table><thead><tr>' +
+      headers.map((h) => "<th>" + h + "</th>").join("") +
+      "</tr></thead><tbody>" +
+      rows
+        .map(
+          (row) =>
+            "<tr>" + row.map((x) => "<td>" + x + "</td>").join("") + "</tr>",
         )
-        .join("");
-      return (
-        heading(
-          "SUPPORT  /  LAST 24 HOURS",
-          "Trace explorer",
-          "Investigate an incorrect answer even when all operations succeeded.",
-        ) +
-        '<div class="grid"><section class="card"><form id="search" class="row"><label>Search traces<input name="query" placeholder="Name, outcome or duration"></label><button class="primary">Apply</button>' +
-        btn("Clear", "clear") +
-        '</form><div class="list">' +
-        (shown || "<p>No matching traces. Clear the search to try again.</p>") +
-        '</div></section><aside class="card">' +
-        (shown
-          ? '<div class="spread"><h2>' +
-            traces[selected][0] +
-            "</h2>" +
-            badge(traces[selected][3]) +
-            "</div>" +
-            box("OBSERVED OUTPUT", traces[selected][1]) +
-            (selected === 0
-              ? "<p>The standard return window is 30 days. Open the request to check which policy was retrieved.</p>" +
-                btn("Inspect trace →", "inspect", "primary")
-              : "<p>Control example. Select Returns policy to follow the investigation.</p>")
-          : "<p>Nothing selected.</p>") +
-        "</aside></div>"
-      );
-    }
-    function inspect() {
-      const correct = side === "Baseline";
-      const details = [
-        [
-          "Request",
-          "How long can I return a standard order?",
-          "Answer · " + (correct ? "30" : "14") + " days",
-        ],
-        [
-          "Retrieved evidence",
-          correct ? "Standard orders · §2" : "Sale items · §4",
-          correct
-            ? "Standard orders can be returned within 30 days."
-            : "Sale items have a 14-day return window.",
-        ],
-        [
-          "Reranking",
-          "Two passages considered",
-          "First result · " + (correct ? "Standard orders" : "Sale items"),
-        ],
-        [
-          "Generated answer",
-          correct ? "30 days" : "14 days",
-          "Model · synthetic-v1 · 312 input tokens · 18 output tokens",
-        ],
+        .join("") +
+      "</tbody></table></div>";
+    const dot = (e) =>
+      '<i class="dot" style="background:' + colors[e] + '"></i>' + names[e];
+    const meter = (v) =>
+      v === null
+        ? '<span class="pill">Missing</span>'
+        : '<span class="meter"><i style="width:' +
+          100 * v +
+          '%"></i></span>' +
+          pct(v);
+    const paths = [
+      "M4 6h16v12H4z M4 10h16 M10 10v8",
+      "M9 3h6 M10 3v6l-6 10q-1 2 2 2h12q3 0 2-2L14 9V3 M8 14h8",
+      "M3 20h18 M6 16V9 M12 16V4 M18 16v-5",
+      "M4 4h16v12H9l-5 4z M8 10l3 3 5-6",
+      "M8 6l-6 6 6 6 M16 6l6 6-6 6",
+    ];
+    const icon = (i) =>
+      '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="' +
+      paths[i] +
+      '"/></svg>';
+    let tab = "experiments",
+      chosen = [0, 1],
+      current = 1,
+      example = 0,
+      rep = 0,
+      origin = "detail",
+      metric = 0;
+    const view = document.querySelector("#view");
+    const pages = ["datasets", "experiments", "compare", "review", "sdk"],
+      labels = [
+        "Datasets",
+        "Experiments",
+        "Compare",
+        "Human review",
+        "SDK setup",
       ];
-      return (
-        heading(
-          side
-            ? side.toUpperCase() +
-                " EXECUTION  /  " +
-                (correct ? "exec-b01" : "exec-c01")
-            : "SOURCE TRACE  /  SRC-001",
-          "Returns policy",
-          "Support assistant · 852 ms wall time · 4 spans · Estimated cost unknown",
-        ) +
-        '<div class="grid"><section class="card"><div class="spread"><h2>Span timeline</h2>' +
-        badge("Transport OK") +
-        '</div><div class="list">' +
-        spans
-          .map((s, i) =>
-            btn(
-              "<span>" +
-                s[0] +
-                '</span><span class="track"><i style="margin-left:' +
-                s[1] +
-                "%;width:" +
-                s[2] +
-                '%"></i></span><b>' +
-                s[3] +
-                " ms</b>",
-              "span" + i,
-              "span",
-              pick(i === span),
-            ),
+    const active = (on) => 'aria-current="' + on + '"';
+    function layout() {
+      document.querySelector("aside").innerHTML =
+        '<div class="brand"><span class="mark">E</span> Evaluation</div><small>Workspace</small>' +
+        pages
+          .map(
+            (p, i) =>
+              (i === 3 ? "<small>Evaluation</small>" : "") +
+              btn(
+                icon(i) + labels[i],
+                p,
+                "",
+                active(
+                  p === tab ||
+                    (p === "experiments" && ["detail", "trace"].includes(tab)),
+                ),
+              ),
           )
           .join("") +
-        '</div><p class="muted">0 ms &nbsp; — &nbsp; 852 ms · Bars show elapsed time. Overlapping spans run in parallel.</p>' +
-        (side || step
-          ? btn("← Back to filtered comparison", "back", "link")
-          : btn(
-              session ? "Hide session" : "Show session · 2 turns",
-              "session",
-              "link",
-            ) +
-            (session
-              ? box(
-                  "SESSION · SUPPORT-07",
-                  "1 · Do you ship internationally?<br>2 · How long can I return a standard order?",
-                )
-              : "")) +
-        "</section>" +
-        '<aside class="card"><small>SPAN 0' +
-        (span + 1) +
-        " / " +
-        spans[span][0].replace("↳ ", "") +
-        "</small><h2>" +
-        details[span][0] +
-        "</h2>" +
-        box(details[span][1], details[span][2]) +
-        '<div class="box ' +
-        (correct ? "" : "warn") +
-        '">' +
-        (correct
-          ? "The answer follows the standard policy."
-          : "The question concerns a standard order. The retrieved passage covers sale items.") +
+        '<small>Observability</small><a href="trace-lab.html">↗ Trace explorer</a>';
+      const title = {
+        datasets: "Datasets",
+        experiments: "Experiments",
+        examples: "Support policy",
+        compare: "Compare experiments",
+        detail: names[current],
+        trace: "Execution trace",
+        review: "Human review",
+        sdk: "SDK setup",
+      }[tab];
+      view.innerHTML =
+        '<div class="bar"><h1 tabindex="-1">' +
+        title +
+        "</h1>" +
+        (["experiments", "datasets", "examples"].includes(tab)
+          ? btn("View SDK code", "sdk", "")
+          : "") +
         "</div>" +
-        (side
-          ? btn("Return to item", "back", "primary")
-          : btn("Add example →", "go2", "primary")) +
-        "</aside></div>"
-      );
+        (["experiments", "examples", "datasets"].includes(tab)
+          ? "<nav>" +
+            ["datasets", "examples", "experiments"]
+              .map((x, i) =>
+                btn(
+                  ["Datasets", "Examples", "Experiments"][i],
+                  x,
+                  "",
+                  active(x === tab),
+                ),
+              )
+              .join("") +
+            "</nav>"
+          : "") +
+        {
+          experiments,
+          datasets,
+          examples: exampleList,
+          compare,
+          detail,
+          trace,
+          review,
+          sdk,
+        }[tab]();
     }
-    function curate() {
-      return (
-        heading(
-          "SUPPORT  /  DRAFT",
-          "Review the example",
-          "Check what will outlive the seven-day trace window.",
-        ) +
-        '<div class="pair"><section class="card"><h2>Source evidence</h2>' +
-        box("SRC-001 · RETRIEVE", "How long can I return a standard order?") +
-        box("OBSERVED OUTPUT", "14 days") +
-        '<p>Policy §2 permits returns within 30 days for standard orders.</p></section><form class="card" id="save"><h2>Support · returns</h2><label>Reviewed reference in days<input name="days" type="number" required min="1" max="365"></label>' +
-        box(
-          "REDACTION PREVIEW",
-          "Keep the question, reviewed reference and source IDs. Exclude customer data and model output.",
-        ) +
-        '<label class="check"><input required type="checkbox">I checked the reference and redaction.</label><p role="alert" id="error"></p><button class="primary">Publish snapshot →</button></form></div>'
-      );
-    }
-    function launch() {
-      return (
-        heading(
-          "SUPPORT  /  VERSION 8",
-          "Test a retrieval change",
-          "Synthetic replay · No model calls or external charges.",
-        ) +
-        '<div class="pair"><section class="card"><h2>Run configuration</h2>' +
-        box(
-          "SNAPSHOT",
-          "Support v8 · 4 items · " +
-            (saved ? "Reviewed reference saved" : "Demo snapshot"),
-        ) +
-        box("VARIANTS", "Baseline v1 · top K 3<br>Candidate v2 · top K 5") +
-        box("EVALUATOR", "Exact JSON v1 · 1 attempt per item") +
-        '</section><section class="card"><h2>' +
-        ["Ready to launch", "Candidate in progress", "Comparison ready"][
-          phase
-        ] +
-        '</h2><progress aria-label="Terminal items" max="4" value="' +
-        [0, 2, 4][phase] +
-        '"></progress><p>' +
+    function datasets() {
+      return table(
+        ["Dataset", "Version", "Examples", "Experiments"],
         [
-          "Baseline already completed on v8. Confirm the candidate settings before starting.",
-          "2 completed · 0 failed · 2 pending · 0 uncertain",
-          "4 completed · 0 failed · 0 pending · 0 uncertain",
-        ][phase] +
-        "</p>" +
-        btn(
-          ["Launch synthetic run", "Advance simulation", "Compare results →"][
-            phase
+          [
+            btn("Support policy", "examples"),
+            "v8",
+            12,
+            btn("3 experiments", "experiments"),
           ],
-          "advance",
-          "primary",
-        ) +
-        "</section></div>"
+        ],
       );
+    }
+    function exampleList() {
+      return (
+        "<p>Support policy · v8 · 12 examples</p>" +
+        table(
+          ["Example", "Input", "Expected output", "Experiments"],
+          examples.map(([q, ref], i) => [
+            i + 1,
+            q,
+            ref,
+            btn("Compare results", "pair:" + i),
+          ]),
+        )
+      );
+    }
+    function experiments() {
+      return (
+        '<div class="bar"><div>Support policy &nbsp; <span class="pill">v8</span> &nbsp; 12 examples</div>' +
+        btn(
+          "Compare selected (" + chosen.length + ")",
+          "compare",
+          "primary",
+          chosen.length === 2 ? "" : "disabled",
+        ) +
+        "</div>" +
+        table(
+          [
+            "",
+            "Experiment",
+            "Status",
+            "Examples",
+            "Repetitions",
+            ...metrics,
+            "Source",
+          ],
+          names.map((name, e) => [
+            '<input type="checkbox" aria-label="Select ' +
+              name +
+              '" value="' +
+              e +
+              '" ' +
+              (chosen.includes(e) ? "checked" : "") +
+              ">",
+            btn(dot(e), "open:" + e) + "<small>support-policy / v8</small>",
+            '<span class="pill ok">Completed</span>',
+            12,
+            "3 per example",
+            ...metrics.map((_, k) => {
+              let xs = examples
+                .map((_, i) => score(e, i, k))
+                .filter((x) => x !== null);
+              return (
+                meter(mean(xs)) +
+                "<small>" +
+                xs.length +
+                " complete examples</small>"
+              );
+            }),
+            "SDK",
+          ]),
+        ) +
+        "<p>Choose two experiments in order. The first is the baseline. Scores here use all complete examples for each experiment.</p>"
+      );
+    }
+    function detail() {
+      return (
+        "<p>Support policy · v8 &nbsp; / &nbsp; " +
+        btn("All experiments", "experiments") +
+        '</p><div class="tools"><span class="pill ok">Completed</span>12 examples · 36 executions · 2 evaluators</div>' +
+        table(
+          [
+            "Example",
+            "Reference",
+            "Output · repetition 1",
+            ...metrics,
+            "Executions",
+          ],
+          examples.map(([q, ref], i) => [
+            btn(q, "row:" + i),
+            ref,
+            data[current][i][0].output,
+            ...metrics.map((_, k) => meter(score(current, i, k))),
+            btn("3 traces →", "row:" + i),
+          ]),
+        ) +
+        "<p>Scores average all three repetitions. Open an example to inspect individual outputs.</p>"
+      );
+    }
+    function summary(k) {
+      const rows = examples
+        .map((_, i) => chosen.map((e) => score(e, i, k)))
+        .filter((xs) => !xs.includes(null));
+      const ds = rows.map(([a, b]) => b - a),
+        ci = interval(ds);
+      return [
+        metrics[k],
+        ...chosen.map((_, j) => pct(mean(rows.map((row) => row[j])))),
+        pp(mean(ds)) + " pp",
+        ci ? "[" + ci.map(pp).join(", ") + "] pp" : "Unavailable",
+        ds.length + " / 12",
+      ];
     }
     function compare() {
-      const r = items[item],
-        matches = items.filter((t) => filter === "All" || t[1] === filter);
+      if (chosen.length !== 2)
+        return (
+          "<p>Select two experiments from the same dataset version.</p>" +
+          btn("Choose experiments", "experiments")
+        );
       return (
-        heading(
-          "SUPPORT  /  V8  /  EXACT JSON V1",
-          "Baseline vs candidate",
-          "3 of 4 pairs scored · 1 missing prediction · Descriptive results only",
+        '<div class="bar"><div>' +
+        dot(chosen[0]) +
+        " &nbsp; → &nbsp; " +
+        dot(chosen[1]) +
+        "</div>" +
+        btn("Swap baseline", "swap", "") +
+        "</div><p>Support policy v8 · 3 repetitions per example · Candidate minus baseline</p>" +
+        table(
+          [
+            "Evaluator",
+            ...chosen.map((e) => names[e]),
+            "Difference",
+            "95% confidence interval",
+            "Paired examples",
+          ],
+          metrics.map((_, k) => summary(k)),
         ) +
-        '<div class="scores">' +
-        ["All", "Improved", "Regressed", "Unchanged", "Unscored"]
-          .map((x, i) =>
-            btn(
-              x + "<strong>" + (i ? 1 : 4) + "</strong>",
-              "filter" + i,
-              "",
-              pick(x === filter),
-            ),
-          )
-          .join("") +
-        "</div>" +
-        '<div class="grid"><section class="card"><div class="spread"><h2>Paired outcomes</h2><small>' +
-        matches.length +
-        ' OF 4</small></div><div class="list">' +
-        matches
-          .map((t) =>
-            btn(
-              "<span>" +
-                t[0] +
-                "</span>" +
-                badge(t[1]) +
-                "<b>" +
-                t[6] +
-                " → " +
-                t[7] +
-                "</b>",
-              "item" + items.indexOf(t),
-              "line",
-              pick(t === r),
-            ),
-          )
-          .join("") +
-        "</div><p>Pairs match by item ID. Unscored items stay in the total.</p></section>" +
-        '<section class="card"><div class="spread"><h2>' +
-        r[0] +
-        "</h2>" +
-        badge(r[1]) +
-        "</div><p>" +
-        r[2] +
-        "</p>" +
-        box("REFERENCE", r[3]) +
-        '<div class="pair">' +
-        ["Baseline", "Candidate"]
+        '<details><summary>How these intervals are calculated</summary><p>Average repetitions within each example and experiment. Exclude an example for this evaluator if either side lacks any score. Resample paired example differences with replacement 10,000 times (seed 42). Report the nearest-rank 2.5th and 97.5th percentiles in percentage points. No interval for fewer than two or constant differences.</p><p>Assumes independent, representative examples. Small samples can give unstable intervals. These are pointwise intervals without multiple-testing adjustment. No release recommendation.</p></details><div class="bar"><h2>Examples</h2><select aria-label="Evaluator">' +
+        metrics
           .map(
-            (x, i) =>
-              "<div><small>" +
-              x +
-              " · v" +
-              (i + 1) +
-              '</small><div class="big">' +
-              r[4 + i] +
-              "</div><p>Score " +
-              r[6 + i] +
-              " · 1 attempt</p>" +
-              (item === 0
-                ? btn("Open " + x.toLowerCase() + " trace", "exec" + i, "link")
-                : '<p class="muted">Trace unavailable</p>') +
-              "</div>",
+            (m, i) =>
+              "<option " +
+              (i === metric ? "selected" : "") +
+              ">" +
+              m +
+              "</option>",
           )
           .join("") +
-        "</div>" +
-        (item === 0
-          ? btn("View original source · src-001", "source", "link")
-          : "") +
-        "</section></div>"
+        "</select></div>" +
+        table(
+          ["Example", "Expected", ...chosen.map((e) => names[e]), "Difference"],
+          examples.map(([q, ref], i) => {
+            const [a, b] = chosen.map((e) => score(e, i, metric));
+            return [
+              btn(q, "pair:" + i),
+              ref,
+              meter(a),
+              meter(b),
+              a === null || b === null ? "Excluded" : pp(b - a) + " pp",
+            ];
+          }),
+        ) +
+        pair()
       );
     }
-    function render(focus) {
-      nav.innerHTML = names
-        .map((x, i) =>
-          btn("0" + (i + 1) + " &nbsp; " + x, "go" + i, "", pick(i === stage)),
-        )
-        .join("");
-      screenArea.innerHTML = [list, inspect, curate, launch, compare][stage]();
-      if (stage === 0) document.querySelector("[name=query]").value = search;
-      const target =
-        focus && document.querySelector('[data-do="' + focus + '"]');
-      (target || document.querySelector("h1")).focus({ preventScroll: true });
-      if (!target) window.scrollTo(0, 0);
+    function pair() {
+      return (
+        '<section id="pair"><h2>' +
+        examples[example][0] +
+        " · " +
+        examples[example][1] +
+        '</h2><div class="grid">' +
+        chosen
+          .map(
+            (e) =>
+              "<article>" +
+              dot(e) +
+              data[e][example]
+                .map(
+                  (x, r) =>
+                    '<div class="bar">' +
+                    btn("Trace " + (r + 1), "exec:" + e + ":" + r) +
+                    " " +
+                    x.output +
+                    " · " +
+                    pct(x.scores[metric]) +
+                    "</div>",
+                )
+                .join("") +
+              "</article>",
+          )
+          .join("") +
+        "</div></section>"
+      );
     }
-    document.addEventListener("click", (e) => {
-      const key = e.target.closest("button")?.dataset.do;
-      if (!key) return;
-      const i = Number(key.slice(-1));
-      let focus;
-      if (key.startsWith("go")) {
-        stage = i;
-        side = "";
-        step = 0;
-      } else if (key.startsWith("trace")) {
-        selected = i;
-        focus = key;
-      } else if (key === "clear") {
-        search = "";
-        selected = 0;
-      } else if (key === "inspect" || key === "source") {
-        side = "";
-        stage = 1;
-        span = 1;
-        step = key === "source" ? 1 : 0;
-      } else if (key.startsWith("span")) {
-        span = i;
-        focus = key;
-      } else if (key === "session") {
-        session = !session;
-        focus = key;
-      } else if (key === "advance") {
-        if (phase === 2) stage = 4;
-        else phase++;
-      } else if (key.startsWith("filter")) {
-        filter = ["All", "Improved", "Regressed", "Unchanged", "Unscored"][i];
-        item = filter === "All" ? 0 : items.findIndex((t) => t[1] === filter);
-        focus = key;
-      } else if (key.startsWith("item")) {
-        item = i;
-        focus = key;
-      } else if (key.startsWith("exec")) {
-        side = i ? "Candidate" : "Baseline";
-        stage = 1;
-        span = 1;
+    function trace() {
+      const record = data[current][example][rep];
+      return (
+        btn(
+          "← Back to " + (origin === "compare" ? "comparison" : names[current]),
+          "back",
+        ) +
+        '<div class="bar"><b>' +
+        dot(current) +
+        " / " +
+        record.q +
+        "</b><code>" +
+        record.id +
+        '</code></div><div class="tools">' +
+        btn("←", "prev", "", rep === 0 ? "disabled" : "") +
+        " Repetition " +
+        (rep + 1) +
+        " of 3 " +
+        btn("→", "next", "", rep === 2 ? "disabled" : "") +
+        '</div><div class="grid"><article><b>Span timeline · 852 ms</b>' +
+        table(
+          ["Span", "Duration"],
+          [
+            ["support.answer", "852 ms"],
+            ["↳ retrieve", "145 ms"],
+            ["↳ generate", "639 ms"],
+          ],
+        ) +
+        "<small>Retrieved passage</small><pre>" +
+        record.evidence +
+        "</pre></article><article><b>Input</b><pre>" +
+        record.q +
+        "</pre><b>Output</b><pre>" +
+        record.output +
+        "</pre>Expected output · " +
+        record.ref +
+        "</article></div>" +
+        table(
+          ["Evaluator", "This repetition", "Example mean"],
+          metrics.map((m, k) => [
+            m,
+            pct(record.scores[k]),
+            pct(score(current, example, k)),
+          ]),
+        ) +
+        btn("Review this execution", "review", "primary")
+      );
+    }
+    const reviews = new Map();
+    function review() {
+      const x = data[current][example][rep];
+      return (
+        btn("← Trace " + x.id, "trace") +
+        "<h2>" +
+        x.q +
+        '</h2><div class="grid"><article>Evidence<pre>' +
+        x.evidence +
+        "</pre>Output<pre>" +
+        x.output +
+        "</pre>Expected · " +
+        x.ref +
+        "</article><article><b>Support quality · schema v1</b><p>Does the evidence support the output?</p>" +
+        btn("Yes", "yes", "") +
+        " " +
+        btn("No", "no", "") +
+        '<p role="status">' +
+        (reviews.get(x.id) || "Awaiting review") +
+        "</p><small>Local preview only. The authenticated queue supports custom review schemas.</small></article></div>"
+      );
+    }
+    function sdk() {
+      return (
+        '<p>Proposed TypeScript interface · runs in your own application. This preview does not execute code.</p><pre>await client.runExperiment({\n  name: "Hybrid retrieval",\n  dataset: supportV8,\n  task: answerQuestion,\n  taskVersion: "hybrid-v2",\n  evaluators: [exactMatch, groundedness],\n  repetitions: 3,\n})</pre><p>Each task execution reports its trace and evaluator results. A retry belongs to the same repetition.</p>' +
+        btn("View experiments", "experiments", "primary")
+      );
+    }
+    document.addEventListener("change", (event) => {
+      const el = event.target;
+      if (el.matches("input")) {
+        const n = Number(el.value);
+        chosen = el.checked ? [...chosen, n] : chosen.filter((e) => e !== n);
+      } else if (el.matches("select")) metric = el.selectedIndex;
+      else return;
+      layout();
+      document
+        .querySelector(
+          el.matches("input") ? 'input[value="' + el.value + '"]' : "select",
+        )
+        .focus();
+    });
+    document.addEventListener("click", (event) => {
+      const action = event.target.closest("button")?.dataset.do;
+      if (!action) return;
+      const [key, a, b] = action.split(":");
+      let scroll = false;
+      if (key === "open") {
+        current = +a;
+        tab = "detail";
+      } else if (key === "row") {
+        example = +a;
+        rep = 0;
+        origin = "detail";
+        tab = "trace";
+      } else if (key === "pair") {
+        example = +a;
+        tab = "compare";
+        scroll = true;
+      } else if (key === "exec") {
+        current = +a;
+        rep = +b;
+        origin = "compare";
+        tab = "trace";
       } else if (key === "back") {
-        stage = 4;
-        focus = "item" + item;
-      }
-      render(focus);
-    });
-    document.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const form = e.target;
-      if (form.id === "search") {
-        search = form.elements.query.value.trim();
-        selected = Math.max(
-          0,
-          traces.findIndex((t) =>
-            t.join(" ").toLowerCase().includes(search.toLowerCase()),
-          ),
+        tab = origin;
+        scroll = tab === "compare";
+      } else if (key === "next") rep++;
+      else if (key === "prev") rep--;
+      else if (key === "swap") chosen.reverse();
+      else if (key === "yes" || key === "no")
+        reviews.set(
+          data[current][example][rep].id,
+          key === "yes" ? "Supported" : "Unsupported",
         );
-        render();
-        return;
-      }
-      if (form.elements.days.valueAsNumber !== 30) {
-        document.querySelector("#error").textContent =
-          "Check §2 for the standard return window.";
-        form.elements.days.focus();
-        return;
-      }
-      saved = true;
-      phase = 0;
-      stage = 3;
-      render();
+      else tab = key;
+      layout();
+      const target =
+        (scroll && document.querySelector("#pair")) ||
+        document.querySelector("h1");
+      target.tabIndex = -1;
+      target.focus();
+      target.scrollIntoView({ block: "nearest" });
     });
-    render();
+    layout();
   </script>
 </html>

@@ -21,4 +21,8 @@ Milestone completion requires executable acceptance tests, not just docs.
 
 ## Trace-to-experiment backlog
 
-The [product, design, architecture and QA proposal](alignment/README.md) adds planned work across M1–M6. EXP-12 adds outcome filters to the comparison page with the original scored denominator. Next address server-side trace search and span timing (OBS-10/11). Add session navigation (OBS-12), guarded example curation (CURATE-10), launch and recovery (EXP-10/11) and per-item execution links (EXP-13). Track these as open until their own end-to-end evidence and independent QA exist.
+The [product, design, architecture and QA proposal](alignment/README.md) adds planned work across M1–M6. EXP-12 adds outcome filters to the comparison page with the original scored denominator. The next priority is the [SDK experiment contract](alignment/sdk.md), dataset and experiment navigation, per-repetition traces and paired intervals per evaluator. Keep server-side trace search and span timing (OBS-10/11) on the backlog. Add session navigation (OBS-12), guarded example curation (CURATE-10), SDK submission and recovery (EXP-10/11) and per-item execution links (EXP-13). Track these as open until their own end-to-end evidence and independent QA exist.
+
+### SDK-first experiment direction · 17 December 2026
+
+Use [the SDK design](alignment/sdk.md) and [experiment prototype](alignment/workbench.html) for M4–M5. User code defines and executes experiments. Prioritize versioned datasets, multiple evaluators and repetitions with distinct traces. Pair by example for each evaluator. Preserve the existing one-output API as a compatibility path. EXP-12 shipped in #22. The prototype is design evidence only.

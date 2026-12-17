@@ -226,3 +226,7 @@ Use local synthetic responses only and keep network inference disabled.
 ## Cross-milestone design reference
 
 Use the [trace-to-experiment spec](alignment/README.md) for planned work on trace search, session navigation, dataset provenance, launch and result drilldown. The clickable design uses synthetic fixtures. Track implementation in [issue #18](https://github.com/JulienDemarque/evaluation-framework/issues/18). EXP-12 is registered in docs/stories.json. Enter the remaining seven proposed stories individually before implementation. Preserve the separate M3 review schema work. Verify current branch and CI before relying on any milestone status.
+
+### SDK-first experiment direction · 17 December 2026
+
+Use [the SDK design](alignment/sdk.md) and [experiment prototype](alignment/workbench.html) for M4–M5. User code defines and executes experiments. Prioritize versioned datasets, multiple evaluators and repetitions with distinct traces. Pair by example for each evaluator. Preserve the existing one-output API as a compatibility path. EXP-12 shipped in #22. The prototype is design evidence only.
