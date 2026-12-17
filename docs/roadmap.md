@@ -21,4 +21,4 @@ Milestone completion requires executable acceptance tests, not just docs.
 
 ## Trace-to-experiment backlog
 
-The [product, design, architecture and QA proposal](alignment/README.md) adds planned work across M1–M6. Start with server-side trace search and span timing (OBS-10/11) and paired outcome filters (EXP-12). Add session navigation (OBS-12), guarded example curation (CURATE-10), launch and recovery (EXP-10/11) and per-item execution links (EXP-13). Track these as open until their own end-to-end evidence and independent QA exist.
+The [product, design, architecture and QA proposal](alignment/README.md) adds planned work across M1–M6. EXP-12 adds outcome filters to the comparison page with the original scored denominator. Next address server-side trace search and span timing (OBS-10/11). Add session navigation (OBS-12), guarded example curation (CURATE-10), launch and recovery (EXP-10/11) and per-item execution links (EXP-13). Track these as open until their own end-to-end evidence and independent QA exist.

@@ -49,6 +49,7 @@ function prediction(label: string, result: Outcome) {
   );
 }
 function Results({ pairs }: { pairs: Pair[] }) {
+  const [filter, setFilter] = useState("All");
   const counts = {
     Total: pairs.length,
     Improved: 0,
@@ -57,6 +58,9 @@ function Results({ pairs }: { pairs: Pair[] }) {
     Unscored: 0,
   };
   for (const pair of pairs) counts[category(pair)]++;
+  const visible = pairs.filter(
+    (pair) => filter === "All" || category(pair) === filter,
+  );
   return (
     <section>
       <h2>Paired items</h2>
@@ -68,7 +72,32 @@ function Results({ pairs }: { pairs: Pair[] }) {
           </div>
         ))}
       </dl>
-      {pairs.map((pair) => (
+      <div className="columns">
+        <label>
+          Filter by outcome
+          <select
+            value={filter}
+            onChange={(event) => setFilter(event.target.value)}
+          >
+            <option>All</option>
+            <option>Improved</option>
+            <option>Regressed</option>
+            <option>Unchanged</option>
+            <option>Unscored</option>
+          </select>
+        </label>
+        <div>
+          <p aria-live="polite">
+            Showing {visible.length} of {counts.Total} items · Scored pairs{" "}
+            {counts.Total - counts.Unscored} of {counts.Total}
+          </p>
+          Counts alone do not establish statistical significance.
+        </div>
+      </div>
+      {visible.length === 0 && (
+        <p>No matches. Select All to restore the comparison.</p>
+      )}
+      {visible.map((pair) => (
         <details key={pair.item.id}>
           <summary>
             {pair.item.id}{" "}

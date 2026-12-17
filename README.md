@@ -78,7 +78,7 @@ TRACE_KEYS="{\"compare\":\"$KEY\"}" npm run demo:compare
 Visit [Compare runs](http://127.0.0.1:3000/compare), enter the disposable
 key and choose **Load runs**. Compare **baseline** with **candidate**.
 The four support questions show one improvement, one regression, one
-unchanged result and one unscored item. Expand a row to inspect both
+unchanged result and one unscored item. Choose **Regressed** to inspect the returns policy or **Unscored** to investigate pickup. The scored denominator stays at three out of four. Choose **All** to restore every row. Expand a row to inspect both
 outputs. Try **judged-baseline** with **judged-candidate** to see how a
 malformed judgment affects the counts. The demo uses memory only and
 discards its data on exit. It makes no inference requests.

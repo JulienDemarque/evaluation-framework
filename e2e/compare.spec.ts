@@ -11,7 +11,7 @@ const compare = (page: Page) =>
 const input = (page: Page) => page.getByLabel("Project key");
 const load = (page: Page) => page.getByRole("button", { name: "Load runs" });
 
-test("COMPARE-01 enforce project, completion and compatibility at the API boundary", async ({
+test("COMPARE-01 EXP-12 enforce project, completion and compatibility at the API boundary", async ({
   request,
 }) => {
   const headers = access(token);
@@ -123,7 +123,7 @@ test("COMPARE-01 recover from errors and clear project data during a delayed com
 });
 
 for (const width of [1280, 390]) {
-  test(`COMPARE-02 inspect paired outcomes by keyboard at ${width}px`, async ({
+  test(`COMPARE-02 EXP-12 inspect paired outcomes by keyboard at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 850 });
@@ -182,10 +182,47 @@ for (const width of [1280, 390]) {
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(width);
+    const filter = page.getByLabel("Filter by outcome");
+    await filter.focus();
+    await page.keyboard.press("r");
+    await expect(filter).toHaveValue("Regressed");
+    await expect(rows).toHaveCount(1);
+    await expect(rows.locator("summary")).toContainText(/returns.*1\s*→\s*0/);
+    await expect(rows).toContainText("14");
+    await expect(rows).toContainText("30");
+    await expect(
+      page.getByText("retrieval · 1", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("retrieval · 2", { exact: true }),
+    ).toBeVisible();
+    await expect(page.getByText(/Counts alone/)).toBeVisible();
+    const context = page.locator('[aria-live="polite"]');
+    await expect(context).toHaveText(
+      "Showing 1 of 4 items · Scored pairs 3 of 4",
+    );
+    await filter.selectOption("Unscored");
+    await expect(filter).toHaveValue("Unscored");
+    await expect(rows).toHaveCount(1);
+    await expect(rows.locator("summary")).toContainText("pickup");
+    await rows.locator("summary").click();
+    await expect(rows.getByText("No prediction")).toBeVisible();
+    await expect(rows.getByText("null", { exact: true }).last()).toBeVisible();
+    await expect(context).toHaveText(
+      "Showing 1 of 4 items · Scored pairs 3 of 4",
+    );
+    await expect(page.locator("dd")).toHaveText(["4", "1", "1", "1", "1"]);
+    await filter.selectOption("All");
+    await expect(rows).toHaveCount(4);
+    await expect(context).toHaveText(
+      "Showing 4 of 4 items · Scored pairs 3 of 4",
+    );
+    await filter.selectOption("Unscored");
     await baseline(page).selectOption("judged-baseline");
     await expect(rows).toHaveCount(0);
     await candidate(page).selectOption("judged-candidate");
     await compare(page).click();
+    await expect(filter).toHaveValue("All");
     await expect(rows.nth(2).locator("summary")).toContainText(/unscored/i);
     await rows.nth(2).locator("summary").click();
     await expect(rows.nth(2)).toContainText(/invalid[ _]output/i);
@@ -197,6 +234,7 @@ for (const width of [1280, 390]) {
     await compare(page).click();
     await expect(page.getByRole("status")).toContainText(/project key/i);
     await expect(rows).toHaveCount(0);
+    await expect(filter).toHaveCount(0);
     await expect(baseline(page).locator("option[value=baseline]")).toHaveCount(
       0,
     );
