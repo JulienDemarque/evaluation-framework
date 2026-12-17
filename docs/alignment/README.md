@@ -1,27 +1,21 @@
-# Trace to experiment
+# Dataset and experiment workbench
 
-**Proposal · 16 December 2026** · Baseline [0e8ee5e](https://github.com/JulienDemarque/evaluation-framework/tree/0e8ee5e)
+**17 December 2026 · Interactive design.** Experiment authors supply tasks and evaluators through their SDK. The web app is where teams inspect data, investigate individual executions, compare results and review evidence.
 
-A support assistant returns a technically successful response with the wrong policy. Can an engineer explain why, preserve a reviewed test case and see whether a new variant makes the same mistake?
+[Open the prototype](workbench.html) locally. It uses synthetic in-memory data. The SDK code is illustrative and the computed intervals are previews. The production SDK, persistence of repetitions and validated statistical analysis are pending.
 
-1. [Product spec and eight stories](product.md) define who needs each decision, what can fail and how to prioritize delivery.
-2. [Interaction design](design.md) maps each story to the evidence, navigation and accessible states it needs. It links to public examples from Langfuse and Phoenix.
-3. [Architecture and API comparison](architecture.md) maps the upstream repositories to our entities, proposed endpoints, permission checks and migration order.
-4. [QA matrix](qa.md) separates existing coverage from the positive, negative and recovery journeys needed for acceptance.
+1. Open **Hybrid retrieval** and choose **Standard return window**. Cycle through three repetitions. Inspect each trace and compare the current score to the example mean. Review one execution.
+2. In **Experiments**, select two rows and choose **Compare selected**. The selection order sets the baseline. Swap it to reverse the direction.
+3. Compare exact match with groundedness. A missing score excludes pickup from the groundedness interval only. Change the evaluator below the summary to see the excluded example.
+4. Open an example to inspect both sets of outputs. Each trace belongs to a single repetition.
+5. Use **SDK setup** for the proposed caller interface. See [Python and TypeScript examples, SDK references and statistical assumptions](sdk.md).
 
-## Try the design
+The [earlier trace lab](trace-lab.html) preserves the trace inspection and curation exercise. Its browser launch simulation is historical and superseded by the SDK contract. The [running comparison demo](../../README.md#compare-synthetic-experiment-runs) uses the current API and single-run model.
 
-Open [workbench.html](workbench.html) locally in a browser. It is self-contained. On GitHub download the file first. No login, network, data storage or model calls are required.
+## Implementation references
 
-- Open **Inspect trace** and compare the retrieved sale policy with the standard-order question.
-- Choose **Add example**, enter **30** days and confirm the redacted reference. The mock rejects 14 so the reviewer can exercise error recovery.
-- Publish the simulated snapshot, launch the synthetic run and advance it to completion.
-- In **Compare**, choose **Regressed** and open the candidate trace. Return to the item, then switch to **Unscored**. The denominator stays at three scored pairs from four items.
+- [Product stories](product.md) and [interaction design](design.md)
+- [Entity, repository and API comparison](architecture.md)
+- [QA matrix](qa.md)
 
-The prototype uses abbreviated IDs and a fixed fixture. Each tab can also be opened independently. Search is local, permission and retention scenarios are specified only, and no write or dispatch occurs. Reloading resets the flow. The [existing comparison demo](../../README.md#compare-synthetic-experiment-runs) exercises the real API separately.
-
-After installing the repository dependencies and Playwright Chromium, run `node docs/alignment/check.mjs` for the design smoke test. Set `DESIGN_OUTPUT` to an existing directory for screenshots. This check covers the model interaction at 390 and 1280 pixels. Product acceptance still requires implementation and independent verification.
-
-## What to build first
-
-Deliver OBS-10 and OBS-11 together with synthetic telemetry and the existing read boundary. EXP-12 can proceed independently on the existing paired result contract. Do not enable trace capture of arbitrary payloads. Introduce explicit writer identities, reviewed field selection and idempotency before CURATE-10 or launch. Preserve the M3 review work and use the same identity and audit boundaries for reviewers.
+After installing dependencies and Playwright Chromium, run `node docs/alignment/check.mjs` to exercise both prototypes at 390 and 1280 pixels. Set DESIGN_OUTPUT to an existing directory for screenshots. These checks do not establish application acceptance.

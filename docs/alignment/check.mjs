@@ -1,4 +1,4 @@
-/* global document */
+/* global document, data */
 import process from "node:process";
 import { URL } from "node:url";
 import console from "node:console";
@@ -28,6 +28,59 @@ try {
         });
     }
     await page.goto(new URL("workbench.html", import.meta.url).href);
+    await check("experiments");
+    await click("open:1");
+    await page
+      .getByRole("button", { name: "Standard return window" })
+      .press("Enter");
+    await expect(page.getByText("exec-2-01-1")).toBeVisible();
+    await click("next");
+    await expect(page.getByText("exec-2-01-2")).toBeVisible();
+    await click("next");
+    await expect(page.getByText("exec-2-01-3")).toBeVisible();
+    await check("execution");
+    await page
+      .getByRole("button", { name: "Review this execution" })
+      .press("Enter");
+    await click("yes");
+    await expect(page.getByRole("status")).toHaveText("Supported");
+    await click("experiments");
+    await page.getByRole("button", { name: /Compare selected/ }).press("Enter");
+    await expect(page.getByText("11 / 12")).toBeVisible();
+    await expect(page.getByText("12 / 12")).toBeVisible();
+    const stats = page.locator("tbody").first().locator("tr");
+    await expect(stats.first().locator("td").nth(4)).toHaveText(/\[.+,.+\] pp/);
+    await expect(stats.first().locator("td").nth(4)).toHaveText(
+      "[-11.1, +33.3] pp",
+    );
+    await expect(stats.last().locator("td").nth(4)).toHaveText(
+      "[-9.1, +15.2] pp",
+    );
+    await check("intervals");
+    await click("pair:0");
+    await click("exec:1:2");
+    await expect(page.getByText("exec-2-01-3")).toBeVisible();
+    await click("back");
+    await click("swap");
+    await expect(page.locator("thead").first().locator("th").nth(1)).toHaveText(
+      "Hybrid retrieval",
+    );
+    // Drop one required score per example on one side only.
+    await page.evaluate(() => {
+      for (const repetitions of data[1]) repetitions[0].scores[1] = null;
+    });
+    await click("swap");
+    await expect(stats.last().locator("td")).toHaveText([
+      "Groundedness · v2",
+      "—",
+      "—",
+      "Unavailable",
+      "Unavailable",
+      "0 / 12",
+    ]);
+    await click("sdk");
+    await expect(page.getByText(/repetitions: 3/)).toBeVisible();
+    await page.goto(new URL("trace-lab.html", import.meta.url).href);
     await check("search");
     await page.getByRole("textbox").fill("absent");
     await page.getByRole("textbox").press("Enter");
