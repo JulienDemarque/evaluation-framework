@@ -573,7 +573,7 @@
                 .map((_, i) => score(e, i, k))
                 .filter((x) => x !== null);
               return (
-                meter(mean(xs)) +
+                meter(xs.length ? mean(xs) : null) +
                 "<small>" +
                 xs.length +
                 " complete examples</small>"
@@ -613,6 +613,15 @@
       const rows = examples
         .map((_, i) => chosen.map((e) => score(e, i, k)))
         .filter((xs) => !xs.includes(null));
+      if (!rows.length)
+        return [
+          metrics[k],
+          "—",
+          "—",
+          "Unavailable",
+          "Unavailable",
+          "0 / " + examples.length,
+        ];
       const ds = rows.map(([a, b]) => b - a),
         ci = interval(ds);
       return [
@@ -620,7 +629,7 @@
         ...chosen.map((_, j) => pct(mean(rows.map((row) => row[j])))),
         pp(mean(ds)) + " pp",
         ci ? "[" + ci.map(pp).join(", ") + "] pp" : "Unavailable",
-        ds.length + " / 12",
+        ds.length + " / " + examples.length,
       ];
     }
     function compare() {

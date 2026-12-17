@@ -1,4 +1,4 @@
-/* global document */
+/* global document, data */
 import process from "node:process";
 import { URL } from "node:url";
 import console from "node:console";
@@ -50,6 +50,12 @@ try {
     await expect(page.getByText("12 / 12")).toBeVisible();
     const stats = page.locator("tbody").first().locator("tr");
     await expect(stats.first().locator("td").nth(4)).toHaveText(/\[.+,.+\] pp/);
+    await expect(stats.first().locator("td").nth(4)).toHaveText(
+      "[-11.1, +33.3] pp",
+    );
+    await expect(stats.last().locator("td").nth(4)).toHaveText(
+      "[-9.1, +15.2] pp",
+    );
     await check("intervals");
     await click("pair:0");
     await click("exec:1:2");
@@ -59,6 +65,19 @@ try {
     await expect(page.locator("thead").first().locator("th").nth(1)).toHaveText(
       "Hybrid retrieval",
     );
+    // Drop one required score per example on one side only.
+    await page.evaluate(() => {
+      for (const repetitions of data[1]) repetitions[0].scores[1] = null;
+    });
+    await click("swap");
+    await expect(stats.last().locator("td")).toHaveText([
+      "Groundedness · v2",
+      "—",
+      "—",
+      "Unavailable",
+      "Unavailable",
+      "0 / 12",
+    ]);
     await click("sdk");
     await expect(page.getByText(/repetitions: 3/)).toBeVisible();
     await page.goto(new URL("trace-lab.html", import.meta.url).href);
