@@ -1,5 +1,6 @@
 // Standalone, disposable API for the comparison demo and browser journeys.
 // It never opens an existing database or calls a model.
+import { definition, task } from "@eval/contracts/example";
 import { buildApp } from "../apps/api/src/app.js";
 import { projectKeys } from "../apps/api/src/routes.js";
 import { openStore } from "../apps/api/src/store.js";
@@ -97,7 +98,24 @@ await store.history.saveRun("other", {
   projectId: "other",
   experimentId: "private-other",
 });
-const app = buildApp({ store, keys });
+const reviewerKeys = process.env.REVIEW_KEYS;
+if (reviewerKeys) {
+  for (const id of ["returns-390", "returns-1280", "returns-errors"]) {
+    await store.reviews.assign(
+      { project: "compare", actor: "owner" },
+      {
+        id,
+        queue: "support",
+        target: "candidate/returns",
+        definition,
+        task,
+        reviewers: ["alice", "bob"],
+        adjudicator: "judge",
+      },
+    );
+  }
+}
+const app = buildApp({ store, keys, reviewerKeys });
 for (const signal of ["SIGINT", "SIGTERM"])
   process.once(signal, () => void app.close());
 await app.listen({ port: Number(process.env.PORT ?? 4000), host: "127.0.0.1" });

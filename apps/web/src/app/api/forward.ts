@@ -1,11 +1,18 @@
 // Only route handlers supply paths. Never forward cookies, query strings or redirects.
 export async function forward(
   request: Request,
-  path: "runs" | "compare" | "traces" | `traces/${string}`,
+  path:
+    | "reviews"
+    | `reviews/${string}`
+    | "runs"
+    | "compare"
+    | "traces"
+    | `traces/${string}`,
 ) {
   const authorization = request.headers.get("authorization") ?? "";
   const options: RequestInit & { duplex?: "half" } =
-    path === "compare"
+    path === "compare" ||
+    (path.startsWith("reviews/") && request.method === "POST")
       ? {
           method: "POST",
           headers: { authorization, "content-type": "application/json" },

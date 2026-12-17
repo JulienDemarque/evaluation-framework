@@ -72,6 +72,9 @@ export default function Home() {
         <a href="/compare" style={{ color: "#076959" }}>
           Compare runs
         </a>
+        <a href="/inbox" style={{ color: "#076959" }}>
+          Review queue
+        </a>{" "}
         <a href="/review" style={{ color: "#076959" }}>
           Review preview
         </a>

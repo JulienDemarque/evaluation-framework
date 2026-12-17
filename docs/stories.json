@@ -200,5 +200,23 @@
       "Only the assigned adjudicator can read all reviewer histories and finalize after every reviewer has submitted. Require the exact reviewer revisions inspected.",
       "Reject stale adjudications after a correction. Save the validated resolution and rationale separately, freeze further writes and preserve the audit trail after restart."
     ]
+  },
+  {
+    "id": "INBOX-01",
+    "story": "As a reviewer, I can inspect my assigned retrieval tasks and submit or revise my own annotations in the browser.",
+    "acceptance": [
+      "Open the queue from the explorer using a reviewer key. Announce loading, empty and failure states. Clear all tasks and drafts immediately on key changes or denial and ignore delayed responses.",
+      "Read the question, retrieved passages and generated answer. Submit a validated decision by keyboard. Reload, inspect saved revisions and correct an answer without revealing another reviewer’s work.",
+      "Show a conflict if a newer revision wins. Never silently resubmit after conflict or network failure. Provide a reload path."
+    ]
+  },
+  {
+    "id": "RAG-01",
+    "story": "As an adjudicator, I can reconcile two conflicting retrieval reviews in the browser.",
+    "acceptance": [
+      "Show the assigned reviewers, their individual revisions and outstanding reviews. Prevent finalizing before everyone has submitted.",
+      "Require an adjudication rationale and a valid decision. Recover from a stale reviewer revision by reloading the evidence and confirming again.",
+      "Retain both histories and the final decision on reload. Closed tasks are read-only for every participant. Verify the journey with separate credentials at 390px and desktop widths."
+    ]
   }
 ]

@@ -14,7 +14,14 @@ import {
 import "../traces.css";
 import "./review.css";
 
-type Props = { definition: Compiled; task: Task };
+type Props = {
+  definition: Compiled;
+  task: Task;
+  onSave?: (answers: Answers) => void;
+  initial?: Answers;
+  readOnly?: boolean;
+  submitLabel?: string;
+};
 
 function Markdown({ text }: { text: string }) {
   return text.split(/\n\s*\n/).map((paragraph, i) => (
@@ -60,16 +67,28 @@ function choices(field: Exclude<Field, { type: "correction" }>) {
 export default function Review(props: Props) {
   return (
     <Preview
-      key={JSON.stringify([props.definition.versions, props.task])}
+      key={JSON.stringify([
+        props.definition.versions,
+        props.task,
+        props.initial,
+      ])}
       {...props}
     />
   );
 }
 
-function Preview({ definition, task }: Props) {
+function Preview({
+  definition,
+  task,
+  onSave,
+  initial = {},
+  readOnly = false,
+  submitLabel = "Submit review",
+}: Props) {
+  const Container = onSave ? "div" : "main";
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
-  const [answers, setAnswers] = useState<Answers>({});
+  const [answers, setAnswers] = useState<Answers>(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [valid, setValid] = useState(false);
   const fields = definition.annotation;
@@ -110,7 +129,7 @@ function Preview({ definition, task }: Props) {
       id: "answer-" + name,
       name: "field-" + name,
       required: field.required,
-      disabled: !ready,
+      disabled: !ready || readOnly,
       value: String(answers[name] ?? ""),
       "aria-invalid": Boolean(error),
       "aria-describedby": error ? "error-" + name : undefined,
@@ -141,19 +160,24 @@ function Preview({ definition, task }: Props) {
     );
   }
   return (
-    <main className="review">
-      <header>
-        Evaluation Framework <a href="/">Trace explorer</a>
-      </header>
-      <h1>Review preview</h1>
-      <p>
-        Compare the generated answer with the retrieved evidence. This preview
-        stays in your browser. Nothing is submitted.
-      </p>
+    <Container className="review">
+      {!onSave && (
+        <>
+          <header>
+            Evaluation Framework <a href="/">Trace explorer</a>
+          </header>
+          <h1>Review preview</h1>
+          <p>
+            Compare the generated answer with the retrieved evidence. This
+            preview stays in your browser. Nothing is submitted.
+          </p>
+        </>
+      )}
       <form
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
+          if (readOnly) return;
           const problems = errorsFor(definition, answers);
           setErrors(problems);
           const first = Array.from(
@@ -162,19 +186,26 @@ function Preview({ definition, task }: Props) {
             >("select,textarea"),
           ).find((control) => problems[control.name.slice("field-".length)]);
           if (first) first.focus();
-          setValid(!Object.keys(problems).length);
+          if (!Object.keys(problems).length) {
+            if (onSave) onSave(validateAnnotation(definition, answers));
+            else setValid(true);
+          }
         }}
       >
         {renderWidget(definition.layout, 0)}
-        <div className="review-actions">
-          <button disabled={!ready}>Validate preview</button>
-          {Object.keys(errors).length > 0 && (
-            <span className="review-error" role="alert">
-              Check the highlighted fields.
-            </span>
-          )}
-          <span role="status">{valid && "Preview validated."}</span>
-        </div>
+        {!readOnly && (
+          <div className="review-actions">
+            <button disabled={!ready}>
+              {onSave ? submitLabel : "Validate preview"}
+            </button>
+            {Object.keys(errors).length > 0 && (
+              <span className="review-error" role="alert">
+                Check the highlighted fields.
+              </span>
+            )}
+            <span role="status">{valid && "Preview validated."}</span>
+          </div>
+        )}
       </form>
       {valid && (
         <section>
@@ -191,6 +222,6 @@ function Preview({ definition, task }: Props) {
           </pre>
         </section>
       )}
-    </main>
+    </Container>
   );
 }
