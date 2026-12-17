@@ -217,7 +217,7 @@ missing scores, usage and cost estimation. See ADR 0006. PROVIDER-01 and BUDGET-
 SDK path in gradeSynthetic and sequential per-run reservations.
 JOB-01 and JOB-02 cover restart, duplicate delivery and uncertain predictions
 under migration 3 (ADR 0007). The comparison view uses authenticated
-completed runs and paired item outcomes (ADR 0008). Run the README
+completed runs and paired item outcomes (ADR 0008). EXP-12 keeps original counts visible when filtering by outcome. Use the full eligible pairs for analysis, independent of display filters. Run the README
 comparison demo for synthetic exact and judged examples. SCHEMA-01 and RENDER-01 provide a local preview (ADR 0009). QUEUE-01, ANNOTATE-01 and ADJUDICATE-01 exercise the separate review API.
 INBOX-01 and RAG-01 cover /inbox with separate reviewer and adjudicator keys, stale writes, reauthentication and finalization. Next define M4 analysis inputs, reproducibility metadata, pairing and missingness rules before implementing statistics. Keep judgment dispatch separate until
 budget reservations and usage can be durably reconciled.
@@ -225,4 +225,4 @@ Use local synthetic responses only and keep network inference disabled.
 
 ## Cross-milestone design reference
 
-Use the [trace-to-experiment spec](alignment/README.md) for planned work on trace search, session navigation, dataset provenance, launch and result drilldown. The clickable design uses synthetic fixtures. Track implementation in [issue #18](https://github.com/JulienDemarque/evaluation-framework/issues/18). Its eight proposed stories enter docs/stories.json individually before implementation. Preserve the separate M3 review schema work. Verify current branch and CI before relying on any milestone status.
+Use the [trace-to-experiment spec](alignment/README.md) for planned work on trace search, session navigation, dataset provenance, launch and result drilldown. The clickable design uses synthetic fixtures. Track implementation in [issue #18](https://github.com/JulienDemarque/evaluation-framework/issues/18). EXP-12 is registered in docs/stories.json. Enter the remaining seven proposed stories individually before implementation. Preserve the separate M3 review schema work. Verify current branch and CI before relying on any milestone status.

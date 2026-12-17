@@ -218,5 +218,14 @@
       "Require an adjudication rationale and a valid decision. Recover from a stale reviewer revision by reloading the evidence and confirming again.",
       "Retain both histories and the final decision on reload. Closed tasks are read-only for every participant. Verify the journey with separate credentials at 390px and desktop widths."
     ]
+  },
+  {
+    "id": "EXP-12",
+    "story": "As a release owner, I can isolate regressions and missing scores without losing the full comparison context.",
+    "acceptance": [
+      "Filter the four paired items by outcome using the keyboard on narrow and wide screens. Show returns under Regressed and pickup under Unscored, distinguishing missing predictions from JSON null.",
+      "Keep both variant versions, all category totals and the original three scored pairs out of four visible. Report the filtered count and explain that counts alone cannot establish significance. Reset restores all rows.",
+      "Reset the filter when runs change and clear results on denial. Reject inaccessible, incompatible and incomplete runs on the server."
+    ]
   }
 ]

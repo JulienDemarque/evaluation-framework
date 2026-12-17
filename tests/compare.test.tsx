@@ -85,6 +85,12 @@ it("preserves missing scores on either side, valid null and failed predictions",
   expect(screen.getByText("No prediction")).toBeTruthy();
   expect(screen.getAllByText("null")).toHaveLength(4);
   expect(screen.getByText(/invalid_output/)).toBeTruthy();
+  edit("Filter by outcome", "Unscored");
+  expect(
+    screen.getByText(/Showing 2 of 5 items · Scored pairs 3 of 5/),
+  ).toBeTruthy();
+  expect(document.querySelectorAll("details")).toHaveLength(2);
+  expect(request).toHaveBeenCalledTimes(2);
   edit("Candidate", "");
   expect(screen.queryByText("Paired items")).toBeNull();
 });
@@ -134,3 +140,24 @@ it.each(["ok", "denied", "failure"])(
     expect(screen.queryByLabelText("Baseline")).toBeNull();
   },
 );
+
+it("recovers from an empty category with no scored pairs", async () => {
+  const request = await load();
+  const outcome = { score: null, status: "failed" };
+  request.mockResolvedValueOnce(
+    Response.json({
+      pairs: [
+        { item: { id: "missing" }, baseline: outcome, candidate: outcome },
+      ],
+    }),
+  );
+  click("Compare");
+  await screen.findByText("Comparison ready.");
+  edit("Filter by outcome", "Improved");
+  expect(screen.getByText(/No matches/)).toBeTruthy();
+  expect(
+    screen.getByText(/Showing 0 of 1 items · Scored pairs 0 of 1/),
+  ).toBeTruthy();
+  edit("Filter by outcome", "All");
+  expect(document.querySelectorAll("details")).toHaveLength(1);
+});
