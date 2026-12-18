@@ -147,8 +147,8 @@ For a first useful slice, implement Markdown/JSON comparison plus boolean, categ
 - [x] End-to-end RAG answer review journey.
 
 ### M4 — Statistical analysis
-- [ ] Reproducible analysis contract and stored analysis runs.
-- [ ] Paired metrics and uncertainty intervals.
+- [x] Reproducible analysis contract and stored analysis runs for completed SDK experiments (ARCHIVE-01).
+- [x] Paired metrics and pointwise uncertainty intervals for repeated SDK results (STATS-01).
 - [ ] Human agreement and model-vs-human judge alignment.
 - [ ] Segment-level plots, failure exploration and appropriate caveats.
 
@@ -233,4 +233,6 @@ Use [the SDK design](alignment/sdk.md) and [experiment prototype](alignment/work
 
 SDK-01 introduces the local @eval/sdk workspace. Use `node --import tsx examples/experiment.ts` with Node 22. Dataset parsing now lives in @eval/contracts/dataset with an API re-export. Keep execution in the caller. Plan registration, durable evidence, project-scoped replay protection and restart recovery before adding dashboard reads. The older run API cannot represent repetitions. Keep it compatible. See [ADR 0011](decisions/0011-sdk-runner.md).
 
-STATS-01 adds local [paired percentile intervals](decisions/0012-paired-intervals.md) to the SDK. Keep per-example exclusion evidence, task and evaluator revisions and both source checksums when storing analysis runs. Persistent analysis, agreement and calibration remain open.
+STATS-01 adds local [paired percentile intervals](decisions/0012-paired-intervals.md) to the SDK. Keep per-example exclusion evidence, task and evaluator revisions and both source checksums when storing analysis runs. Agreement and calibration remain open.
+
+ARCHIVE-01 adds [completed experiment and analysis history](decisions/0013-analysis-history.md) in migration 5. Trusted callers can recover evidence after trace expiry. Next add authorized SDK registration and per-slot recovery before network ingestion. No dashboard writes are enabled.

@@ -227,4 +227,4 @@ export class ExperimentClient {
 export type ExperimentResult = Awaited<
   ReturnType<ExperimentClient["runExperiment"]>
 >;
-export { compareExperiments } from "./compare.js";
+export { compareExperiments, validateExperiment } from "./compare.js";
