@@ -94,7 +94,13 @@ function estimate(deltas: number[]) {
   const difference = mean(deltas);
   if (deltas.length === 1)
     return { difference, interval: null, reason: "single_pair" };
-  if (new Set(deltas).size === 1)
+  if (
+    deltas.every(
+      (d) =>
+        Math.abs(d - deltas[0]) <=
+        8 * Number.EPSILON * Math.max(Math.abs(d), Math.abs(deltas[0])),
+    )
+  )
     return { difference, interval: null, reason: "constant_difference" };
   let state: number = method.seed;
   const samples = new Float64Array(method.draws);
@@ -144,7 +150,8 @@ export function compareExperiments(
       second = right.definitions.get(id);
     if (!first || !second || digest(first) !== digest(second))
       return { id, status: "incompatible" as const };
-    const eligible: { baseline: number; candidate: number }[] = [];
+    const eligible: { baseline: number; candidate: number; delta: number }[] =
+      [];
     const examples = pinned.items.map(({ id: exampleId }) => {
       const repetitions = Array.from({ length: a.repetitions }, (_, i) => ({
         repetition: i + 1,
@@ -160,7 +167,14 @@ export function compareExperiments(
       const x = completeMean(repetitions.map((r) => r.baseline)),
         y = completeMean(repetitions.map((r) => r.candidate));
       const included = x !== null && y !== null;
-      if (included) eligible.push({ baseline: x, candidate: y });
+      if (included)
+        eligible.push({
+          baseline: x,
+          candidate: y,
+          delta: mean(
+            repetitions.map((r) => r.candidate.score! - r.baseline.score!),
+          ),
+        });
       return { exampleId, repetitions, baseline: x, candidate: y, included };
     });
     return {
@@ -174,7 +188,7 @@ export function compareExperiments(
       candidate: eligible.length
         ? mean(eligible.map((p) => p.candidate))
         : null,
-      ...estimate(eligible.map((p) => p.candidate - p.baseline)),
+      ...estimate(eligible.map((p) => p.delta)),
     };
   });
   return {

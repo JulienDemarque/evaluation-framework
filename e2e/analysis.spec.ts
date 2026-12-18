@@ -89,3 +89,45 @@ test("STATS-01 compare repeated SDK executions per evaluator against rational bo
   ])
     expect(() => compareExperiments(dataset, a, broken)).toThrow();
 });
+
+test("STATS-01 suppress constant one-third effects and incompatible metrics", async () => {
+  const dataset = importDataset(
+    "thirds",
+    [0, 1, 2]
+      .map((input) =>
+        JSON.stringify({ input, id: String(input), reference: 1 }),
+      )
+      .join("\n"),
+  );
+  const run = (offset: number) =>
+    new ExperimentClient().runExperiment({
+      dataset,
+      name: "thirds",
+      taskVersion: String(offset),
+      repetitions: 3,
+      task: ({ input, repetition }) =>
+        Number(repetition <= Number(input) + offset),
+      evaluators: (offset
+        ? ["exact", "changed"]
+        : ["exact", "changed", "removed"]
+      ).map((id) => ({
+        id,
+        version: id === "changed" ? String(offset) : "1",
+        min: 0,
+        max: 1,
+        direction: "higher" as const,
+        evaluate: ({ output }) => Number(output),
+      })),
+    });
+  const report = compareExperiments(dataset, await run(0), await run(1));
+  expect(report.evaluations).toMatchObject([
+    {
+      id: "exact",
+      difference: 1 / 3,
+      interval: null,
+      reason: "constant_difference",
+    },
+    { id: "changed", status: "incompatible" },
+    { id: "removed", status: "incompatible" },
+  ]);
+});
