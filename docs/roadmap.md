@@ -29,4 +29,6 @@ Use [the SDK design](alignment/sdk.md) and [experiment prototype](alignment/work
 
 SDK-01 implements the local [TypeScript runner](../examples/experiment.ts) with repeated examples, multiple versioned evaluators and OpenTelemetry roots. Next add project-scoped registration, durable execution evidence and paired analyses. EXP-10 remains open until the SDK can register and upload results safely.
 
-M4 progress includes [STATS-01](decisions/0012-paired-intervals.md), paired local SDK estimates and intervals with complete-case evidence. Stored analyses, adjusted testing, agreement, calibration and segment exploration remain open.
+M4 progress includes [STATS-01](decisions/0012-paired-intervals.md), paired local SDK estimates and intervals with complete-case evidence. Adjusted testing, agreement, calibration and segment exploration remain open.
+
+ARCHIVE-01 adds [completed experiment and analysis history](decisions/0013-analysis-history.md) in migration 5. Trusted callers can recover evidence after trace expiry. Next add authorized SDK registration and per-slot recovery before network ingestion. No dashboard writes are enabled.

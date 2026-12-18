@@ -245,5 +245,14 @@
       "Compute equal-weight example means per evaluator. Show both scores per repetition, exclusion reasons, paired counts and the candidate minus baseline difference. A single missing score excludes only that example for that evaluator. Keep numeric zero.",
       "Report reproducible pointwise 95% paired percentile intervals with pinned method and source checksums. Check against independent resampling. Suppress intervals for constant differences or fewer than two pairs and return no estimate for zero pairs."
     ]
+  },
+  {
+    "id": "ARCHIVE-01",
+    "story": "As an auditor, I can reopen completed SDK experiments and their original paired analysis after restart without running callbacks again.",
+    "acceptance": [
+      "Save complete repeated results against an existing project snapshot. Reject missing datasets, partial executions, repeated trace IDs and conflicting experiment IDs. Identical retries preserve the original.",
+      "Store a named analysis with ordered source IDs, checksums, timestamp, method and per-example evidence. Reject incompatible or unavailable sources without creating a record. Concurrent retries converge and changed inputs conflict.",
+      "After restart and trace expiry, recover exact outputs and score failures, trace references and analysis. Isolate identical IDs across projects and fail closed on corruption."
+    ]
   }
 ]
