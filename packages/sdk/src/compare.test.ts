@@ -102,12 +102,10 @@ it("reports paired evidence, suppresses degenerate intervals and checks replay",
   const b = await run();
   const reordered = {
     ...b,
-    executions: [...b.executions]
-      .reverse()
-      .map((e) => ({
-        ...e,
-        scores: [{ ...e.scores[0], status: "scored" as const, score: 1 }],
-      })),
+    executions: [...b.executions].reverse().map((e) => ({
+      ...e,
+      scores: [{ ...e.scores[0], status: "scored" as const, score: 1 }],
+    })),
   };
   expect(
     compareExperiments(dataset, a, reordered).evaluations[0],
