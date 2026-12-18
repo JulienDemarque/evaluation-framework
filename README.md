@@ -25,6 +25,28 @@ npm test
 npm run build
 ```
 
+## Run a TypeScript experiment locally
+
+After `npm ci`, run this from the repository root with Node.js 22. The
+workspace SDK needs no server, credentials or model provider.
+
+```sh
+node --import tsx examples/experiment.ts
+```
+
+[The example](examples/experiment.ts) imports four synthetic support questions
+and supplies a task and two evaluators to `client.runExperiment`. The JSON
+result contains a manifest and 12 executions with 24 scores. Repetitions
+start at 1. Each planned execution has its own OpenTelemetry trace ID.
+The first returns answer scores 0 for exact match and 1 for answered.
+The pickup answer is a valid JSON null and scores 1 and 0 respectively.
+
+Change the task and evaluator callbacks to try another synthetic policy.
+Update their versions when their behavior changes. The local runner does
+not retry failures, persist experiments or upload results to the dashboard.
+The default tracer does not export spans. To export them, pass your own
+OpenTelemetry tracer to `new ExperimentClient(tracer)`.
+
 ## Preview a human review task
 
 With the web app running, open [Review preview](http://127.0.0.1:3000/review).

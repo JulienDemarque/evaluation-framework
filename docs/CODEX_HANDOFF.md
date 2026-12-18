@@ -230,3 +230,5 @@ Use the [trace-to-experiment spec](alignment/README.md) for planned work on trac
 ### SDK-first experiment direction · 17 December 2026
 
 Use [the SDK design](alignment/sdk.md) and [experiment prototype](alignment/workbench.html) for M4–M5. User code defines and executes experiments. Prioritize versioned datasets, multiple evaluators and repetitions with distinct traces. Pair by example for each evaluator. Preserve the existing one-output API as a compatibility path. EXP-12 shipped in #22. The prototype is design evidence only.
+
+SDK-01 introduces the local @eval/sdk workspace. Use `node --import tsx examples/experiment.ts` with Node 22. Dataset parsing now lives in @eval/contracts/dataset with an API re-export. Keep execution in the caller. Plan registration, durable evidence, project-scoped replay protection and restart recovery before adding dashboard reads. The older run API cannot represent repetitions. Keep it compatible. See [ADR 0011](decisions/0011-sdk-runner.md).
