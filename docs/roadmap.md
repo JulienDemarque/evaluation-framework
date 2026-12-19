@@ -32,3 +32,5 @@ SDK-01 implements the local [TypeScript runner](../examples/experiment.ts) with 
 M4 progress includes [STATS-01](decisions/0012-paired-intervals.md), paired local SDK estimates and intervals with complete-case evidence. Adjusted testing, agreement, calibration and segment exploration remain open.
 
 ARCHIVE-01 adds [completed experiment and analysis history](decisions/0013-analysis-history.md) in migration 5. Trusted callers can recover evidence after trace expiry. Next add authorized SDK registration and per-slot recovery before network ingestion. No dashboard writes are enabled.
+
+DASH-01 connects the read-only [experiment dashboard](decisions/0014-dashboard.md) to SDK archives. Per-repetition traces and per-evaluator intervals are available for small synthetic projects. Registration, remote ingestion, dataset browsing, pagination and authorization for writers remain open.

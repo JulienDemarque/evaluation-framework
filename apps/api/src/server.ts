@@ -29,7 +29,13 @@ async function configuredApp() {
   const keys = projectKeys(raw);
   const store = await configuredStore();
   try {
-    return buildApp({ keys, store, reviewerKeys });
+    return buildApp({
+      keys,
+      store,
+      reviewerKeys,
+      dashboard:
+        process.env.EXPERIMENT_DASHBOARD === "1" ? store.dashboard : undefined,
+    });
   } catch (error) {
     await store.close();
     throw error;

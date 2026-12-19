@@ -5,6 +5,7 @@ import Fastify, { LogController } from "fastify";
 
 export function buildApp(config?: {
   store: ApiStore;
+  dashboard?: import("./store.js").Store["dashboard"];
   reviewerKeys?: string;
   keys: Map<string, string>;
 }) {
@@ -21,7 +22,7 @@ export function buildApp(config?: {
       );
     }
     app.register(async (scoped) =>
-      traceRoutes(scoped, config.store, config.keys),
+      traceRoutes(scoped, config.store, config.keys, config.dashboard),
     );
   }
   return app;
