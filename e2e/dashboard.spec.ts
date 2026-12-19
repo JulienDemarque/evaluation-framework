@@ -23,6 +23,7 @@ test("DASH-01 isolate archived SDK results and reject incompatible comparison re
   const query = (data: object, secret = token) =>
     request.post(api, { data, headers: access(secret) });
   expect((await request.post(api, { data: {} })).status()).toBe(401);
+  expect((await query({}, process.env.ALICE_REVIEW_KEY!)).status()).toBe(401);
   const result = await query({});
   expect(result.status()).toBe(200);
   expect(result.headers()["cache-control"]).toBe("no-store");

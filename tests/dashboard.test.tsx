@@ -188,3 +188,22 @@ it("ignores late success and failure after credential changes", async () => {
   await click("Load experiments");
   expect(status()).toMatch(/Access denied/);
 });
+it("keeps identical SDK names distinct when choosing the baseline and reading the result", async () => {
+  setup();
+  reply({ experiments: [sample, { ...sample, id: "next" }] });
+  await click("Load experiments");
+  select("Baseline · next");
+  select("Baseline · base");
+  reply({ evaluations: [] });
+  await click("Compare selected");
+  expect(
+    screen.getByRole("columnheader", { name: "Baseline · Baseline · next" }),
+  ).toBeTruthy();
+  expect(
+    screen.getByRole("columnheader", { name: "Candidate · Baseline · base" }),
+  ).toBeTruthy();
+  expect(JSON.parse(mock.mock.calls.at(-1)![1].body)).toEqual({
+    baseline: "next",
+    candidate: "base",
+  });
+});

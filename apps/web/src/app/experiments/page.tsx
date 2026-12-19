@@ -195,7 +195,14 @@ export default function Dashboard() {
         compare(data.evaluations);
         status("Comparison ready.");
       } else {
-        list(data.experiments);
+        const rows: Experiment[] = data.experiments;
+        list(
+          rows.map((row) =>
+            rows.some((other) => other.id !== row.id && other.name === row.name)
+              ? { ...row, name: row.name + " · " + row.id }
+              : row,
+          ),
+        );
         status(
           data.experiments.length ? "Choose an experiment." : "No experiments",
         );
