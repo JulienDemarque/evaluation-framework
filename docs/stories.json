@@ -263,5 +263,14 @@
       "Open an example, inspect its reference, repeated outputs and individual scores. Open the selected execution trace and distinguish unavailable evidence. Keep failed outputs distinct from valid JSON null and missing scores distinct from zero.",
       "Compare two compatible experiments. Show each evaluator’s paired count, both means, candidate minus baseline, pointwise 95% interval and caveats. Refuse cross-project, identical and incompatible requests. Verify keyboard access and narrow and desktop layouts."
     ]
+  },
+  {
+    "id": "RECOVER-01",
+    "story": "As an SDK experiment author, I can recover a repeated experiment after interruption without replaying completed work or silently retrying an uncertain task.",
+    "acceptance": [
+      "Bind a stable invocation key to a project, saved snapshot and immutable experiment plan before dispatch. Reject changed plans. Concurrent callers must not both dispatch the same slot.",
+      "Reopen the store and resume using the original experiment ID. Restore completed outputs, trace links and evaluator failures verbatim. Recover from a lost completion acknowledgment without replaying user callbacks.",
+      "Block uncertain work until an operator records a confirmed failure against the observed trace. Preserve operator and reason, reject stale completions and keep unfinished experiments out of the archive. Verify scope isolation and conflict recovery."
+    ]
   }
 ]

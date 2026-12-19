@@ -1,3 +1,4 @@
+import { checkpoint } from "./checkpoint.js";
 import { dashboard } from "./dashboard.js";
 import { experiments } from "./experiments.js";
 import { reviews } from "./reviews.js";
@@ -51,7 +52,7 @@ export async function createStore(
         sql`SELECT version FROM trace_migrations ORDER BY version`,
       );
       if (
-        applied.rows.length > 5 ||
+        applied.rows.length > 6 ||
         applied.rows.some((row, index) => row.version !== index + 1)
       )
         throw new Error("Unsupported trace schema");
@@ -116,6 +117,20 @@ export async function createStore(
  FOREIGN KEY(project,candidate) REFERENCES sdk_experiments(project,id))`);
         await tx.execute(sql`INSERT INTO trace_migrations(version) VALUES (5)`);
       }
+      if (applied.rows.length < 6) {
+        await tx.execute(sql`CREATE TABLE sdk_invocations(
+ project text NOT NULL, invocation text NOT NULL, id text NOT NULL,
+ dataset text NOT NULL,version text NOT NULL,plan text NOT NULL,checksum text NOT NULL,
+ PRIMARY KEY(project,invocation),UNIQUE(project,invocation,id),
+ FOREIGN KEY(project,dataset,version) REFERENCES dataset_versions(project,dataset,version))`);
+        await tx.execute(sql`CREATE TABLE sdk_slots(
+ project text NOT NULL,invocation text NOT NULL,id text NOT NULL,
+ example text NOT NULL,repetition bigint NOT NULL,trace text NOT NULL,span text NOT NULL,
+ sequence bigint GENERATED ALWAYS AS IDENTITY,body text,checksum text,operator text,reason text,
+ PRIMARY KEY(project,invocation,example,repetition),UNIQUE(project,invocation,trace),
+ FOREIGN KEY(project,invocation,id) REFERENCES sdk_invocations(project,invocation,id))`);
+        await tx.execute(sql`INSERT INTO trace_migrations(version) VALUES (6)`);
+      }
     });
     await purge();
   } catch (error) {
@@ -127,6 +142,7 @@ export async function createStore(
   }, 3600000);
   timer.unref();
   return {
+    checkpoint: (project: string, key: string) => checkpoint(db, project, key),
     experiments: experiments(db, now),
     dashboard: dashboard(db, now),
     reviews: reviews(db),

@@ -52,7 +52,7 @@ type Score = Pick<Evaluator, "id" | "version"> &
         score: null;
       }
   );
-type Execution = {
+export type Execution = {
   exampleId: string;
   repetition: number;
   traceId: string;
@@ -162,11 +162,26 @@ async function grade(
   }
 }
 
+export type Manifest = ReturnType<typeof prepare>["manifest"];
+export type Slot = Pick<
+  Execution,
+  "exampleId" | "repetition" | "traceId" | "spanId"
+>;
+export interface Checkpoint {
+  begin(
+    manifest: Manifest,
+  ): Promise<{ id: Manifest["id"]; completed: Execution[] }>;
+  claim(id: string, slot: Slot): Promise<void>;
+  finish(id: string, execution: Execution): Promise<void>;
+}
+
 const localTracer = new TracerProvider().getTracer("@eval/sdk");
 export class ExperimentClient {
   constructor(private readonly tracer: Tracer = localTracer) {}
-  async runExperiment(options: ExperimentOptions) {
-    const { manifest, items, callbacks, task } = prepare(options);
+  async runExperiment(options: ExperimentOptions, checkpoint?: Checkpoint) {
+    const { manifest: proposal, items, callbacks, task } = prepare(options);
+    const restored = await checkpoint?.begin(proposal);
+    const manifest = restored ? { ...proposal, id: restored.id } : proposal;
     const executions: Execution[] = [];
     const seen = new Set<string>();
     for (const { id: exampleId, input, reference } of items) {
@@ -175,6 +190,18 @@ export class ExperimentClient {
         repetition <= manifest.repetitions;
         repetition++
       ) {
+        const prior = restored?.completed[executions.length];
+        if (prior) {
+          if (
+            prior.exampleId !== exampleId ||
+            prior.repetition !== repetition ||
+            seen.has(prior.traceId)
+          )
+            throw Error("Unexpected checkpoint order");
+          executions.push(prior);
+          seen.add(prior.traceId);
+          continue;
+        }
         // Explicit root isolates repetitions even when the caller is already tracing.
         const span = this.tracer.startSpan(
           "experiment.execute",
@@ -191,6 +218,13 @@ export class ExperimentClient {
           if (!isSpanContextValid(ctx) || seen.has(ctx.traceId))
             throw Error("Expected a unique experiment trace");
           seen.add(ctx.traceId);
+          const slot = {
+            exampleId,
+            repetition,
+            traceId: ctx.traceId,
+            spanId: ctx.spanId,
+          };
+          await checkpoint?.claim(manifest.id, slot);
           const args = {
             input,
             parameters: manifest.parameters,
@@ -208,14 +242,9 @@ export class ExperimentClient {
           span.setStatus({
             code: failed ? SpanStatusCode.ERROR : SpanStatusCode.OK,
           });
-          executions.push({
-            exampleId,
-            repetition,
-            traceId: ctx.traceId,
-            spanId: ctx.spanId,
-            ...result,
-            scores,
-          });
+          const execution: Execution = { ...slot, ...result, scores };
+          await checkpoint?.finish(manifest.id, execution);
+          executions.push(execution);
         } finally {
           span.end();
         }
