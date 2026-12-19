@@ -149,7 +149,7 @@ For a first useful slice, implement Markdown/JSON comparison plus boolean, categ
 ### M4 — Statistical analysis
 - [x] Reproducible analysis contract and stored analysis runs for completed SDK experiments (ARCHIVE-01).
 - [x] Paired metrics and pointwise uncertainty intervals for repeated SDK results (STATS-01).
-- [ ] Human agreement and model-vs-human judge alignment.
+- [x] Two-reviewer binary agreement and judge alignment in trusted code (ALIGN-01). Calibration visualization and additional designs remain open.
 - [ ] Segment-level plots, failure exploration and appropriate caveats.
 
 ### M5 — Integrated workflows
@@ -219,7 +219,7 @@ JOB-01 and JOB-02 cover restart, duplicate delivery and uncertain predictions
 under migration 3 (ADR 0007). The comparison view uses authenticated
 completed runs and paired item outcomes (ADR 0008). EXP-12 keeps original counts visible when filtering by outcome. Use the full eligible pairs for analysis, independent of display filters. Run the README
 comparison demo for synthetic exact and judged examples. SCHEMA-01 and RENDER-01 provide a local preview (ADR 0009). QUEUE-01, ANNOTATE-01 and ADJUDICATE-01 exercise the separate review API.
-INBOX-01 and RAG-01 cover /inbox with separate reviewer and adjudicator keys, stale writes, reauthentication and finalization. Next define M4 analysis inputs, reproducibility metadata, pairing and missingness rules before implementing statistics. Keep judgment dispatch separate until
+INBOX-01 and RAG-01 cover /inbox with separate reviewer and adjudicator keys, stale writes, reauthentication and finalization. Keep judgment dispatch separate until
 budget reservations and usage can be durably reconciled.
 Use local synthetic responses only and keep network inference disabled.
 
@@ -233,10 +233,12 @@ Use [the SDK design](alignment/sdk.md) and [experiment prototype](alignment/work
 
 SDK-01 introduces the local @eval/sdk workspace. Use `node --import tsx examples/experiment.ts` with Node 22. Dataset parsing now lives in @eval/contracts/dataset with an API re-export. Keep execution in the caller. Plan registration, durable evidence, project-scoped replay protection and restart recovery before adding dashboard reads. The older run API cannot represent repetitions. Keep it compatible. See [ADR 0011](decisions/0011-sdk-runner.md).
 
-STATS-01 adds local [paired percentile intervals](decisions/0012-paired-intervals.md) to the SDK. Keep per-example exclusion evidence, task and evaluator revisions and both source checksums when storing analysis runs. Agreement and calibration remain open.
+STATS-01 adds local [paired percentile intervals](decisions/0012-paired-intervals.md) to the SDK. Keep per-example exclusion evidence, task and evaluator revisions and both source checksums when storing analysis runs. See ALIGN-01 for binary reviewer agreement and calibration.
 
 ARCHIVE-01 adds [completed experiment and analysis history](decisions/0013-analysis-history.md) in migration 5. Trusted callers can recover evidence after trace expiry. Next add authorized SDK registration and per-slot recovery before network ingestion. No dashboard writes are enabled.
 
 DASH-01 adds /experiments. Use the README comparison demo to inspect SDK outputs, trace links and paired intervals. Regular servers require EXPERIMENT_DASHBOARD=1 and existing project keys. See [ADR 0014](decisions/0014-dashboard.md) before enabling. SDK uploads remain disabled. Preserve the separate legacy comparison route.
 
 RECOVER-01 introduces the optional project-bound checkpoint argument and migration 6 (ADR 0015). Preserve claims and operator decisions during recovery. The archive still requires explicit publication after all repetitions finish. Next define separate writer credentials, upload disclosure rules and quotas before exposing network registration. No remote callback execution.
+
+ALIGN-01 links selected archived execution targets to review revisions. [ADR 0016](decisions/0016-review-calibration.md) defines two-rater agreement, adjudicated judge metrics and calibration bins. The report is a trusted library result. No HTTP access or automatic selection is enabled.

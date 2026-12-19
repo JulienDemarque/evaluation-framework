@@ -1,3 +1,4 @@
+import { alignment } from "./alignment.js";
 import { checkpoint } from "./checkpoint.js";
 import { dashboard } from "./dashboard.js";
 import { experiments } from "./experiments.js";
@@ -141,11 +142,14 @@ export async function createStore(
     void purge().catch(() => console.error("Trace purge failed"));
   }, 3600000);
   timer.unref();
+  const archive = experiments(db, now),
+    queue = reviews(db);
   return {
+    alignment: alignment(archive, queue),
     checkpoint: (project: string, key: string) => checkpoint(db, project, key),
-    experiments: experiments(db, now),
+    experiments: archive,
     dashboard: dashboard(db, now),
-    reviews: reviews(db),
+    reviews: queue,
     history: history(db),
     jobs: jobs(db),
     async close() {
