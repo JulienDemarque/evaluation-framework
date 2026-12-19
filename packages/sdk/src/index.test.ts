@@ -136,3 +136,28 @@ it("rejects missing and reused trace identities and closes spans", async () => {
   expect(task).toHaveBeenCalledTimes(1);
   expect(end).toHaveBeenCalledTimes(2);
 });
+it("rejects out-of-order or repeated restored slots before invoking callbacks", async () => {
+  const original = await client.runExperiment({ ...plan, repetitions: 2 });
+  const [a, b] = original.executions;
+  const task = vi.fn(() => 1);
+  for (const change of [
+    { exampleId: "wrong" },
+    { repetition: 1 },
+    { traceId: a.traceId },
+  ]) {
+    await expect(
+      client.runExperiment(
+        { ...plan, repetitions: 2, task },
+        {
+          begin: async () => ({
+            id: original.manifest.id,
+            completed: [a, { ...b, ...change }],
+          }),
+          claim: vi.fn(),
+          finish: vi.fn(),
+        },
+      ),
+    ).rejects.toThrow("checkpoint");
+  }
+  expect(task).not.toHaveBeenCalled();
+});

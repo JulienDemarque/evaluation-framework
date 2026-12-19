@@ -87,6 +87,39 @@ it.skipIf(!url)(
       const x = a.manifest.id,
         y = b.manifest.id;
       const stores = [left, right];
+      let dispatches = 0;
+      const journals = stores.map((store) => store.checkpoint(project, "race"));
+      const invoke = (journal: (typeof journals)[number]) =>
+        sdk.runExperiment(
+          {
+            name: "concurrent",
+            dataset: snapshot,
+            taskVersion: "1",
+            repetitions: 1,
+            task: () => ++dispatches,
+            evaluators: [
+              {
+                id: "metric",
+                version: "v1",
+                direction: "higher",
+                min: 0,
+                max: 1,
+                evaluate: () => 1,
+              },
+            ],
+          },
+          journal,
+        );
+      const runs = await Promise.allSettled(journals.map(invoke));
+      expect(runs.some((r) => r.status === "fulfilled")).toBe(true);
+      const resumed = await invoke(journals[0]);
+      for (const result of runs) {
+        if (result.status === "fulfilled")
+          expect(result.value).toEqual(resumed);
+        else
+          expect(result.reason.message).toMatch(/already claimed|Unresolved/);
+      }
+      expect(dispatches).toBe(1);
       const copies = await Promise.all(
         stores.map((s) => s.experiments.save(project, a)),
       );
