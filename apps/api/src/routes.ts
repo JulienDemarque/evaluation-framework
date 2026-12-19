@@ -7,7 +7,13 @@ import { z } from "zod";
 
 export type ApiStore = Omit<
   Store,
-  "history" | "jobs" | "reviews" | "experiments" | "dashboard" | "checkpoint"
+  | "history"
+  | "jobs"
+  | "reviews"
+  | "experiments"
+  | "dashboard"
+  | "checkpoint"
+  | "alignment"
 > & {
   reviews: Pick<Store["reviews"], "list" | "read" | "submit">;
   history: Pick<Store["history"], "listRuns" | "loadRun">;

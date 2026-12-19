@@ -283,3 +283,23 @@ call `await checkpoint.confirmFailure(traceId, operator, reason)` before
 resuming. This marks the repetition failed and records the decision. If the
 outcome is unknown, leave the invocation blocked. A new key starts fresh work.
 See [migration 6 and recovery limits](docs/decisions/0015-sdk-recovery.md).
+
+## Compare reviewers with an SDK judge
+
+Use the authenticated adjudicator identity in trusted application code. Assign review tasks with target `sdk/<experiment ID>/<execution trace ID>`. Pass the same two reviewer identities and compiled annotation version.
+
+```ts
+const report = await store.alignment(adjudicator, {
+  experimentId: result.manifest.id,
+  evaluatorId: "support",
+  evaluatorVersion: "2",
+  field: "supported",
+  annotationVersion: compiled.versions.annotation,
+  reviewers: ["alice", "bob"],
+  taskIds: ["case0", "case1"],
+  mode: "probability",
+  threshold: 0.5,
+});
+```
+
+Choose probability mode only for probabilities of a positive decision. Use binary mode for hard labels. See [the complete synthetic journey](e2e/alignment.spec.ts) and [metric definitions and limitations](docs/decisions/0016-review-calibration.md).

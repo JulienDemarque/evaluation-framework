@@ -29,10 +29,12 @@ Use [the SDK design](alignment/sdk.md) and [experiment prototype](alignment/work
 
 SDK-01 implements the local [TypeScript runner](../examples/experiment.ts) with repeated examples, multiple versioned evaluators and OpenTelemetry roots. Next add project-scoped registration, durable execution evidence and paired analyses. EXP-10 remains open until the SDK can register and upload results safely.
 
-M4 progress includes [STATS-01](decisions/0012-paired-intervals.md), paired local SDK estimates and intervals with complete-case evidence. Adjusted testing, agreement, calibration and segment exploration remain open.
+M4 progress includes [STATS-01](decisions/0012-paired-intervals.md), paired local SDK estimates and intervals with complete-case evidence. Adjusted testing, calibration plots and segment exploration remain open.
 
 ARCHIVE-01 adds [completed experiment and analysis history](decisions/0013-analysis-history.md) in migration 5. Trusted callers can recover evidence after trace expiry. Next add authorized SDK registration and per-slot recovery before network ingestion. No dashboard writes are enabled.
 
 DASH-01 connects the read-only [experiment dashboard](decisions/0014-dashboard.md) to SDK archives. Per-repetition traces and per-evaluator intervals are available for small synthetic projects. Registration, remote ingestion, dataset browsing, pagination and authorization for writers remain open.
 
 RECOVER-01 adds trusted [SDK registration and execution checkpoints](decisions/0015-sdk-recovery.md). Authenticated remote registration, constrained upload fields and external success reconciliation remain open for EXP-10/11.
+
+ALIGN-01 links selected archived execution targets to review revisions. [ADR 0016](decisions/0016-review-calibration.md) defines two-rater agreement, adjudicated judge metrics and calibration bins. The report is a trusted library result. No HTTP access or automatic selection is enabled.

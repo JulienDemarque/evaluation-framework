@@ -272,5 +272,14 @@
       "Reopen the store and resume using the original experiment ID. Restore completed outputs, trace links and evaluator failures verbatim. Recover from a lost completion acknowledgment without replaying user callbacks.",
       "Block uncertain work until an operator records a confirmed failure against the observed trace. Preserve operator and reason, reject stale completions and keep unfinished experiments out of the archive. Verify scope isolation and conflict recovery."
     ]
+  },
+  {
+    "id": "ALIGN-01",
+    "story": "As an adjudicator, I can measure human agreement and compare a versioned SDK judge with resolved binary reviews.",
+    "acceptance": [
+      "Match tasks by project, experiment ID and execution trace. Pin the required boolean field, annotation schema version, two reviewer identities and evaluator version. Reject foreign, unassigned, duplicate or incompatible evidence.",
+      "Use each reviewer’s latest revision once for observed agreement and Cohen’s kappa. Preserve per-execution decisions, revision numbers, missingness and the full experiment denominator. Distinguish missing ground truth, missing scores and valid zero.",
+      "Compare scores against final adjudications with confusion counts, precision and recall. For declared probabilities also compute Brier score and calibration bins. Verify against independent fixtures, return unavailable values for undefined metrics and surface sampling and dependence caveats."
+    ]
   }
 ]
