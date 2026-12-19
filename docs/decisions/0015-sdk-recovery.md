@@ -11,3 +11,5 @@ A slot is one example and one repetition. Insert its unique claim before any tas
 An operator may record a verified failure against the observed trace with a nonblank identity and reason. That action competes with the original worker for the same terminal update. It cannot cancel an in-flight external request. Leave ambiguous outcomes blocked. Recovery of externally confirmed successes without local evidence is future work.
 
 Store only synthetic outputs and non-sensitive reasons. Journal data outlives trace expiry and is retained separately from the explicit completed archive. The dashboard reads only that archive. No automatic cleanup runs. Checkpointing loads the full completed prefix, so it is suitable for bounded experiments.
+
+Encode example IDs as canonical JSON text to preserve embedded NULs and lone surrogates. Index their digest so long IDs do not exceed PostgreSQL index limits. Check the exact ID too on completion. Verify slot checksums including identity and audit fields before inspection or restoration. Project, invocation and audit fields must be nonblank PostgreSQL-safe text.

@@ -125,9 +125,9 @@ export async function createStore(
  FOREIGN KEY(project,dataset,version) REFERENCES dataset_versions(project,dataset,version))`);
         await tx.execute(sql`CREATE TABLE sdk_slots(
  project text NOT NULL,invocation text NOT NULL,id text NOT NULL,
- example text NOT NULL,repetition bigint NOT NULL,trace text NOT NULL,span text NOT NULL,
- sequence bigint GENERATED ALWAYS AS IDENTITY,body text,checksum text,operator text,reason text,
- PRIMARY KEY(project,invocation,example,repetition),UNIQUE(project,invocation,trace),
+ example text NOT NULL,example_key text NOT NULL,repetition bigint NOT NULL,trace text NOT NULL,span text NOT NULL,
+ sequence bigint GENERATED ALWAYS AS IDENTITY,body text,checksum text NOT NULL,operator text,reason text,
+ PRIMARY KEY(project,invocation,example_key,repetition),UNIQUE(project,invocation,trace),
  FOREIGN KEY(project,invocation,id) REFERENCES sdk_invocations(project,invocation,id))`);
         await tx.execute(sql`INSERT INTO trace_migrations(version) VALUES (6)`);
       }

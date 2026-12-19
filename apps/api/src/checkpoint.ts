@@ -4,14 +4,15 @@ import { sql } from "drizzle-orm";
 import { digest, history } from "./history.js";
 
 type Row = Slot & {
+  id: string;
   body: string | null;
-  checksum: string | null;
+  checksum: string;
   operator: string | null;
   reason: string | null;
 };
 const encode = (value: unknown) => canonical(value as Json);
 function required(input: string) {
-  if (!input.trim())
+  if (!input.trim() || input.includes("\0") || /[\ud800-\udfff]/u.test(input))
     throw Error("Missing checkpoint identity or audit evidence");
 }
 
@@ -21,6 +22,7 @@ export function checkpoint(
   project: string,
   key: string,
 ) {
+  required(project);
   required(key);
   const scope = sql`project=${project} AND invocation=${key}`;
   async function registration() {
@@ -37,10 +39,40 @@ export function checkpoint(
       throw Error("Missing or corrupt registration");
     return row;
   }
+  function fingerprint(
+    id: string,
+    { exampleId, repetition, traceId, spanId }: Slot,
+    body: string | null,
+    operator: string | null,
+    reason: string | null,
+  ) {
+    return digest(
+      encode([
+        project,
+        key,
+        id,
+        exampleId,
+        repetition,
+        traceId,
+        spanId,
+        body,
+        operator,
+        reason,
+      ]),
+    );
+  }
   async function slots() {
     const { rows } = await db.execute<Row>(
-      sql`SELECT example AS "exampleId", repetition::float8 AS repetition,trace AS "traceId",span AS "spanId",body,checksum,operator,reason FROM sdk_slots WHERE ${scope} ORDER BY sequence`,
+      sql`SELECT id,example AS "exampleId", repetition::float8 AS repetition,trace AS "traceId",span AS "spanId",body,checksum,operator,reason FROM sdk_slots WHERE ${scope} ORDER BY sequence`,
     );
+    for (const row of rows) {
+      row.exampleId = JSON.parse(row.exampleId);
+      if (
+        fingerprint(row.id, row, row.body, row.operator, row.reason) !==
+        row.checksum
+      )
+        throw Error("Corrupt checkpoint");
+    }
     return rows;
   }
   async function begin(manifest: Manifest) {
@@ -56,20 +88,14 @@ export function checkpoint(
     if (stored.plan !== plan) throw Error("Conflicting invocation plan");
     const completed = (await slots()).map((row) => {
       if (row.body === null) throw Error("Unresolved execution");
-      if (
-        digest(
-          encode([project, key, stored.id, row.body, row.operator, row.reason]),
-        ) !== row.checksum
-      )
-        throw Error("Corrupt checkpoint");
       return JSON.parse(row.body) as Execution;
     });
     return { id: stored.id, completed };
   }
   async function claim(id: string, slot: Slot) {
     const { rows } =
-      await db.execute(sql`INSERT INTO sdk_slots(project,invocation,id,example,repetition,trace,span)
- VALUES(${project},${key},${id},${slot.exampleId},${slot.repetition},${slot.traceId},${slot.spanId}) ON CONFLICT DO NOTHING RETURNING trace`);
+      await db.execute(sql`INSERT INTO sdk_slots(project,invocation,id,example,example_key,repetition,trace,span,checksum)
+ VALUES(${project},${key},${id},${encode(slot.exampleId)},${digest(encode(slot.exampleId))},${slot.repetition},${slot.traceId},${slot.spanId},${fingerprint(id, slot, null, null, null)}) ON CONFLICT DO NOTHING RETURNING trace`);
     if (!rows.length) throw Error("Execution already claimed");
   }
   async function commit(
@@ -79,10 +105,10 @@ export function checkpoint(
     reason: string | null,
   ) {
     const body = encode(execution);
-    const checksum = digest(encode([project, key, id, body, operator, reason]));
+    const checksum = fingerprint(id, execution, body, operator, reason);
     const { rows } =
       await db.execute(sql`UPDATE sdk_slots SET body=${body},checksum=${checksum},operator=${operator},reason=${reason}
- WHERE ${scope} AND id=${id} AND example=${execution.exampleId} AND repetition=${execution.repetition}
+ WHERE ${scope} AND id=${id} AND example_key=${digest(encode(execution.exampleId))} AND example=${encode(execution.exampleId)} AND repetition=${execution.repetition}
  AND trace=${execution.traceId} AND span=${execution.spanId} AND body IS NULL RETURNING trace`);
     if (!rows.length) throw Error("Stale execution");
   }

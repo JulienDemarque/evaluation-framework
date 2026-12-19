@@ -35,6 +35,25 @@ it("only dispatches unclaimed work and fences stale operators and writers", asyn
         },
       ],
     };
+    const ids = ["a\u0000b", "a\ud800b", "a�b", "🚀", "a".repeat(5000)];
+    const unusual = importDataset(
+      "edge",
+      ids
+        .map((id) => JSON.stringify({ id, input: 0, reference: null }))
+        .join("\n"),
+    );
+    await store.history.saveDataset("demo", unusual);
+    const journal = store.checkpoint("demo", "edge");
+    const execute = () =>
+      client.runExperiment(
+        { ...plan, dataset: unusual, task: () => null, repetitions: 1 },
+        journal,
+      );
+    const initial = await execute();
+    expect(await execute()).toEqual(initial);
+    expect((await journal.inspect()).map((r) => r.exampleId)).toEqual(ids);
+    expect(() => store.checkpoint("demo", "a\ud800b")).toThrow();
+    expect(() => store.checkpoint("demo", "a\u0000b")).toThrow();
     const cp = store.checkpoint("demo", "run");
     const run = () => client.runExperiment(plan, cp);
     await expect(run()).rejects.toThrow("Dataset");
@@ -77,6 +96,7 @@ it("only dispatches unclaimed work and fences stale operators and writers", asyn
       reason: "confirmed failed",
     });
     await db.exec("UPDATE sdk_slots SET reason='changed'");
+    await expect(cp.inspect()).rejects.toThrow("Corrupt");
     await expect(run()).rejects.toThrow("Corrupt");
     await db.exec("UPDATE sdk_invocations SET plan='{}'");
     await expect(run()).rejects.toThrow("registration");
