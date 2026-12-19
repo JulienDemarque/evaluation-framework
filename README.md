@@ -97,6 +97,28 @@ echo "$KEY"
 TRACE_KEYS="{\"compare\":\"$KEY\"}" npm run demo:compare
 ```
 
+### Inspect repeated SDK experiments
+
+The disposable demo enables [Experiments](http://127.0.0.1:3000/experiments).
+Enter the disposable **Project key** and choose **Load experiments**. Open
+**Hybrid retrieval**, select **returns** and inspect the outputs 14, 14 and
+30. **Trace 1** includes a policy lookup. **Trace 2** simulates an expired
+trace. The pickup example distinguishes a valid JSON null from a failed
+prediction.
+
+Select **Baseline** then **Hybrid retrieval** and choose **Compare selected**.
+The failed pickup prediction leaves three of four paired examples for exact
+match. A missing tracking score leaves two for quality. **Single pass** uses a
+different repetition count and cannot enter this comparison.
+
+The regular API disables the SDK dashboard by default. Setting
+`EXPERIMENT_DASHBOARD=1` lets existing `TRACE_KEYS` read their own project's
+archived SDK inputs, references, outputs, trace links and evaluator scores.
+Review who holds those keys before enabling the dashboard. Use synthetic
+projects only.
+
+### Compare single-output runs
+
 Visit [Compare runs](http://127.0.0.1:3000/compare), enter the disposable
 key and choose **Load runs**. Compare **baseline** with **candidate**.
 The four support questions show one improvement, one regression, one

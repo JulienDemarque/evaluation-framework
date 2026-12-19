@@ -20,6 +20,7 @@ const existing = signals.map((s) => process.listeners(s));
 beforeEach(() => {
   vi.resetModules();
   vi.clearAllMocks();
+  vi.stubEnv("EXPERIMENT_DASHBOARD", undefined);
   api.build.mockReturnValue(api);
   for (const name of ["TRACE_DATABASE_URL", "TRACE_DIR", "PORT", "REVIEW_KEYS"])
     vi.stubEnv(name, undefined);
@@ -92,4 +93,15 @@ it("closes the store if app configuration fails", async () => {
     expect.objectContaining({ reviewerKeys: "[]" }),
   );
   expect(api.close).toHaveBeenCalledOnce();
+});
+it("only enables experiment reads when explicitly configured", async () => {
+  const dashboard = vi.fn();
+  api.embedded.mockResolvedValueOnce({ dashboard });
+  await start();
+  expect(api.build.mock.calls[0][0].dashboard).toBeUndefined();
+  vi.resetModules();
+  vi.stubEnv("EXPERIMENT_DASHBOARD", "1");
+  api.embedded.mockResolvedValueOnce({ dashboard });
+  await start();
+  expect(api.build.mock.calls[1][0].dashboard).toBe(dashboard);
 });

@@ -48,3 +48,25 @@ it("streams comparison IDs to loopback while preserving denial responses", async
   expect(result.status).toBe(401);
   expect(result.headers.get("cache-control")).toBe("no-store");
 });
+it("streams dashboard requests only to the loopback reader", async () => {
+  const { POST } = await import("../apps/web/src/app/api/experiments/route");
+  vi.stubEnv("TRACE_API_PORT", "4311");
+  const fetch = vi.fn().mockResolvedValue(Response.json({ experiments: [] }));
+  vi.stubGlobal("fetch", fetch);
+  const response = await POST(
+    new Request("http://localhost/api/experiments?project=bad", {
+      method: "POST",
+      headers: { authorization: "Bearer local", cookie: "secret" },
+      body: "{}",
+    }),
+  );
+  expect(response.headers.get("cache-control")).toBe("no-store");
+  expect(fetch.mock.calls[0][0]).toBe(
+    "http://127.0.0.1:4311/api/v1/experiments",
+  );
+  expect(fetch.mock.calls[0][1].headers).toEqual({
+    authorization: "Bearer local",
+    "content-type": "application/json",
+  });
+  expect(await new Response(fetch.mock.calls[0][1].body).text()).toBe("{}");
+});

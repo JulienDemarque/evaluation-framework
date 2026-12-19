@@ -1,3 +1,4 @@
+import { dashboard } from "./dashboard.js";
 import { experiments } from "./experiments.js";
 import { reviews } from "./reviews.js";
 import { jobs } from "./jobs.js";
@@ -127,6 +128,7 @@ export async function createStore(
   timer.unref();
   return {
     experiments: experiments(db, now),
+    dashboard: dashboard(db, now),
     reviews: reviews(db),
     history: history(db),
     jobs: jobs(db),

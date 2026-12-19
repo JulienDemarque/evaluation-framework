@@ -1,5 +1,11 @@
 // Standalone, disposable API for the comparison demo and browser journeys.
 // It never opens an existing database or calls a model.
+import { ExperimentClient } from "@eval/sdk";
+import {
+  InMemorySpanExporter,
+  SimpleSpanProcessor,
+  TracerProvider,
+} from "@opentelemetry/sdk-trace";
 import { definition, task } from "@eval/contracts/example";
 import { buildApp } from "../apps/api/src/app.js";
 import { projectKeys } from "../apps/api/src/routes.js";
@@ -47,6 +53,91 @@ const base = {
   runId: "baseline",
 };
 await store.history.saveDataset("compare", dataset);
+// Generate the dashboard from SDK results and their actual OpenTelemetry spans.
+const exporter = new InMemorySpanExporter();
+const provider = new TracerProvider({
+  spanProcessors: [new SimpleSpanProcessor({ exporter })],
+});
+const tracer = provider.getTracer("support-sdk");
+const client = new ExperimentClient(tracer);
+const nanos = ([seconds, fraction]: [number, number]) =>
+  String(BigInt(seconds) * 1_000_000_000n + BigInt(fraction));
+try {
+  for (const [name, taskVersion, repetitions] of [
+    ["Baseline", "v1", 3],
+    ["Hybrid retrieval", "v2", 3],
+    ["Single pass", "v3", 1],
+  ] as const) {
+    const hybrid = taskVersion === "v2";
+    const result = await client.runExperiment({
+      dataset,
+      name,
+      taskVersion,
+      repetitions,
+      task: ({ exampleId, repetition, context }) => {
+        const lookup = tracer.startSpan("policy.lookup", {}, context);
+        try {
+          if (exampleId === "delivery") return hybrid ? 3 : 5;
+          if (exampleId === "returns")
+            return hybrid && repetition < 3 ? 14 : 30;
+          if (exampleId === "tracking") return true;
+          if (hybrid && repetition === 2) throw Error("No pickup prediction");
+          return null;
+        } finally {
+          lookup.end();
+        }
+      },
+      evaluators: [
+        {
+          id: "exact",
+          version: "1",
+          direction: "higher",
+          min: 0,
+          max: 1,
+          evaluate: ({ output, reference }) => Number(output === reference),
+        },
+        {
+          id: "quality",
+          version: "2",
+          direction: "higher",
+          min: 0,
+          max: 1,
+          evaluate: ({ exampleId, repetition, output, reference }) => {
+            if (hybrid && exampleId === "tracking" && repetition === 2)
+              throw Error("Synthetic evaluator unavailable");
+            return output === reference ? 1 : output === 5 ? 0.5 : 0;
+          },
+        },
+      ],
+    });
+    await store.experiments.save("compare", result);
+    await provider.forceFlush();
+    // Simulate a trace that expired while the corresponding outcome remains.
+    const expired = result.executions.find(
+      (e) => hybrid && e.exampleId === "returns" && e.repetition === 2,
+    );
+    await store.save(
+      "compare",
+      exporter
+        .getFinishedSpans()
+        .filter((span) => span.spanContext().traceId !== expired?.traceId)
+        .map((span) => ({
+          traceId: span.spanContext().traceId,
+          spanId: span.spanContext().spanId,
+          parentSpanId: span.parentSpanContext?.spanId,
+          service: "support-sdk",
+          name: span.name,
+          startTimeUnixNano: nanos(span.startTime),
+          endTimeUnixNano: nanos(span.endTime),
+          status: span.status.code,
+        })),
+    );
+    exporter.reset();
+  }
+} finally {
+  await provider.shutdown();
+}
+
 const baseline = await evaluate(base, dataset, async ({ id }) => {
   if (id === "delivery") return 5;
   if (id === "returns") return 30;
@@ -115,7 +206,7 @@ if (reviewerKeys) {
     );
   }
 }
-const app = buildApp({ store, keys, reviewerKeys });
+const app = buildApp({ store, keys, reviewerKeys, dashboard: store.dashboard });
 for (const signal of ["SIGINT", "SIGTERM"])
   process.once(signal, () => void app.close());
 await app.listen({ port: Number(process.env.PORT ?? 4000), host: "127.0.0.1" });
