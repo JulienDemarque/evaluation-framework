@@ -257,3 +257,4 @@ export type ExperimentResult = Awaited<
   ReturnType<ExperimentClient["runExperiment"]>
 >;
 export { compareExperiments, validateExperiment } from "./compare.js";
+export { testBinaryEvaluators } from "./binary.js";

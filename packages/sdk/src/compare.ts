@@ -145,7 +145,7 @@ function completeMean(outcomes: Outcome[]) {
     : mean(outcomes.map((s) => s.score!));
 }
 // Inputs are local SDK results, not an authorization boundary for uploaded JSON.
-export function compareExperiments(
+export function pairExperiments(
   dataset: Dataset,
   baseline: ExperimentResult,
   candidate: ExperimentResult,
@@ -208,7 +208,7 @@ export function compareExperiments(
       candidate: eligible.length
         ? mean(eligible.map((p) => p.candidate))
         : null,
-      ...estimate(eligible.map((p) => p.delta)),
+      deltas: eligible.map((p) => p.delta),
     };
   });
   return {
@@ -216,5 +216,21 @@ export function compareExperiments(
     baseline: { manifest: a, checksum: digest(baseline) },
     candidate: { manifest: b, checksum: digest(candidate) },
     evaluations,
+  };
+}
+
+export function compareExperiments(
+  dataset: Dataset,
+  baseline: ExperimentResult,
+  candidate: ExperimentResult,
+) {
+  const report = pairExperiments(dataset, baseline, candidate);
+  return {
+    ...report,
+    evaluations: report.evaluations.map((e) => {
+      if (e.status === "incompatible") return e;
+      const { deltas, ...evidence } = e;
+      return { ...evidence, ...estimate(deltas) };
+    }),
   };
 }

@@ -303,3 +303,5 @@ const report = await store.alignment(adjudicator, {
 ```
 
 Choose probability mode only for probabilities of a positive decision. Use binary mode for hard labels. See [the complete synthetic journey](e2e/alignment.spec.ts) and [metric definitions and limitations](docs/decisions/0016-review-calibration.md).
+
+For a prespecified family of binary evaluators, use `testBinaryEvaluators(dataset, baseline, candidate, ["exact", "answered"])` from `@eval/sdk`. Each example contributes one majority vote per side across an odd number of repetitions. Inspect excluded examples and paired counts alongside changes in pass rate and Holm-adjusted p-values. See [assumptions and limits](docs/decisions/0017-binary-comparison.md).

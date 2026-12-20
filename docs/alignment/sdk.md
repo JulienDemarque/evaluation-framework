@@ -1,6 +1,6 @@
 # User-defined experiments
 
-**Proposal · 17 December 2026.** The user runs a task in their application or CI. The dashboard lists experiments for a dataset snapshot, opens individual outputs and traces, compares two experiments and routes selected evidence to reviewers. This supersedes browser launch in earlier designs. These SDK signatures are proposed interfaces, unavailable in the current pilot.
+**Proposal · 17 December 2026.** The user runs a task in their application or CI. The dashboard lists experiments for a dataset snapshot, opens individual outputs and traces, compares two experiments and routes selected evidence to reviewers. This supersedes browser launch in earlier designs. The [local TypeScript example](../../examples/experiment.ts) runs today in this branch. The authenticated client, hosted experiment URL and Python interface below are proposals.
 
 ## Reference SDKs
 
@@ -9,6 +9,10 @@
 | [Langfuse SDK experiments](https://langfuse.com/docs/evaluation/experiments/experiments-via-sdk) | Pass a dataset, a task callback and multiple item evaluators. Execute user functions in the caller's process. Keep experiment-level summaries separate from item scores. |
 | [Phoenix Python runner](https://github.com/Arize-ai/phoenix/blob/main/packages/phoenix-client/src/phoenix/client/experiments/__init__.py) and [Python and TypeScript repetitions](https://arize.com/docs/phoenix/datasets-and-experiments/how-to-experiments/repetitions) | Configure repetitions once per experiment. Cycle through each example's outputs and show the selected score alongside its average. |
 | [Langfuse comparison](https://langfuse.com/docs/evaluation/experiments/compare-experiments) | Select experiments from the list, pin a baseline, then drill into regressions and their execution traces. |
+
+## Local SDK
+
+Run the [example](../../examples/experiment.ts) with `node --import tsx examples/experiment.ts`. Define the task and evaluators in the caller. The TypeScript runner returns a manifest and executions. Each execution carries an example ID, repetition, trace ID, span ID and versioned scores. Use `compareExperiments(dataset, baseline, candidate)` for pointwise intervals. For a prespecified binary family, use [testBinaryEvaluators](../decisions/0017-binary-comparison.md) separately. The local runner makes no automatic network submission.
 
 ## Proposed caller experience
 

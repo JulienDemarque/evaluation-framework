@@ -38,3 +38,5 @@ DASH-01 connects the read-only [experiment dashboard](decisions/0014-dashboard.m
 RECOVER-01 adds trusted [SDK registration and execution checkpoints](decisions/0015-sdk-recovery.md). Authenticated remote registration, constrained upload fields and external success reconciliation remain open for EXP-10/11.
 
 ALIGN-01 links selected archived execution targets to review revisions. [ADR 0016](decisions/0016-review-calibration.md) defines two-rater agreement, adjudicated judge metrics and calibration bins. The report is a trusted library result. No HTTP access or automatic selection is enabled.
+
+STATS-02 adds [paired binary tests and Holm correction](decisions/0017-binary-comparison.md) to the local TypeScript SDK. Segment exploration, calibration plots, persistent binary reports and decision gates remain open.
