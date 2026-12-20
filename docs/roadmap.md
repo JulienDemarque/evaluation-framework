@@ -42,3 +42,5 @@ ALIGN-01 links selected archived execution targets to review revisions. [ADR 001
 STATS-02 adds [paired binary tests and Holm correction](decisions/0017-binary-comparison.md) to the local TypeScript SDK. Segment exploration, calibration plots, persistent binary reports and decision gates remain open.
 
 SEGMENT-01 adds [example breakdowns](decisions/0014-dashboard.md) by evaluator, example ID substring and outcome. Counts and failure details are descriptive. Saved metadata cohorts, calibration plots and review escalation remain open.
+
+M5 starts with [ESCALATE-01](decisions/0018-review-escalation.md). A trusted operator can route uncertain SDK executions to two reviewers and an adjudicator. The next step is GOLD-01, explicit curation of resolved examples into a new immutable dataset with provenance. Review decisions do not alter the source benchmark.

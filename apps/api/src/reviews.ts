@@ -19,15 +19,15 @@ import {
 } from "./review-types.js";
 
 const id = z.string().regex(/^[A-Za-z0-9_-]{1,128}$/);
-const actor = id.refine(
+export const reviewActor = id.refine(
   (v) => v !== "prototype" && !Object.hasOwn(Object.prototype, v),
 );
 const assignmentSchema = z.strictObject({
   id,
   queue: id,
   target: z.string().trim().min(1).max(512),
-  reviewers: z.array(actor).min(1).max(32),
-  adjudicator: actor,
+  reviewers: z.array(reviewActor).min(1).max(32),
+  adjudicator: reviewActor,
   task: z.unknown(),
   definition: z.unknown(),
 });
@@ -56,7 +56,7 @@ export function reviews(db: Database) {
     async assign(owner: Identity, input: Assignment) {
       const { id, queue, target, reviewers, adjudicator, definition, task } =
         assignmentSchema.parse(input);
-      actor.parse(owner.actor);
+      reviewActor.parse(owner.actor);
       if (new Set([...reviewers, adjudicator]).size !== reviewers.length + 1)
         throw new ReviewError(400);
       const compiled = compileDefinition(definition);

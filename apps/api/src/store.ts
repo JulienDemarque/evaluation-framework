@@ -1,3 +1,4 @@
+import { escalation } from "./escalation.js";
 import { alignment } from "./alignment.js";
 import { checkpoint } from "./checkpoint.js";
 import { dashboard } from "./dashboard.js";
@@ -53,7 +54,7 @@ export async function createStore(
         sql`SELECT version FROM trace_migrations ORDER BY version`,
       );
       if (
-        applied.rows.length > 6 ||
+        applied.rows.length > 7 ||
         applied.rows.some((row, index) => row.version !== index + 1)
       )
         throw new Error("Unsupported trace schema");
@@ -132,6 +133,14 @@ export async function createStore(
  FOREIGN KEY(project,invocation,id) REFERENCES sdk_invocations(project,invocation,id))`);
         await tx.execute(sql`INSERT INTO trace_migrations(version) VALUES (6)`);
       }
+      if (applied.rows.length < 7) {
+        await tx.execute(sql`CREATE TABLE review_escalations(
+ project text NOT NULL,invocation text NOT NULL,experiment text NOT NULL,
+ body text NOT NULL,checksum text NOT NULL,created_at timestamptz NOT NULL DEFAULT now(),
+ PRIMARY KEY(project,invocation),
+ FOREIGN KEY(project,experiment) REFERENCES sdk_experiments(project,id))`);
+        await tx.execute(sql`INSERT INTO trace_migrations(version) VALUES (7)`);
+      }
     });
     await purge();
   } catch (error) {
@@ -146,6 +155,7 @@ export async function createStore(
     queue = reviews(db);
   return {
     alignment: alignment(archive, queue),
+    escalate: escalation(db, archive),
     checkpoint: (project: string, key: string) => checkpoint(db, project, key),
     experiments: archive,
     dashboard: dashboard(db, now),

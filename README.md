@@ -307,3 +307,26 @@ Choose probability mode only for probabilities of a positive decision. Use binar
 For a prespecified family of binary evaluators, use `testBinaryEvaluators(dataset, baseline, candidate, ["exact", "answered"])` from `@eval/sdk`. Each example contributes one majority vote per side across an odd number of repetitions. Inspect excluded examples and paired counts alongside changes in pass rate and Holm-adjusted p-values. See [assumptions and limits](docs/decisions/0017-binary-comparison.md).
 
 In **Experiments**, select a baseline and candidate from the same snapshot and choose **Compare selected**. Under **Example breakdown**, choose an evaluator, narrow the list by example ID and choose **Regressions** or **Unscored**. The counts reflect your ID filter. The intervals above always use the full set of eligible pairs. Open an experiment from the list to inspect an affected repetition and its trace.
+
+### Send uncertain SDK predictions to reviewers
+
+A trusted application with a saved dataset and archived SDK result can route uncertain predictions into **Review queue**. Use only synthetic evidence approved for disclosure. The full input and output are visible to the reviewers. The project operator supplies an authenticated identity and provisions reviewer credentials separately.
+
+```ts
+const report = await store.escalate(owner, {
+  invocation: "support-round-1",
+  experimentId: result.manifest.id,
+  datasetVersion: dataset.version,
+  evaluatorId: "probability-correct",
+  evaluatorVersion: "1",
+  mode: "probability",
+  policyVersion: "1",
+  low: 0.4,
+  high: 0.6,
+  reviewers: ["alice", "bob"],
+  adjudicator: "judge",
+  disclosure: "input-output-v1",
+});
+```
+
+Supply a probability evaluator matching the plan. Each score from 0.4 through 0.6 creates a separate assignment for its trace. Retry the same invocation after an uncertain acknowledgment. Check `report.missing` and `report.outside` before interpreting the selected sample. See [delivery and disclosure](docs/decisions/0018-review-escalation.md) and the [tested SDK-to-inbox example](e2e/escalate.spec.ts).

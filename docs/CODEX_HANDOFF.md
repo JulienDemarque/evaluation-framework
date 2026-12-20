@@ -1,6 +1,6 @@
 # Codex project handoff — Evaluation Framework
 
-_Last updated: 2026-12-17. This document is the working plan, not evidence of implemented features._
+_Last updated: 2026-12-20. This document is the working plan, not evidence of implemented features._
 
 ## Mission
 
@@ -150,10 +150,10 @@ For a first useful slice, implement Markdown/JSON comparison plus boolean, categ
 - [x] Reproducible analysis contract and stored analysis runs for completed SDK experiments (ARCHIVE-01).
 - [x] Paired metrics and pointwise uncertainty intervals for repeated SDK results (STATS-01).
 - [x] Two-reviewer binary agreement and judge alignment in trusted code (ALIGN-01). Calibration visualization and additional designs remain open.
-- [ ] Segment-level plots, failure exploration and appropriate caveats.
+- [x] Segment-level counts, failure exploration and selection caveats for example ID and outcome subsets (SEGMENT-01). Saved metadata cohorts remain open.
 
 ### M5 — Integrated workflows
-- [ ] Escalation from evaluator uncertainty to review.
+- [x] Escalation from evaluator uncertainty to review in trusted code (ESCALATE-01).
 - [ ] Human-labeled gold sets feed future evaluation.
 - [ ] CI quality gates, reporting and export.
 - [ ] RBAC, performance, robust recovery and operational safeguards.
@@ -246,3 +246,5 @@ ALIGN-01 links selected archived execution targets to review revisions. [ADR 001
 STATS-02 adds opt-in binary tests to the SDK. [ADR 0017](decisions/0017-binary-comparison.md) distinguishes majority-vote effects from mean repetition scores. Keep these separate in future displays. The dashboard still shows pointwise intervals. Next add segment-level failure exploration.
 
 SEGMENT-01 adds keyboard-accessible count plots and failure drill-down for SDK comparisons. Preserve summary-only API responses when includeExamples is absent. Example ID filtering does not change intervals. Saved metadata segments and calibration plots remain open.
+
+ESCALATE-01 adds [migration 7 and a trusted escalation call](decisions/0018-review-escalation.md). Preserve the invocation ledger and blinded assignments across retries. Next implement GOLD-01 as an explicit, versioned curation decision from the adjudicator. Require one chosen execution per example, preserve original evidence and verify both SDK variants on the new dataset. Do not mix snapshot versions or assume every approved answer should enter a benchmark.

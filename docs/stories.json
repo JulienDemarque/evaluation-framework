@@ -299,5 +299,14 @@
       "Filter by example ID substring and outcome. Inspect paired means or the first missing repetition and reason on each affected side. Recover from empty filters. Explain selection limits. Verify keyboard operation and long IDs at 390 and 1280 pixels.",
       "Require an explicit project-scoped request for example evidence. Deny foreign projects and reviewer keys. Exclude inputs, outputs, references and parameters. Clear breakdowns when credentials or the pair change."
     ]
+  },
+  {
+    "id": "ESCALATE-01",
+    "story": "As an experiment owner, I can route uncertain SDK predictions into the existing human review inbox without exposing the evaluator score or replaying assignments.",
+    "acceptance": [
+      "Pin one project, archived experiment, dataset snapshot, probability evaluator and version, inclusive uncertainty band, policy version, reviewer pair and adjudicator. Account for every execution, distinguishing failures from scores outside the band.",
+      "Create one immutable assignment per selected trace using only approved example ID, repetition, input and output. Keep references, parameters, scores and policy details out of the blinded inbox. Reject foreign archives, malformed evidence and incompatible policies without partial writes. Concurrent or repeated delivery must preserve IDs and prior decisions. Reject changed plans under a reused invocation.",
+      "Exercise two independent reviews, a conditional correction and final adjudication by keyboard in the inbox. Verify reviewer isolation, credential clearing, frozen decisions and alignment against the same archived trace. Cover narrow and desktop layouts."
+    ]
   }
 ]
