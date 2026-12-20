@@ -242,3 +242,5 @@ DASH-01 adds /experiments. Use the README comparison demo to inspect SDK outputs
 RECOVER-01 introduces the optional project-bound checkpoint argument and migration 6 (ADR 0015). Preserve claims and operator decisions during recovery. The archive still requires explicit publication after all repetitions finish. Next define separate writer credentials, upload disclosure rules and quotas before exposing network registration. No remote callback execution.
 
 ALIGN-01 links selected archived execution targets to review revisions. [ADR 0016](decisions/0016-review-calibration.md) defines two-rater agreement, adjudicated judge metrics and calibration bins. The report is a trusted library result. No HTTP access or automatic selection is enabled.
+
+STATS-02 adds opt-in binary tests to the SDK. [ADR 0017](decisions/0017-binary-comparison.md) distinguishes majority-vote effects from mean repetition scores. Keep these separate in future displays. The dashboard still shows pointwise intervals. Next add segment-level failure exploration.

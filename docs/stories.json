@@ -281,5 +281,14 @@
       "Use each reviewer’s latest revision once for observed agreement and Cohen’s kappa. Preserve per-execution decisions, revision numbers, missingness and the full experiment denominator. Distinguish missing ground truth, missing scores and valid zero.",
       "Compare scores against final adjudications with confusion counts, precision and recall. For declared probabilities also compute Brier score and calibration bins. Verify against independent fixtures, return unavailable values for undefined metrics and surface sampling and dependence caveats."
     ]
+  },
+  {
+    "id": "STATS-02",
+    "story": "As an experiment author, I can test a prespecified family of binary evaluators without counting repetitions as independent evidence.",
+    "acceptance": [
+      "Match compatible binary evaluator versions across two SDK experiments. Reject empty or duplicate families, nonbinary scores and even repetition plans.",
+      "Reduce complete odd repetition plans by majority per example. Keep excluded IDs, discordant counts, paired denominator and candidate minus baseline pass-rate change for each evaluator.",
+      "Verify exact two-sided McNemar and Holm-adjusted p-values against independent fixtures. Preserve the full family size for unavailable tests, distinguish no pairs from no discordance and return assumptions and source checksums."
+    ]
   }
 ]
