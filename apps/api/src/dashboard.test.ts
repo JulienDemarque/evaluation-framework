@@ -81,6 +81,29 @@ it("DASH-01 projects only requested project evidence and enforces pilot limits",
       (await post({ baseline, candidate: await save(dataset, 1, "2") })).json()
         .evaluations,
     ).toEqual([{ id: "exact", status: "incompatible" }]);
+    const expanded = await post({ baseline, candidate, includeExamples: true });
+    expect(expanded.json()).toMatchObject({
+      exampleIds: ["0", "1"],
+      evaluations: [
+        {
+          rows: [
+            { baseline: 0, candidate: 0 },
+            {
+              baseline: null,
+              candidate: null,
+              baselineMissing: { repetition: 1, status: "task_failed" },
+              candidateMissing: { repetition: 1, status: "task_failed" },
+            },
+          ],
+        },
+      ],
+    });
+    expect(expanded.body).not.toMatch(
+      /private|parameters|executions|input|output|reference|traceId/,
+    );
+    expect(
+      (await post({ baseline, candidate, includeExamples: "true" })).statusCode,
+    ).toBe(400);
     for (const id of [
       baseline,
       await save(data("other", 2)),
@@ -113,4 +136,4 @@ it("DASH-01 projects only requested project evidence and enforces pilot limits",
   } finally {
     await app.close();
   }
-});
+}, 30000);

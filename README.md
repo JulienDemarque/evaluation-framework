@@ -305,3 +305,5 @@ const report = await store.alignment(adjudicator, {
 Choose probability mode only for probabilities of a positive decision. Use binary mode for hard labels. See [the complete synthetic journey](e2e/alignment.spec.ts) and [metric definitions and limitations](docs/decisions/0016-review-calibration.md).
 
 For a prespecified family of binary evaluators, use `testBinaryEvaluators(dataset, baseline, candidate, ["exact", "answered"])` from `@eval/sdk`. Each example contributes one majority vote per side across an odd number of repetitions. Inspect excluded examples and paired counts alongside changes in pass rate and Holm-adjusted p-values. See [assumptions and limits](docs/decisions/0017-binary-comparison.md).
+
+In **Experiments**, select a baseline and candidate from the same snapshot and choose **Compare selected**. Under **Example breakdown**, choose an evaluator, narrow the list by example ID and choose **Regressions** or **Unscored**. The counts reflect your ID filter. The intervals above always use the full set of eligible pairs. Open an experiment from the list to inspect an affected repetition and its trace.

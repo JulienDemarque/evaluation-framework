@@ -125,6 +125,7 @@ it("compares in selection order with explicit unavailable states", async () => {
     id: "exact",
     status: "compatible",
     definition: { version: "1", direction: "higher" },
+    rows: [{ baseline: 0, candidate: 1 }],
     paired: 3,
     total: 4,
     baseline: 0,
@@ -133,6 +134,7 @@ it("compares in selection order with explicit unavailable states", async () => {
     interval: { low: 0, high: 1 },
   };
   reply({
+    exampleIds: ["first"],
     evaluations: [
       result,
       {
@@ -149,7 +151,11 @@ it("compares in selection order with explicit unavailable states", async () => {
   });
   await click("Compare selected");
   expect(mock.mock.calls.at(-1)![1]).toMatchObject({
-    body: JSON.stringify({ baseline: "base", candidate: "next" }),
+    body: JSON.stringify({
+      baseline: "base",
+      candidate: "next",
+      includeExamples: true,
+    }),
     headers: { authorization: "Bearer secret" },
   });
   expect(
@@ -158,6 +164,13 @@ it("compares in selection order with explicit unavailable states", async () => {
   expect(screen.getByText("[0.000, 1.000]")).toBeTruthy();
   expect(screen.getByText("Incompatible evaluator")).toBeTruthy();
   expect(screen.getByText(/no pairs/)).toBeTruthy();
+  expect(screen.getByText("first")).toBeTruthy();
+  reply({
+    exampleIds: ["first"],
+    evaluations: [{ id: "x", status: "incompatible" }],
+  });
+  await click("Compare selected");
+  expect(screen.queryByText("first")).toBeNull();
   reply({ experiments: [] });
   await click("Load experiments");
   expect(status()).toBe("No experiments");
@@ -205,5 +218,6 @@ it("keeps identical SDK names distinct when choosing the baseline and reading th
   expect(JSON.parse(mock.mock.calls.at(-1)![1].body)).toEqual({
     baseline: "next",
     candidate: "base",
+    includeExamples: true,
   });
 });

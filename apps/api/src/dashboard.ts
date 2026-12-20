@@ -6,7 +6,7 @@ import { history } from "./history.js";
 type Query =
   | Record<string, never>
   | { id: string }
-  | { baseline: string; candidate: string };
+  | { baseline: string; candidate: string; includeExamples?: true };
 
 // Read only. Preflight immutable record sizes before parsing payloads or resampling.
 export function dashboard(
@@ -112,7 +112,9 @@ export function dashboard(
       return 409;
     if (dataset.items.length * m.evaluators.length > 1024) return 413;
     const report = compareExperiments(dataset, a, b);
+    const detailed = "includeExamples" in query;
     return {
+      ...(detailed && { exampleIds: dataset.items.map((item) => item.id) }),
       evaluations: report.evaluations.map((e) =>
         e.status === "incompatible"
           ? { id: e.id, status: e.status }
@@ -123,6 +125,27 @@ export function dashboard(
                 version: e.definition.version,
                 direction: e.definition.direction,
               },
+              ...(detailed && {
+                rows: e.examples.map(({ baseline, candidate, repetitions }) => {
+                  const missing = (side: "baseline" | "candidate") => {
+                    const first = repetitions.find(
+                      (r) => r[side].score === null,
+                    );
+                    return (
+                      first && {
+                        repetition: first.repetition,
+                        status: first[side].status,
+                      }
+                    );
+                  };
+                  return {
+                    baseline,
+                    candidate,
+                    baselineMissing: missing("baseline"),
+                    candidateMissing: missing("candidate"),
+                  };
+                }),
+              }),
               paired: e.paired,
               total: e.total,
               baseline: e.baseline,
