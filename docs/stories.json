@@ -290,5 +290,14 @@
       "Reduce complete odd repetition plans by majority per example. Keep excluded IDs, discordant counts, paired denominator and candidate minus baseline pass-rate change for each evaluator.",
       "Verify exact two-sided McNemar and Holm-adjusted p-values against independent fixtures. Preserve the full family size for unavailable tests, distinguish no pairs from no discordance and return assumptions and source checksums."
     ]
+  },
+  {
+    "id": "SEGMENT-01",
+    "story": "As an experiment owner, I can inspect regressions and missing judgments within a subset of examples while comparing two archived experiments.",
+    "acceptance": [
+      "For each compatible evaluator show an accessible count plot of improvements, regressions, unchanged and unscored examples. Respect score direction and average complete repetitions. Keep the full comparison and pointwise intervals unchanged while exploring.",
+      "Filter by example ID substring and outcome. Inspect paired means or the first missing repetition and reason on each affected side. Recover from empty filters. Explain selection limits. Verify keyboard operation and long IDs at 390 and 1280 pixels.",
+      "Require an explicit project-scoped request for example evidence. Deny foreign projects and reviewer keys. Exclude inputs, outputs, references and parameters. Clear breakdowns when credentials or the pair change."
+    ]
   }
 ]

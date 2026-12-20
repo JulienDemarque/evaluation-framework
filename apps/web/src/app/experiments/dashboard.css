@@ -232,3 +232,57 @@
     padding: 9px;
   }
 }
+.dashboard .breakdown .controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+}
+.dashboard .breakdown label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 220px;
+  font-weight: 550;
+}
+.dashboard .breakdown select {
+  font: inherit;
+  min-width: 0;
+  color: inherit;
+  border: 1px solid #d4d4d8;
+  border-radius: 6px;
+  padding: 6px;
+  height: 34px;
+  background: white;
+}
+.dashboard .breakdown input {
+  cursor: text;
+  width: 100%;
+}
+.dashboard .counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%,145px),1fr));
+  gap: 8px;
+  margin-top: 16px;
+}
+.dashboard .counts button > span {
+  display: flex;
+  justify-content: space-between;
+}
+.dashboard .counts .track {
+  height: 5px;
+  border-radius: 3px;
+  margin: 8px 0 3px;
+  background: #e4e4e7;
+  overflow: hidden;
+}
+.dashboard .counts .track span {
+  background: #52525b;
+}
+.dashboard .counts button:nth-child(2) .track span {background:#be123c}
+.dashboard .counts button:nth-child(3) .track span {background:#047857}
+.dashboard .counts button:nth-child(5) .track span {background:#92400e}
+.dashboard .breakdown table {
+  table-layout: fixed;
+  min-width: 620px;
+}

@@ -40,3 +40,5 @@ RECOVER-01 adds trusted [SDK registration and execution checkpoints](decisions/0
 ALIGN-01 links selected archived execution targets to review revisions. [ADR 0016](decisions/0016-review-calibration.md) defines two-rater agreement, adjudicated judge metrics and calibration bins. The report is a trusted library result. No HTTP access or automatic selection is enabled.
 
 STATS-02 adds [paired binary tests and Holm correction](decisions/0017-binary-comparison.md) to the local TypeScript SDK. Segment exploration, calibration plots, persistent binary reports and decision gates remain open.
+
+SEGMENT-01 adds [example breakdowns](decisions/0014-dashboard.md) by evaluator, example ID substring and outcome. Counts and failure details are descriptive. Saved metadata cohorts, calibration plots and review escalation remain open.

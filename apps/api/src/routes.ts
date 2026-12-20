@@ -142,7 +142,7 @@ export function traceRoutes(
     const query = z.union([
       z.strictObject({}),
       z.strictObject({ id }),
-      comparison,
+      comparison.extend({ includeExamples: z.literal(true).optional() }),
     ]);
     app.post(
       "/api/v1/experiments",
