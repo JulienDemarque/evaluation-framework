@@ -61,3 +61,32 @@ it("SEGMENT-01 respects direction, missing outcomes and a reversible subset", ()
   click("Unchanged 1");
   expect(table().getByText("Tracking")).toBeTruthy();
 });
+
+it("ignores floating-point noise from repetition order without masking small scores", () => {
+  const mean = (scores: number[]) =>
+    scores.reduce((a, b) => a + b, 0) / scores.length;
+  const baseline = mean([0.1, 0.2, 0.3]),
+    candidate = mean([0.3, 0.2, 0.1]);
+  expect(candidate).toBeLessThan(baseline);
+  render(
+    <Breakdown
+      ids={["permuted", "tiny"]}
+      metrics={[
+        {
+          id: "metric",
+          definition: { direction: "higher", version: "1" },
+          rows: [
+            { baseline, candidate },
+            { baseline: 1e-20, candidate: 0 },
+          ],
+        },
+      ]}
+    />,
+  );
+  expect(screen.getByRole("row", { name: /permuted/ }).textContent).toContain(
+    "Unchanged",
+  );
+  expect(screen.getByRole("row", { name: /tiny/ }).textContent).toContain(
+    "Regression",
+  );
+});

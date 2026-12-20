@@ -23,7 +23,10 @@ type Category = (typeof categories)[number];
 
 function outcome({ baseline, candidate }: Row, direction: string): Category {
   if (baseline === null || candidate === null) return "Unscored";
-  if (baseline === candidate) return "Unchanged";
+  // Reordering repetitions can change a mean by a few floating-point units.
+  const tolerance =
+    8 * Number.EPSILON * Math.max(Math.abs(baseline), Math.abs(candidate));
+  if (Math.abs(candidate - baseline) <= tolerance) return "Unchanged";
   return candidate > baseline === (direction === "higher")
     ? "Improved"
     : "Regressions";
@@ -58,7 +61,9 @@ export function Breakdown({
       <h2>Example breakdown</h2>
       <p>
         Explore a subset by example ID. Selection can bias results. The
-        comparison and intervals above still use all paired examples.
+        comparison and intervals above still use all paired examples. Changes
+        within eight machine epsilons relative to the larger absolute mean count
+        as unchanged.
       </p>
       <div className="controls">
         <label>
