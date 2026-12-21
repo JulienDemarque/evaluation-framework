@@ -35,6 +35,18 @@ jobs:
       - name: Typecheck and test
         working-directory: candidate
         run: npm run typecheck && npm test
+      - name: Check synthetic SDK regression policy
+        id: regression
+        working-directory: candidate
+        run: node --import tsx examples/gate.ts > gate-report.json
+      - name: Record aggregate gate decision
+        if: ${{ !cancelled() && (steps.regression.outcome == 'success' || steps.regression.outcome == 'failure') }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: gate-${{ github.sha }}
+          path: candidate/gate-report.json
+          if-no-files-found: error
+          retention-days: 7
       - name: Application coverage with disposable PostgreSQL
         working-directory: candidate
         run: bash scripts/test-postgres.sh --coverage

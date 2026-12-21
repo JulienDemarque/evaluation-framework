@@ -326,5 +326,14 @@
       "Run the documented SDK example and confirm the manifest, unique traces, repetitions, evaluator results and null output. Distinguish caller-local execution from dashboard archival and explain recovery for common setup errors.",
       "Follow the app guide to inspect repeated examples and a paired comparison. Check review instructions, links and access boundaries. Keep the public repository guide and app content in sync and include them in source candidates."
     ]
+  },
+  {
+    "id": "GATE-01",
+    "story": "As an SDK user, I can enforce a versioned regression policy in CI and inspect a portable, aggregate report.",
+    "acceptance": [
+      "Pin a dataset snapshot, ordered task versions, repetition count, minimum example count and unique evaluator rules before comparing two SDK experiments. Reject invalid plans and incompatible or incomplete evidence. Never pass a small sample or a missing required score.",
+      "Apply direction-aware maximum mean degradation and per-example regression count limits to paired examples. Report observed differences, intervals or unavailability, counts and policy and result checksums. Exclude payloads, parameters, trace IDs and example IDs from export.",
+      "Exercise success, regression and insufficient evidence in subprocesses with distinct exit codes. Document the callable API, limits and recovery in the public guide. Run a synthetic gate in CI, retain its JSON and keep failed candidates out of delivery."
+    ]
   }
 ]

@@ -59,3 +59,23 @@ For an explicitly chosen family of binary evaluators, `testBinaryEvaluators(data
 ### Where results go
 
 The result stays in the caller. The default tracer does not send spans anywhere. To put synthetic results into the [experiment dashboard](app.md), a trusted application must save the dataset and completed results in its project store and enable dashboard reads. See `examples/comparison.ts` for the demo implementation. The pilot has no remote SDK upload endpoint.
+
+### Check a candidate in CI
+
+Use an explicit policy to decide whether a candidate may advance. From the repository root, try the synthetic policy in `examples/gate.ts`.
+
+```sh
+node --import tsx examples/gate.ts > gate-report.json
+```
+
+The default run has four examples, three repetitions, two evaluators and no regressions. Read the JSON field `status` and check the exit code in your CI job. The command supports two additional scenarios for testing failure handling.
+
+- **0 · pass** — all required pairs are complete, the minimum sample size is met and every metric stays within both limits.
+- **1 · fail** — try `node --import tsx examples/gate.ts regress`. One fix masks one regression in the average. The example policy allows zero regressions. Use the dashboard to inspect affected examples before revising the candidate.
+- **2 · insufficient or invalid** — try `node --import tsx examples/gate.ts missing`. A task failed, leaving three of four pairs. Restore missing evidence or correct incompatible versions before rerunning. Do not allow these runs to advance.
+
+In your own TypeScript program, import `createQualityGate` from `@eval/sdk`. Call it with a policy before starting either task. The returned function accepts the dataset, baseline result and candidate result in that order. Save its JSON report and assign `process.exitCode = report.exitCode`. Invalid policies or mismatched experiments throw. Handle errors as a blocking exit and keep exception details out of public logs.
+
+Pin the policy version, dataset ID and version, both task versions, repetitions and minimum example count. Each required evaluator rule pins the ID, version, range and direction. Set `maxMeanDrop` in score units and `maxRegressions` in whole examples. Both limits are inclusive. A lower-is-better score gets worse when it increases.
+
+The check uses observed paired averages. The pointwise confidence intervals provide context. Passing does not establish statistical superiority or authorize deployment. The report omits examples, model outputs, task parameters and trace IDs. Use public-safe evaluator names and version labels because those appear in the report.
