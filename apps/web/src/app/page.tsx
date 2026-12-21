@@ -81,6 +81,9 @@ export default function Home() {
         <a href="/review" style={{ color: "#076959" }}>
           Review preview
         </a>
+        <a href="/docs" style={{ color: "#076959" }}>
+          Documentation
+        </a>
       </nav>
       <h1>Trace explorer</h1>
       <p>

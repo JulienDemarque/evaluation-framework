@@ -1,0 +1,30 @@
+## Compare experiments in the app
+
+Does hybrid retrieval improve the support assistant? Use the four synthetic questions from the [demo setup](README.md) to see how a better average can hide a worse answer.
+
+### Inspect one example
+
+1. Open [Experiments](http://127.0.0.1:3000/experiments), enter the demo **Project key** and choose **Load experiments**.
+2. Open **Hybrid retrieval** and select **returns**. The reference is 30 days. The three repetitions produced 14, 14 and 30, so only the last answer earned an exact match.
+3. Choose **Trace 1**. Find the experiment execution and the `policy.lookup` span. Choose **Trace 2** to see **Trace unavailable**. The demo deliberately expires this trace while keeping its output and scores.
+4. Select the example starting with **pickup-**. The first repetition returned a valid JSON `null`. The second shows **No prediction** because the task failed.
+
+### Compare two experiments
+
+1. Check **Baseline** first, then **Hybrid retrieval**. Choose **Compare selected**. The first selection sets the baseline. Each difference is the candidate mean minus the baseline mean.
+2. Read **Paired examples** for each evaluator. The app averages repetitions within each example. An example counts only when both experiments have every score for that evaluator.
+3. For **exact**, the pickup failure leaves **3 / 4** pairs. The mean rose from 0.667 to 0.778. For **quality**, a missing evaluator score on tracking leaves **2 / 4** pairs. The mean fell from 0.750 to 0.667.
+
+Both 95% confidence intervals include zero. These data are consistent with changes in either direction. The bootstrap resamples examples and assumes they are independent. The intervals apply to each evaluator separately, without adjustment for multiple comparisons. Few pairs and selective failures limit what you can conclude.
+
+### Find the regression
+
+Under **Example breakdown**, choose **exact** in **Evaluator** and select **Regressions**. The **returns** score dropped from 1 to about 0.333. Switch to **quality** and select **Unscored** to distinguish the tracking evaluator failure from the pickup task failure.
+
+Type `track` in **Example ID** to narrow the list. The filter leaves the comparison and intervals above unchanged. Choose **Reset filters** to restore all rows.
+
+### If something looks wrong
+
+- **Access denied** — use the project key from the current demo session. Reviewer keys only open the review queue.
+- **Incompatible experiments** — select two experiments from the same dataset snapshot with the same repetition count. **Single pass** runs each example once and cannot be paired with **Baseline**.
+- **My experiment is missing** — the demo lists experiments archived in its own temporary store. Running the [TypeScript SDK](sdk.md) locally does not upload results.

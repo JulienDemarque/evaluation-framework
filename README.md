@@ -2,7 +2,9 @@
 
 Open-source-first workbench for AI observability, human and automated evaluation, and statistically defensible experiments.
 
-**Status:** early scaffold, not production-ready.
+**Synthetic pilot** · [Get started](docs/guide/README.md) · [App walkthrough](docs/guide/app.md) · [TypeScript SDK](docs/guide/sdk.md) · [Human review](docs/guide/review.md)
+
+Use Node.js 22 and run `npm ci` from this checkout. Start the guided demo with `npm run demo:guide` from a private terminal, then open [Documentation](http://127.0.0.1:3000/docs). The guide works without a key. The demo prints temporary project and reviewer keys. Stop it before running other local servers.
 
 See the [trace-to-experiment proposal and interactive design](docs/alignment/README.md) for planned workflows, API boundaries and QA criteria.
 
