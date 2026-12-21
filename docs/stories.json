@@ -317,5 +317,14 @@
       "Use the original text when the final answer is correct and the final correction otherwise. Preserve immutable inputs and example IDs in source order. Pin dataset, experiment, trace, repetition, decision digest, reviewer revisions, adjudicator and mapping. Keep provenance separate from dataset rows.",
       "Publish dataset and curation together. Verify concurrent retries, changed-plan rejection, recovery after reopening and source integrity. Run two SDK variants on the curated snapshot and compare by example. Reject comparisons across source and curated datasets even for matching content hashes."
     ]
+  },
+  {
+    "id": "DOCS-01",
+    "story": "As a first-time user, I can read public app and SDK guides and reproduce an example without a hosted account.",
+    "acceptance": [
+      "Reach the guide without a key from the trace explorer and the experiment dashboard. Navigate by keyboard to the app, SDK and review instructions at 390 and 1280 pixels without page overflow.",
+      "Run the documented SDK example and confirm the manifest, unique traces, repetitions, evaluator results and null output. Distinguish caller-local execution from dashboard archival and explain recovery for common setup errors.",
+      "Follow the app guide to inspect repeated examples and a paired comparison. Check review instructions, links and access boundaries. Keep the public repository guide and app content in sync and include them in source candidates."
+    ]
   }
 ]

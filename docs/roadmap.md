@@ -43,6 +43,8 @@ STATS-02 adds [paired binary tests and Holm correction](decisions/0017-binary-co
 
 SEGMENT-01 adds [example breakdowns](decisions/0014-dashboard.md) by evaluator, example ID substring and outcome. Counts and failure details are descriptive. Saved metadata cohorts, calibration plots and review escalation remain open.
 
-M5 starts with [ESCALATE-01](decisions/0018-review-escalation.md). A trusted operator can route uncertain SDK executions to two reviewers and an adjudicator. The next step is GOLD-01, explicit curation of resolved examples into a new immutable dataset with provenance. Review decisions do not alter the source benchmark.
+M5 starts with [ESCALATE-01](decisions/0018-review-escalation.md). A trusted operator can route uncertain SDK executions to two reviewers and an adjudicator. GOLD-01 adds explicit curation of resolved examples into a new immutable dataset with provenance. Review decisions do not alter the source benchmark.
 
 [GOLD-01](decisions/0019-gold-curation.md) supports explicit adjudicator curation of resolved text examples with immutable lineage. Compare new SDK variants on the same curated snapshot. Next add reproducible CI reports and gates with explicit policies for missing results and small samples.
+
+M6 documentation starts with [DOCS-01](guide/README.md), covering local setup, the app, SDK and reviewer workflows. Maintain the public guide with each release. Add CI reporting, deployment and operational troubleshooting as those workflows mature.
