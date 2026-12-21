@@ -154,7 +154,7 @@ For a first useful slice, implement Markdown/JSON comparison plus boolean, categ
 
 ### M5 — Integrated workflows
 - [x] Escalation from evaluator uncertainty to review in trusted code (ESCALATE-01).
-- [ ] Human-labeled gold sets feed future evaluation.
+- [x] Adjudicator-selected text references feed new SDK evaluations (GOLD-01).
 - [ ] CI quality gates, reporting and export.
 - [ ] RBAC, performance, robust recovery and operational safeguards.
 
@@ -248,3 +248,5 @@ STATS-02 adds opt-in binary tests to the SDK. [ADR 0017](decisions/0017-binary-c
 SEGMENT-01 adds keyboard-accessible count plots and failure drill-down for SDK comparisons. Preserve summary-only API responses when includeExamples is absent. Example ID filtering does not change intervals. Saved metadata segments and calibration plots remain open.
 
 ESCALATE-01 adds [migration 7 and a trusted escalation call](decisions/0018-review-escalation.md). Preserve the invocation ledger and blinded assignments across retries. Next implement GOLD-01 as an explicit, versioned curation decision from the adjudicator. Require one chosen execution per example, preserve original evidence and verify both SDK variants on the new dataset. Do not mix snapshot versions or assume every approved answer should enter a benchmark.
+
+GOLD-01 implements the text curation workflow in [ADR 0019](decisions/0019-gold-curation.md) and migration 8. Preserve the distinction between a curation decision and a dataset content digest. Selection is deliberate and the set may be biased. Next define prespecified evaluation policies and export machine-readable CI evidence. Preserve unavailable states and keep production deployment approval separate.

@@ -1,3 +1,4 @@
+import { curation } from "./curation.js";
 import { escalation } from "./escalation.js";
 import { alignment } from "./alignment.js";
 import { checkpoint } from "./checkpoint.js";
@@ -54,7 +55,7 @@ export async function createStore(
         sql`SELECT version FROM trace_migrations ORDER BY version`,
       );
       if (
-        applied.rows.length > 7 ||
+        applied.rows.length > 8 ||
         applied.rows.some((row, index) => row.version !== index + 1)
       )
         throw new Error("Unsupported trace schema");
@@ -141,6 +142,15 @@ export async function createStore(
  FOREIGN KEY(project,experiment) REFERENCES sdk_experiments(project,id))`);
         await tx.execute(sql`INSERT INTO trace_migrations(version) VALUES (7)`);
       }
+      if (applied.rows.length < 8) {
+        await tx.execute(sql`CREATE TABLE gold_curations(
+ project text NOT NULL,id text NOT NULL,invocation text NOT NULL,
+ dataset text NOT NULL,version text NOT NULL,body text NOT NULL,checksum text NOT NULL,
+ created_at timestamptz NOT NULL DEFAULT now(),PRIMARY KEY(project,id),
+ FOREIGN KEY(project,invocation) REFERENCES review_escalations(project,invocation),
+ FOREIGN KEY(project,dataset,version) REFERENCES dataset_versions(project,dataset,version))`);
+        await tx.execute(sql`INSERT INTO trace_migrations(version) VALUES (8)`);
+      }
     });
     await purge();
   } catch (error) {
@@ -156,6 +166,7 @@ export async function createStore(
   return {
     alignment: alignment(archive, queue),
     escalate: escalation(db, archive),
+    curate: curation(db, archive, queue),
     checkpoint: (project: string, key: string) => checkpoint(db, project, key),
     experiments: archive,
     dashboard: dashboard(db, now),
