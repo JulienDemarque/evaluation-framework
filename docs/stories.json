@@ -308,5 +308,14 @@
       "Create one immutable assignment per selected trace using only approved example ID, repetition, input and output. Keep references, parameters, scores and policy details out of the blinded inbox. Reject foreign archives, malformed evidence and incompatible policies without partial writes. Concurrent or repeated delivery must preserve IDs and prior decisions. Reject changed plans under a reused invocation.",
       "Exercise two independent reviews, a conditional correction and final adjudication by keyboard in the inbox. Verify reviewer isolation, credential clearing, frozen decisions and alignment against the same archived trace. Cover narrow and desktop layouts."
     ]
+  },
+  {
+    "id": "GOLD-01",
+    "story": "As the assigned adjudicator, I can explicitly select resolved SDK predictions to build a versioned text regression dataset and evaluate new variants against it.",
+    "acceptance": [
+      "Require a project-scoped escalation, its assigned adjudicator, an explicit selection of closed tasks and a versioned mapping. Reject foreign tasks, duplicate examples, unresolved decisions, non-text evidence and mismatched provenance without publishing partial data.",
+      "Use the original text when the final answer is correct and the final correction otherwise. Preserve immutable inputs and example IDs in source order. Pin dataset, experiment, trace, repetition, decision digest, reviewer revisions, adjudicator and mapping. Keep provenance separate from dataset rows.",
+      "Publish dataset and curation together. Verify concurrent retries, changed-plan rejection, recovery after reopening and source integrity. Run two SDK variants on the curated snapshot and compare by example. Reject comparisons across source and curated datasets even for matching content hashes."
+    ]
   }
 ]

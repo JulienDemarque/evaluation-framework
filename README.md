@@ -330,3 +330,19 @@ const report = await store.escalate(owner, {
 ```
 
 Supply a probability evaluator matching the plan. Each score from 0.4 through 0.6 creates a separate assignment for its trace. Retry the same invocation after an uncertain acknowledgment. Check `report.missing` and `report.outside` before interpreting the selected sample. See [delivery and disclosure](docs/decisions/0018-review-escalation.md) and the [tested SDK-to-inbox example](e2e/escalate.spec.ts).
+
+### Curate a text regression set
+
+After adjudication, explicitly select closed tasks from one escalation. The trusted application verifies the adjudicator's publishing authority. Choose one repetition per example and use a distinct destination dataset ID.
+
+```ts
+const { dataset: gold, provenance } = await store.curate(adjudicator, {
+  curationId: "support-fixes-1",
+  invocation: "support-round-1",
+  destinationDatasetId: "support-regressions",
+  mapping: "corrected-text-v1",
+  taskIds: selectedClosedTaskIds,
+});
+```
+
+Pass `gold` as the dataset to both SDK runs. The approved prediction or final correction becomes the new reference. The original snapshot and machine scores remain intact. Keep the [curation provenance](docs/decisions/0019-gold-curation.md) with the result. The [executable example](e2e/gold.spec.ts) reopens the store and compares two variants.

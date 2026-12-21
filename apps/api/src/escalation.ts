@@ -76,6 +76,16 @@ const definition: Definition = {
   },
 };
 
+// Part of the persisted input-output-v1 contract, also used to verify gold provenance.
+export function escalationTaskId(
+  project: string,
+  invocation: string,
+  experimentId: string,
+  traceId: string,
+) {
+  return digest(canonical([project, invocation, experimentId, traceId]));
+}
+
 // Only the trusted project operator can authorize disclosure of inputs and outputs.
 export function escalation(
   db: Parameters<typeof history>[0],
@@ -130,9 +140,7 @@ export function escalation(
         continue;
       }
       const { exampleId, repetition, traceId, output } = execution;
-      const id = digest(
-        canonical([project, invocation, experimentId, traceId]),
-      );
+      const id = escalationTaskId(project, invocation, experimentId, traceId);
       const task = {
         exampleId,
         repetition,
@@ -154,6 +162,7 @@ export function escalation(
       outside,
       missing,
       taskIds: selected.map((s) => s.id),
+      // Stored verbatim for replay. Preserve this wording for version 1.
       caveat:
         "Selection by score can bias estimates. Repetitions may be dependent.",
     };
