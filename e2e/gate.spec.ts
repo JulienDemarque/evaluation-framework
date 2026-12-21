@@ -1,3 +1,4 @@
+import { readFileSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { test, expect } from "@playwright/test";
 test("GATE-01 block regressions and insufficient evidence with portable SDK reports", () => {
@@ -58,4 +59,21 @@ test("GATE-01 block regressions and insufficient evidence with portable SDK repo
       }
     }
   }
+});
+
+test("GATE-01 invalid policy initialization fails with a sanitized report", () => {
+  const example = readFileSync("examples/gate.ts", "utf8");
+  const file = test.info().outputPath("bad-policy.ts");
+  writeFileSync(
+    file,
+    example.replace("minimumExamples: 4", "minimumExamples: 0"),
+  );
+  const result = spawnSync(process.execPath, ["--import", "tsx", file], {
+    encoding: "utf8",
+  });
+  expect(result.status).toBe(2);
+  expect(JSON.parse(result.stdout)).toEqual({ status: "invalid", exitCode: 2 });
+  expect(result.stderr).not.toMatch(
+    /ZodError|minimumExamples|private-model|at main/,
+  );
 });
