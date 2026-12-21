@@ -39,12 +39,14 @@ RECOVER-01 adds trusted [SDK registration and execution checkpoints](decisions/0
 
 ALIGN-01 links selected archived execution targets to review revisions. [ADR 0016](decisions/0016-review-calibration.md) defines two-rater agreement, adjudicated judge metrics and calibration bins. The report is a trusted library result. No HTTP access or automatic selection is enabled.
 
-STATS-02 adds [paired binary tests and Holm correction](decisions/0017-binary-comparison.md) to the local TypeScript SDK. Segment exploration, calibration plots, persistent binary reports and decision gates remain open.
+STATS-02 adds [paired binary tests and Holm correction](decisions/0017-binary-comparison.md) to the local TypeScript SDK. Calibration plots and persistent binary reports remain open.
 
-SEGMENT-01 adds [example breakdowns](decisions/0014-dashboard.md) by evaluator, example ID substring and outcome. Counts and failure details are descriptive. Saved metadata cohorts, calibration plots and review escalation remain open.
+SEGMENT-01 adds [example breakdowns](decisions/0014-dashboard.md) by evaluator, example ID substring and outcome. Counts and failure details are descriptive. Saved metadata cohorts and calibration plots remain open.
 
 M5 starts with [ESCALATE-01](decisions/0018-review-escalation.md). A trusted operator can route uncertain SDK executions to two reviewers and an adjudicator. GOLD-01 adds explicit curation of resolved examples into a new immutable dataset with provenance. Review decisions do not alter the source benchmark.
 
-[GOLD-01](decisions/0019-gold-curation.md) supports explicit adjudicator curation of resolved text examples with immutable lineage. Compare new SDK variants on the same curated snapshot. Next add reproducible CI reports and gates with explicit policies for missing results and small samples.
+[GOLD-01](decisions/0019-gold-curation.md) supports explicit adjudicator curation of resolved text examples with immutable lineage. Compare new SDK variants on the same curated snapshot. GATE-01 supplies reproducible CI reports and explicit rules for missing results and small samples.
 
-M6 documentation starts with [DOCS-01](guide/README.md), covering local setup, the app, SDK and reviewer workflows. Maintain the public guide with each release. Add CI reporting, deployment and operational troubleshooting as those workflows mature.
+M6 documentation starts with [DOCS-01](guide/README.md), covering local setup, the app, SDK and reviewer workflows. Maintain the public guide with each release. Add deployment and operational troubleshooting as those workflows mature.
+
+[GATE-01](decisions/0020-quality-gate.md) adds versioned observed regression limits, a portable SDK report and synthetic CI check. Keep release approval separate. Remaining work includes operator roles, scale and recovery, calibration visualization and broader security hardening.

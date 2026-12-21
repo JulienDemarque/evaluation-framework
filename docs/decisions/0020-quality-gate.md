@@ -1,0 +1,11 @@
+# 0020 · Observed regression policy
+
+Compile a strict typed policy before execution. Keep a copy with the two trusted SDK results. Pin the dataset ID and version, ordered task versions, repetition count and evaluator definitions. The version identifies the caller's policy. The checksum covers its exact contents including rule order. Reusing the compiled gate cannot pick up mutations to the caller's policy. Replaying identical evidence returns identical JSON. Fresh experiment and trace IDs intentionally change source checksums.
+
+Use [STATS-01](0012-paired-intervals.md) pairing. For every required evaluator require all scheduled scores and at least the specified minimum number of examples. A missing pair or short sample makes that evaluator insufficient even when observed performance improved. Incompatible experiments and evaluators throw. The caller must stop delivery on exceptions.
+
+For higher-is-better metrics, degradation is baseline minus candidate. Reverse that sign for lower-is-better metrics. Check mean degradation and the number of examples whose mean score worsened across repetitions. Both thresholds are inclusive. Ignore excess up to eight machine epsilons times the largest absolute operand or limit to avoid classifying rounding noise as a change. Report the original candidate-minus-baseline contrast and each evaluator's reasons. Insufficient evidence takes precedence over failure in the overall status. Individual failures remain visible.
+
+The decision concerns this finite regression set. Pointwise intervals have no role in the threshold check. No significance test, equivalence claim or automatic production authorization follows. A constant difference can be assessed even when its interval is unavailable. The CLI example returns 0 on pass, 1 on regression and 2 for insufficient evidence or invalid input.
+
+CI exercises a fixed synthetic task pair inside the packaged candidate. Upload only the aggregate JSON, including public-safe rule labels, with seven-day retention. The upload runs even on a gate failure. Subsequent candidate delivery requires success. User-defined SDK tasks run in the caller's environment. Review policies and fixtures independently before relying on them. An edited policy in a pull request is not a protected trust boundary.

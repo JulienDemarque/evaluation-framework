@@ -155,7 +155,7 @@ For a first useful slice, implement Markdown/JSON comparison plus boolean, categ
 ### M5 — Integrated workflows
 - [x] Escalation from evaluator uncertainty to review in trusted code (ESCALATE-01).
 - [x] Adjudicator-selected text references feed new SDK evaluations (GOLD-01).
-- [ ] CI quality gates, reporting and export.
+- [x] Observed regression policies, CI checks and JSON export (GATE-01).
 - [ ] RBAC, performance, robust recovery and operational safeguards.
 
 ### M6 — Public alpha
@@ -252,3 +252,5 @@ ESCALATE-01 adds [migration 7 and a trusted escalation call](decisions/0018-revi
 GOLD-01 implements the text curation workflow in [ADR 0019](decisions/0019-gold-curation.md) and migration 8. Preserve the distinction between a curation decision and a dataset content digest. Selection is deliberate and the set may be biased. Next define prespecified evaluation policies and export machine-readable CI evidence. Preserve unavailable states and keep production deployment approval separate.
 
 DOCS-01 publishes the [app and SDK guide](guide/README.md) in the repository and the web app at /docs. Public instructions use the current branch's features. Keep the Markdown chapters in sync with user-facing changes. Include new chapters in the app navigation and cover their examples in Playwright. The guide is bundled in source candidates. No hosted service is required.
+
+GATE-01 adds a synthetic [observed regression check](decisions/0020-quality-gate.md) in CI and a [public SDK walkthrough](guide/sdk.md). Preserve the gate artifact on regressions and keep candidate delivery conditional on success. Next harden audit event integrity before relying on a historical human correction in a new publication. Track role separation, resource limits and recovery separately.
