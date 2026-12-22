@@ -36,30 +36,57 @@ function outcome(result: Run["results"][number]) {
 }
 export const digest = (value: string) =>
   createHash("sha256").update(value).digest("hex");
-export function projectKeys(raw: string) {
-  let entries;
+type Operation = "read" | "ingest";
+type Grant = { project: string; role: Operation | "combined" };
+export type ProjectKeys = ReadonlyMap<string, Grant>;
+
+declare module "fastify" {
+  interface FastifyContextConfig {
+    projectOperation?: Operation;
+  }
+}
+
+const secret = z.string().regex(/^[A-Za-z0-9_-]{32,128}$/);
+const projectsConfig = z.record(
+  z.string().regex(/^[a-z0-9_-]{1,64}$/),
+  z.union([
+    secret,
+    z
+      .strictObject({
+        read: secret.optional(),
+        ingest: secret.optional(),
+      })
+      .refine((value) => Object.keys(value).length > 0),
+  ]),
+);
+
+export function projectKeys(raw: string): ProjectKeys {
+  const keys = new Map<string, Grant>();
+  function add(project: string, role: Grant["role"], key: string) {
+    const hash = digest(key);
+    if (keys.has(hash)) throw Error();
+    keys.set(hash, { project, role });
+  }
   try {
-    entries = z
-      .record(
-        z.string().regex(/^[a-z0-9_-]{1,64}$/),
-        z.string().regex(/^[A-Za-z0-9_-]{32,128}$/),
-      )
-      .parse(JSON.parse(raw));
+    const entries = projectsConfig.parse(JSON.parse(raw));
+    for (const [project, entry] of Object.entries(entries)) {
+      if (typeof entry === "string") add(project, "combined", entry);
+      else {
+        if (entry.read) add(project, "read", entry.read);
+        if (entry.ingest) add(project, "ingest", entry.ingest);
+      }
+    }
+    if (!keys.size) throw Error();
   } catch {
     throw Error("Invalid TRACE_KEYS");
   }
-  const keys = new Map(
-    Object.entries(entries).map(([project, key]) => [digest(key), project]),
-  );
-  if (!keys.size || keys.size !== Object.keys(entries).length)
-    throw Error("Missing or duplicate project key");
   return keys;
 }
 
 export function traceRoutes(
   app: FastifyInstance,
   store: ApiStore,
-  keys: Map<string, string>,
+  keys: ProjectKeys,
   dashboard?: Store["dashboard"],
 ) {
   const projects = new WeakMap<object, string>();
@@ -68,12 +95,18 @@ export function traceRoutes(
     const token = /^Bearer ([A-Za-z0-9_-]{32,128})$/i.exec(
       req.headers.authorization ?? "",
     )?.[1];
-    const project = token && keys.get(digest(token));
-    if (!project && req.routeOptions.url === "/v1/traces")
-      return reply.code(401).send({ code: 16, message: "Unauthorized" });
-    if (!project)
+    const grant = token && keys.get(digest(token));
+    const operation = req.routeOptions.config.projectOperation;
+    if (
+      !grant ||
+      !operation ||
+      (grant.role !== "combined" && grant.role !== operation)
+    ) {
+      if (operation === "ingest")
+        return reply.code(401).send({ code: 16, message: "Unauthorized" });
       return reply.code(401).send({ error: { code: "unauthorized" } });
-    projects.set(req, project);
+    }
+    projects.set(req, grant.project);
   });
   app.setErrorHandler((_error, _request, reply) =>
     reply.code(500).send({ error: { code: "internal" } }),
@@ -81,6 +114,7 @@ export function traceRoutes(
   app.post(
     "/v1/traces",
     {
+      config: { projectOperation: "ingest" },
       bodyLimit: 1048576,
       errorHandler(error, _req, reply) {
         const status =
@@ -114,11 +148,13 @@ export function traceRoutes(
       return {};
     },
   );
-  app.get("/api/v1/traces", async (req) => ({
+  const read = { config: { projectOperation: "read" as const } };
+  app.get("/api/v1/traces", read, async (req) => ({
     traces: await store.list(projects.get(req)!),
   }));
   app.get<{ Params: { id: string } }>(
     "/api/v1/traces/:id",
+    read,
     async (req, reply) => {
       const id = req.params.id.toLowerCase();
       const spans = /^[a-f0-9]{32}$/.test(id)
@@ -129,10 +165,11 @@ export function traceRoutes(
       return { spans: spans.slice(0, 1000), truncated: spans.length > 1000 };
     },
   );
-  app.get("/api/v1/runs", async (req) => ({
+  app.get("/api/v1/runs", read, async (req) => ({
     runs: await store.history.listRuns(projects.get(req)!),
   }));
   const jsonOptions: import("fastify").RouteShorthandOptions = {
+    ...read,
     errorHandler(error, _req, reply) {
       const status = error.statusCode;
       if (status === 400 || status === 413 || status === 415)

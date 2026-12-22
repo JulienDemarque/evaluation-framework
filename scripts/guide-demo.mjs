@@ -24,7 +24,7 @@ const result = spawnSync("npm", ["run", "demo:compare"], {
   stdio: "inherit",
   env: {
     ...process.env,
-    TRACE_KEYS: JSON.stringify({ compare: project }),
+    TRACE_KEYS: JSON.stringify({ compare: { read: project } }),
     REVIEW_KEYS: JSON.stringify(reviewers),
     PORT: "4000",
     WEB_PORT: "3000",
