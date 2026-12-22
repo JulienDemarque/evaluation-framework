@@ -50,3 +50,5 @@ M5 starts with [ESCALATE-01](decisions/0018-review-escalation.md). A trusted ope
 M6 documentation starts with [DOCS-01](guide/README.md), covering local setup, the app, SDK and reviewer workflows. Maintain the public guide with each release. Add deployment and operational troubleshooting as those workflows mature.
 
 [GATE-01](decisions/0020-quality-gate.md) adds versioned observed regression limits, a portable SDK report and synthetic CI check. Keep release approval separate. Remaining work includes operator roles, scale and recovery, calibration visualization and broader security hardening.
+
+[AUDIT-01](decisions/0021-review-integrity.md) verifies retained votes and corrections before further review, alignment and first publication. Schema 9 requires a verified backup and an offline upgrade window. Independent evidence of deletion remains open.
