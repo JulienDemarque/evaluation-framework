@@ -9,6 +9,7 @@ const chapters = [
   ["app.md", "app", "Using the app"],
   ["sdk.md", "sdk", "TypeScript SDK"],
   ["review.md", "review", "Human review"],
+  ["operations.md", "operations", "Recovery"],
 ];
 const links = new Map(chapters.map(([file, id]) => [file, "#" + id]));
 // Keep repository links useful on GitHub and within any self-hosted instance.

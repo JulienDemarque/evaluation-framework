@@ -3,7 +3,12 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 bindir=$(pg_config --bindir)
-for tool in initdb pg_ctl createdb; do
+tools=(initdb pg_ctl createdb)
+if [[ ${1:-} == --restore ]]; then
+  export LC_ALL=C
+  tools+=(pg_dump pg_restore psql)
+fi
+for tool in "${tools[@]}"; do
   if [[ ! -x "$bindir/$tool" ]]; then
     echo "Missing $bindir/$tool. Put the PostgreSQL server's pg_config on PATH." >&2
     exit 1
@@ -39,6 +44,12 @@ trap 'exit 129' HUP
 
 # The default postgres database belongs to this disposable cluster.
 export PGHOST="$work" PGPORT=5432 PGUSER=eval_test PGDATABASE=postgres
+if [[ ${1:-} == --restore ]]; then
+  # Do not let caller database settings redirect backup or restore commands.
+  env -i PATH="$bindir:$PATH" HOME="$work" PGHOST="$work" PGPORT=5432 PGUSER=eval_test \
+    node --import tsx tests/restore-drill.ts
+  exit 0
+fi
 export EVAL_DISPOSABLE_POSTGRES_URL="postgresql://eval_test@${work//\//%2F}:5432/postgres?sslmode=disable"
 "$bindir/createdb" -h "$work" -U eval_test -p 5432 eval_unmanaged
 export EVAL_DISPOSABLE_UNMANAGED_URL="postgresql://eval_test@${work//\//%2F}:5432/eval_unmanaged?sslmode=disable"

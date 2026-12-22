@@ -15,6 +15,7 @@ Choose a starting point.
 - [Try the app](app.md) to investigate a wrong answer, follow a trace and compare two experiments.
 - [Run the TypeScript SDK](sdk.md) to define your own task, repetitions and evaluators. You can skip the demo server.
 - [Review an answer](review.md) to collect independent judgments and resolve a disagreement.
+- [Practice recovery](operations.md) to check a PostgreSQL backup in an isolated local cluster.
 
 ### Start the app demo
 

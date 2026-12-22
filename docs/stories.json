@@ -353,5 +353,14 @@
       "Authorize by operation before parsing bodies. Only ingest can write spans. Only read can inspect trace lists and details, runs, comparisons and enabled experiments. Keep reviewer permissions separate and isolate projects.",
       "Demonstrate denial, no unauthorized write and recovery with the correct key through the API and browser. Document role limits, rotation, legacy migration and rollback in the public guide."
     ]
+  },
+  {
+    "id": "RESTORE-01",
+    "story": "As a self-hosting operator, I can practice restoring evaluation evidence in isolation before depending on backups.",
+    "acceptance": [
+      "Run a repeatable synthetic drill with a private disposable PostgreSQL cluster, independent source and restore databases, no external connection and no retained dump. Reject a corrupted archive before restore and preserve the source.",
+      "Verify the recovered project through application reads, including scoped traces, repeated SDK results, adjudicated history and curated dataset lineage. Detect loss of later changes and test a new write after recovery.",
+      "Document backup, integrity checks, isolation, recovery decisions, verification and rollback in a public operator chapter. Exercise the drill in CI and the chapter through keyboard navigation on desktop and mobile."
+    ]
   }
 ]

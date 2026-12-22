@@ -54,3 +54,5 @@ M6 documentation starts with [DOCS-01](guide/README.md), covering local setup, t
 [AUDIT-01](decisions/0021-review-integrity.md) verifies retained votes and corrections before further review, alignment and first publication. Schema 9 requires a verified backup and an offline upgrade window. Independent evidence of deletion remains open.
 
 [ACCESS-01](decisions/0022-project-roles.md) separates collector and analyst bearer keys while preserving legacy combined access. Reviewers still require individual assignments. Resource limits, recovery drills, operator accountability and release hardening remain open.
+
+[RESTORE-01](guide/operations.md) rehearses a PostgreSQL backup and restore on synthetic evidence in CI. Verify the retained state and the post-backup gap independently. Workload-scale recovery objectives, monitoring and deployment approval remain open.
