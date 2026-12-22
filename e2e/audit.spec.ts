@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
@@ -190,4 +191,35 @@ test("[AUDIT-01] reject changed decisions before review, alignment and first gol
   } finally {
     await app.close();
   }
+});
+
+test("[AUDIT-01] embedded migration errors keep review text out of startup logs", async () => {
+  const directory = test.info().outputPath("legacy");
+  const client = new PGlite(directory);
+  try {
+    await client.exec(`
+      CREATE TABLE trace_migrations(version integer PRIMARY KEY);
+      INSERT INTO trace_migrations SELECT generate_series(1,8);
+      CREATE TABLE review_events(actor text,revision integer,kind text,body text);
+      INSERT INTO review_events VALUES('one',1,'review','{"actor":AUDIT_PRIVATE_SENTINEL}');`);
+  } finally {
+    await client.close();
+  }
+  const result = spawnSync(
+    process.execPath,
+    ["--import", "tsx", "apps/api/src/server.ts"],
+    {
+      encoding: "utf8",
+      timeout: 15000,
+      env: {
+        PATH: process.env.PATH,
+        TRACE_KEYS: JSON.stringify({ demo: randomBytes(32).toString("hex") }),
+        TRACE_DIR: directory,
+        PORT: "0",
+      },
+    },
+  );
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain("Trace database startup failed");
+  expect(result.stdout + result.stderr).not.toContain("AUDIT_PRIVATE_SENTINEL");
 });

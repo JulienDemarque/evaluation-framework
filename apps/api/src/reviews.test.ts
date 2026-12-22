@@ -101,6 +101,7 @@ it("isolates reviewer revisions and locks a separate adjudication to the inspect
     });
     const end = await q.submit(final, id, {
       ...decision,
+      rationale: "legacy\0text\ud800",
       expectedRevisions: { one: 2, two: 1 },
     });
     expect(await q.read(final, id)).toMatchObject({
@@ -124,6 +125,7 @@ it("AUDIT-01 upgrades matching v8 history atomically and detects later drift", a
   const reopen = () => createStore(drizzle(client), async () => {}, Date.now);
   const oldEvent = {
     ...review,
+    annotation: { ...annotation, correction: "legacy\0text\ud800" },
     actor: "one",
     revision: 1,
     at: "2026-12-17T01:00:00.000Z",
@@ -140,7 +142,7 @@ it("AUDIT-01 upgrades matching v8 history atomically and detects later drift", a
  sequence bigint GENERATED ALWAYS AS IDENTITY,body text,PRIMARY KEY(project,task,actor,revision));`);
     await client.query(
       "INSERT INTO review_events(project,task,actor,revision,kind,body) VALUES('p','case1','one',1,'review',$1)",
-      [JSON.stringify({ ...oldEvent, actor: "two" })],
+      [body],
     );
     for (const invalid of [
       { actor: "two" },

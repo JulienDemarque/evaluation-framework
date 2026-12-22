@@ -6,15 +6,14 @@ import { buildApp } from "./app.js";
 const raw = process.env.TRACE_KEYS;
 async function configuredStore() {
   const url = process.env.TRACE_DATABASE_URL;
-  if (
-    url === undefined ||
-    (url === "" && process.env.TRACE_DIR === "memory://")
-  )
-    return openStore(process.env.TRACE_DIR || ".trace-data");
-  if (process.env.TRACE_DIR)
+  const embedded =
+    url === undefined || (url === "" && process.env.TRACE_DIR === "memory://");
+  if (!embedded && process.env.TRACE_DIR)
     throw new Error("Choose either TRACE_DATABASE_URL or TRACE_DIR");
   try {
-    return await openPostgresStore(url);
+    return embedded
+      ? await openStore(process.env.TRACE_DIR || ".trace-data")
+      : await openPostgresStore(url);
   } catch {
     throw new Error("Trace database startup failed");
   }

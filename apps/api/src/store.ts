@@ -155,17 +155,34 @@ export async function createStore(
         await tx.execute(
           sql`ALTER TABLE review_events ADD COLUMN checksum text`,
         );
-        // Preserve the exact serialized text. Do not parse and re-encode annotations.
+        // SQL JSON extraction rejects some escapes accepted by legacy JS writers.
+        // Keep the locked original text intact and bound memory during validation.
+        await tx.execute(sql`DECLARE legacy_events NO SCROLL CURSOR FOR
+          SELECT actor, revision, kind, body FROM review_events`);
+        for (;;) {
+          const batch = await tx.execute<{
+            actor: string;
+            revision: number;
+            kind: string;
+            body: string;
+          }>(sql`FETCH FORWARD 100 FROM legacy_events`);
+          if (!batch.rows.length) break;
+          for (const row of batch.rows) {
+            const event = JSON.parse(row.body);
+            if (
+              event.actor !== row.actor ||
+              event.revision !== row.revision ||
+              event.kind !== row.kind
+            )
+              throw Error("Review event identity mismatch");
+          }
+        }
+        await tx.execute(sql`CLOSE legacy_events`);
         await tx.execute(sql`CREATE FUNCTION review_event_digest(e review_events)
           RETURNS text LANGUAGE sql STABLE AS $$
-          SELECT CASE WHEN json_typeof(e.body::json->'actor')='string'
-            AND json_typeof(e.body::json->'revision')='number'
-            AND (e.body::json->>'actor') = e.actor
-            AND (e.body::json->>'revision') = e.revision::text
-            AND (e.body::json->>'kind') = e.kind
-          THEN encode(sha256(convert_to(json_build_array(
+          SELECT encode(sha256(convert_to(json_build_array(
             e.project,e.task,e.actor,e.revision,e.kind,e.sequence,e.body
-          )::text, 'UTF8')), 'hex') END
+          )::text, 'UTF8')), 'hex')
         $$`);
         await tx.execute(
           sql`UPDATE review_events AS e SET checksum=review_event_digest(e)`,
