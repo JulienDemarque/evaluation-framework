@@ -7,6 +7,10 @@ for (const role of ["design", "service", "other", "compare"]) {
   const name = role.toUpperCase() + "_TEST_KEY";
   projects[role] = process.env[name] ??= randomBytes(32).toString("hex");
 }
+const compare = {
+  read: projects.compare,
+  ingest: (process.env.COMPARE_INGEST_KEY ??= randomBytes(32).toString("hex")),
+};
 const reviewers = ["alice", "bob", "judge", "empty"].map((actor) => {
   const name = actor.toUpperCase() + "_REVIEW_KEY";
   const key = (process.env[name] ??= randomBytes(32).toString("hex"));
@@ -26,7 +30,7 @@ export default defineConfig({
       url: "http://127.0.0.1:4311/health",
       env: {
         PORT: "4311",
-        TRACE_KEYS: JSON.stringify(projects),
+        TRACE_KEYS: JSON.stringify({ ...projects, compare }),
         REVIEW_KEYS: JSON.stringify(reviewers),
         TRACE_DATABASE_URL: "",
         TRACE_DIR: "memory://",

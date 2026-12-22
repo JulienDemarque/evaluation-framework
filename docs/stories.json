@@ -344,5 +344,14 @@
       "Reject altered decisions on authorized reads and before new submissions. Return a generic failure without exposing payloads. Keep unrelated projects and unauthorized reads isolated.",
       "Block alignment and initial curation of a changed correction, persist no partial publication and recover after restoring the original evidence. Document historical limits, backup and recovery."
     ]
+  },
+  {
+    "id": "ACCESS-01",
+    "story": "As an operator, I can give a collector permission to send traces without exposing experiments and give an analyst access without allowing ingestion.",
+    "acceptance": [
+      "Configure separate read and ingest bearer keys per project, including single-role projects. Reject empty, unknown, malformed or reused credentials across projects, roles and reviewer keys without echoing them. Preserve legacy combined keys.",
+      "Authorize by operation before parsing bodies. Only ingest can write spans. Only read can inspect trace lists and details, runs, comparisons and enabled experiments. Keep reviewer permissions separate and isolate projects.",
+      "Demonstrate denial, no unauthorized write and recovery with the correct key through the API and browser. Document role limits, rotation, legacy migration and rollback in the public guide."
+    ]
   }
 ]

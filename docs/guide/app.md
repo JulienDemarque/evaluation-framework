@@ -28,3 +28,24 @@ Type `track` in **Example ID** to narrow the list. The filter leaves the compari
 - **Access denied** — use the project key from the current demo session. Reviewer keys only open the review queue.
 - **Incompatible experiments** — select two experiments from the same dataset snapshot with the same repetition count. **Single pass** runs each example once and cannot be paired with **Baseline**.
 - **My experiment is missing** — the demo lists experiments archived in its own temporary store. Running the [TypeScript SDK](sdk.md) locally does not upload results.
+
+### Separate collector and analyst keys
+
+The guided demo supplies a read-only project key. Use that key for the explorer, run comparisons and experiments. Use the separate reviewer keys for assigned tasks. If a collector key gives **Access denied**, ask the project operator for a read key.
+
+For a local synthetic project, generate two independent secrets in a private shell. This example starts the API with temporary storage. Stop the guided demo first.
+
+```sh
+READ_KEY=$(openssl rand -hex 32)
+INGEST_KEY=$(openssl rand -hex 32)
+TRACE_KEYS="{\"demo\":{\"read\":\"$READ_KEY\",\"ingest\":\"$INGEST_KEY\"}}" \
+  TRACE_DIR=memory:// node --import tsx apps/api/src/server.ts
+```
+
+- Give the exporter only `INGEST_KEY` as a bearer token for `POST /v1/traces`. It can submit spans for this project.
+- Give analysts only `READ_KEY`. It exposes project traces, completed runs and their comparisons, including inputs, references and outputs. Archived SDK experiments also require `EXPERIMENT_DASHBOARD=1` on the regular API.
+- Omit either role to disable it. Each project needs at least one role. Keep keys unique across all projects, roles and reviewer accounts. Keep them out of shared logs, source control and screenshots.
+
+**Upgrade or rotate.** A legacy string value for a project still grants both operations. Replace it with the role object above using fresh secrets. Stop every old instance, update the API and clients, then restart. Check that the old key and the collector both receive HTTP 401 on `GET /api/v1/traces` and that the new read key receives 200. Send a synthetic batch with the new collector key and check for HTTP 200. Keys have no automatic expiry.
+
+If configuration fails, check for misspelled roles, empty objects and duplicated keys. Restore the last working role configuration with uncompromised keys and restart. Older builds require a combined key, which increases access. Keep collection and analysis offline if that would give a client unwanted permissions. Restarting the example discards its in-memory traces.

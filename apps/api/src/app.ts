@@ -1,13 +1,13 @@
 import { parseReviewKeys, reviewRoutes } from "./review-routes.js";
 import { traceRoutes } from "./routes.js";
-import type { ApiStore } from "./routes.js";
+import type { ApiStore, ProjectKeys } from "./routes.js";
 import Fastify, { LogController } from "fastify";
 
 export function buildApp(config?: {
   store: ApiStore;
   dashboard?: import("./store.js").Store["dashboard"];
   reviewerKeys?: string;
-  keys: Map<string, string>;
+  keys: ProjectKeys;
 }) {
   const app = Fastify({
     logger: true,

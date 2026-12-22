@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { digest, type ApiStore } from "./routes.js";
+import { digest, type ApiStore, type ProjectKeys } from "./routes.js";
 import { ReviewError, type Identity } from "./review-types.js";
 
 const id = z.string().regex(/^[A-Za-z0-9_-]{1,128}$/);
@@ -17,7 +17,7 @@ const credentials = z
   )
   .min(1);
 
-export function parseReviewKeys(raw: string, keys: Map<string, string>) {
+export function parseReviewKeys(raw: string, keys: ProjectKeys) {
   const result = new Map<string, Identity>();
   try {
     for (const { project, actor, key } of credentials.parse(JSON.parse(raw))) {
