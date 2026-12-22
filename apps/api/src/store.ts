@@ -55,7 +55,7 @@ export async function createStore(
         sql`SELECT version FROM trace_migrations ORDER BY version`,
       );
       if (
-        applied.rows.length > 8 ||
+        applied.rows.length > 9 ||
         applied.rows.some((row, index) => row.version !== index + 1)
       )
         throw new Error("Unsupported trace schema");
@@ -150,6 +150,39 @@ export async function createStore(
  FOREIGN KEY(project,invocation) REFERENCES review_escalations(project,invocation),
  FOREIGN KEY(project,dataset,version) REFERENCES dataset_versions(project,dataset,version))`);
         await tx.execute(sql`INSERT INTO trace_migrations(version) VALUES (8)`);
+      }
+      if (applied.rows.length < 9) {
+        await tx.execute(
+          sql`ALTER TABLE review_events ADD COLUMN checksum text`,
+        );
+        // Preserve the exact serialized text. Do not parse and re-encode annotations.
+        await tx.execute(sql`CREATE FUNCTION review_event_digest(e review_events)
+          RETURNS text LANGUAGE sql STABLE AS $$
+          SELECT CASE WHEN json_typeof(e.body::json->'actor')='string'
+            AND json_typeof(e.body::json->'revision')='number'
+            AND (e.body::json->>'actor') = e.actor
+            AND (e.body::json->>'revision') = e.revision::text
+            AND (e.body::json->>'kind') = e.kind
+          THEN encode(sha256(convert_to(json_build_array(
+            e.project,e.task,e.actor,e.revision,e.kind,e.sequence,e.body
+          )::text, 'UTF8')), 'hex') END
+        $$`);
+        await tx.execute(
+          sql`UPDATE review_events AS e SET checksum=review_event_digest(e)`,
+        );
+        await tx.execute(
+          sql`ALTER TABLE review_events ALTER COLUMN checksum SET NOT NULL`,
+        );
+        await tx.execute(sql`CREATE FUNCTION stamp_review_event()
+          RETURNS trigger LANGUAGE plpgsql AS $$
+          BEGIN
+            NEW.checksum := review_event_digest(NEW);
+            RETURN NEW;
+          END
+        $$`);
+        await tx.execute(sql`CREATE TRIGGER stamp_review_event BEFORE INSERT ON review_events
+          FOR EACH ROW EXECUTE FUNCTION stamp_review_event()`);
+        await tx.execute(sql`INSERT INTO trace_migrations(version) VALUES (9)`);
       }
     });
     await purge();

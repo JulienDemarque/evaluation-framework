@@ -90,15 +90,23 @@ export function reviews(db: Database) {
     },
     async read(identity: Identity, id: string) {
       const { rows } = await db.execute<
-        Row & { closed: boolean; events: string[]; reviewers: string[] }
+        Row & {
+          damaged: boolean;
+          closed: boolean;
+          events: string[];
+          reviewers: string[];
+        }
       >(sql`
     SELECT queue,creator,created_at,adjudicator,reviewers,body,checksum,
      EXISTS(SELECT 1 FROM review_events e WHERE e.project=t.project AND e.task=t.id AND e.kind='resolution') AS closed,
+     EXISTS(SELECT 1 FROM review_events e WHERE e.project=t.project AND e.task=t.id
+       AND e.checksum IS DISTINCT FROM review_event_digest(e)) AS damaged,
      ARRAY(SELECT e.body FROM review_events e WHERE e.project=t.project AND e.task=t.id
        AND (e.actor=${identity.actor} OR t.adjudicator=${identity.actor}) ORDER BY e.sequence) AS events
     FROM review_tasks t WHERE ${scoped(identity)} AND id=${id}`);
       const row = rows[0];
       if (!row) throw new ReviewError(404);
+      if (row.damaged) throw Error("Review event integrity check failed");
       return {
         ...unpack(row),
         id,
@@ -130,9 +138,12 @@ export function reviews(db: Database) {
         const revisions = await tx.execute<{
           actor: string;
           revision: number;
+          damaged: boolean;
         }>(sql`
-      SELECT actor,max(revision) AS revision FROM review_events
+      SELECT actor,max(revision) AS revision, bool_or(checksum IS DISTINCT FROM review_event_digest(e)) AS damaged FROM review_events e
       WHERE project=${project} AND task=${id} GROUP BY actor`);
+        if (revisions.rows.some((r) => r.damaged))
+          throw Error("Review event integrity check failed");
         const latest = Object.fromEntries(
           revisions.rows.map((r) => [r.actor, r.revision]),
         );
