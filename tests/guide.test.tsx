@@ -10,7 +10,7 @@ it("renders the checked-in guide without fetching data and rewrites repository l
     .mockReturnValue(resolve(root, "apps/web"));
   try {
     const html = renderToStaticMarkup(<Documentation />);
-    for (const file of ["README", "app", "review", "sdk"]) {
+    for (const file of ["README", "app", "review", "sdk", "operations"]) {
       const md = readFileSync(
         resolve(root, "docs/guide", file + ".md"),
         "utf8",
