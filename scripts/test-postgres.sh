@@ -5,7 +5,6 @@ cd "$(dirname "$0")/.."
 bindir=$(pg_config --bindir)
 tools=(initdb pg_ctl createdb)
 if [[ ${1:-} == --restore ]]; then
-  export LC_ALL=C
   tools+=(pg_dump pg_restore psql)
 fi
 for tool in "${tools[@]}"; do
@@ -27,6 +26,8 @@ cleanup() {
     fi
   fi
   rm -rf "$work"
+  test ! -e "$work"
+  echo "Disposable PostgreSQL directory removed"
 }
 trap cleanup EXIT
 trap 'exit 130' INT

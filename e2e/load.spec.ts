@@ -13,7 +13,9 @@ test("LOAD-01 concurrent isolated traffic recovers after a disposable database o
       TRACE_DATABASE_URL: "invalid",
     },
   });
-  expect(output).toContain("server stopped");
+  expect(
+    output.trimEnd().endsWith("Disposable PostgreSQL directory removed"),
+  ).toBe(true);
   const line = output
     .split("\n")
     .find((row) => row.startsWith('{"drill":"LOAD-01"'));

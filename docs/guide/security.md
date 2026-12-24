@@ -31,7 +31,7 @@ These story IDs identify automated evidence in the candidate's quality report. I
 - **SecOps** — verify role denial, key rotation and cross-project isolation with ACCESS-01 and AUTH-02. Shared keys lack attribution and automatic expiry. Keep access local.
 - **Review owner** — check assignment boundaries and disputed results with INBOX-01, ESCALATE-01 and AUDIT-01. Whole-event deletion and dishonest votes require independent evidence.
 - **Data owner** — check dataset lineage and recovery with GOLD-01 and RESTORE-01. Define retention, restore exclusions and access to backup copies before collecting real data.
-- **SRE** — verify LOAD-01 outage recovery and OTLP-01 and DASH-01 request limits with the oversized-request journey. See `apps/api/src/dashboard.test.ts` for archive limits. Bound history reads, establish workload budgets and test recovery from overload before shared hosting. Separate migration privileges from runtime access.
+- **SRE** — verify outage recovery with LOAD-01. Check OTLP-01 and DASH-01 request limits with the oversized-request journey. See `apps/api/src/dashboard.test.ts` for archive limits. Bound history reads, establish workload budgets and test recovery from overload before shared hosting. Separate migration privileges from runtime access.
 - **Release owner** — verify GATE-01 and the tested revision, review dependencies and inspect the candidate contents. Hold release if a required check is missing or a material finding is unresolved.
 
 For background, see OWASP guidance on [secret management](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html) and [resource consumption](https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/).
