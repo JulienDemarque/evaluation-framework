@@ -25,7 +25,7 @@ async function start(cwd, args, env, path) {
     cwd,
     stdio: "inherit",
     env: {
-      ...process.env,
+      PATH: process.env.PATH,
       NODE_ENV: "production",
       NEXT_TELEMETRY_DISABLED: "1",
       PORT: String(port),
@@ -73,7 +73,7 @@ try {
     "apps/api",
     ["--import", "tsx", "src/server.ts"],
     {
-      TRACE_KEYS: JSON.stringify({ smoke: key }),
+      TRACE_KEYS: JSON.stringify({ smoke: { read: key } }),
       TRACE_DATABASE_URL: "",
       TRACE_DIR: "memory://",
     },

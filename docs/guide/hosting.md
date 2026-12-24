@@ -21,7 +21,7 @@ npm run build
 npm run smoke
 ```
 
-The smoke test starts disposable instances, checks the production build and shuts them down. Keep the previous verified package and a [verified backup](operations.md) before upgrading. Never run two releases against the same database during a migration.
+The smoke test starts disposable instances with an ephemeral read key and memory storage, checks the production build and shuts them down. Use a clean candidate directory without local environment files. Keep the previous verified package and a [verified backup](operations.md) before upgrading. Never run two releases against the same database during a migration.
 
 ### Start the API and web server
 
