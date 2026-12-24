@@ -1,6 +1,6 @@
 # Codex project handoff — Evaluation Framework
 
-_Last updated: 2026-12-21. This document is the working plan, not evidence of implemented features._
+_Last updated: 2026-12-24. This document is the working plan, not evidence of implemented features._
 
 ## Mission
 
@@ -30,7 +30,8 @@ Do **not** embed or fork Phoenix, Langfuse or Label Studio as a product dependen
 
 - Repository: https://github.com/JulienDemarque/evaluation-framework (public).
 - Default branch: `main`.
-- PRs #1, #6–17 and #19 merged through 7c3ec36, including MIT licensing and CI gates.
+- PRs #1, #6–17 and #19–23 merged, including MIT licensing, CI gates, human review and the SDK-first design.
+- PRs #24–39 remain an open dependency chain at this checkpoint. SDK execution, paired inference, experiment dashboard, curation, public guides and hardening described below are on review branches. Verify each base and CI result before integration. The stack starts with #24.
 - The synthetic pilot includes project keys, OTLP JSON, trace inspection and the JS SDK example. Exact-match evaluation uses immutable dataset versions and preserves failed outcomes.
 - PRs #12–16 introduced experiment history, structured judging, mock SDK transport, prediction recovery and run comparison. Check GitHub for subsequent changes.
 - Issues: [OTLP ingestion #2](https://github.com/JulienDemarque/evaluation-framework/issues/2), [dataset/evaluator domain #3](https://github.com/JulienDemarque/evaluation-framework/issues/3), [annotation engine #4](https://github.com/JulienDemarque/evaluation-framework/issues/4), [statistics #5](https://github.com/JulienDemarque/evaluation-framework/issues/5).
@@ -159,7 +160,7 @@ For a first useful slice, implement Markdown/JSON comparison plus boolean, categ
 - [ ] RBAC, performance, robust recovery and operational safeguards.
 
 ### M6 — Public alpha
-- [ ] Security review and threat model.
+- [x] Initial synthetic-pilot SecOps review and [threat model](guide/security.md). Release review and mitigation checks remain open.
 - [x] Public app guide, TypeScript quickstart, runnable examples and review walkthrough (DOCS-01). Extend with each new workflow.
 - [ ] Self-hosted deployment playbook and operational monitoring.
 - [ ] Load/reliability tests and release process.
@@ -258,3 +259,5 @@ GATE-01 adds a synthetic [observed regression check](decisions/0020-quality-gate
 ACCESS-01 adds [project roles](decisions/0022-project-roles.md). Prefer separate ingest and read credentials. The guided demo uses a read-only project credential. Test both roles on every new project route, including POST queries. Follow the [rotation instructions](guide/app.md#separate-collector-and-analyst-keys). Next measure and bound request costs and verify recovery on disposable storage. Keep M5 open until operational safeguards are verified.
 
 RESTORE-01 adds a [recovery exercise](guide/operations.md). Run npm run drill:restore with a local PostgreSQL installation. Update the expected migration version in tests/restore-drill.ts with each schema change. Keep the archive in memory, restore only into a new disposable database and verify original evidence through application reads. Next measure performance and production-scale recovery needs separately.
+
+SECURITY-01 records the [threat model](guide/security.md) after the access and recovery reviews. SecOps identified unbounded completed-run and assignment reads and indefinite retention outside traces as high risks for shared hosting or sensitive data. Keep the pilot local and synthetic. Prioritize bounded reads, workload evidence, attribution and backup exclusions. Revisit the review before release and on every trust-boundary change.

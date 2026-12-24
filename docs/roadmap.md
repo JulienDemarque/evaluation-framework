@@ -56,3 +56,5 @@ M6 documentation starts with [DOCS-01](guide/README.md), covering local setup, t
 [ACCESS-01](decisions/0022-project-roles.md) separates collector and analyst bearer keys while preserving legacy combined access. Reviewers still require individual assignments. Resource limits, recovery drills, operator accountability and release hardening remain open.
 
 [RESTORE-01](guide/operations.md) rehearses a PostgreSQL backup and restore on synthetic evidence in CI. Verify the retained state and the post-backup gap independently. Workload-scale recovery objectives, monitoring and deployment approval remain open.
+
+[SECURITY-01](guide/security.md) records the synthetic pilot trust boundaries and independent SecOps findings. Before broader access, bound history reads and concurrent work, address retention across copies and rehearse scoped operator access. The threat model is a release input. It grants no deployment approval.
