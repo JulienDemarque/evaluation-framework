@@ -120,3 +120,49 @@ test("OTLP-01 reject a mixed export atomically and accept its corrected retry", 
     expect.objectContaining(child),
   ]);
 });
+
+test("SECURITY-01 OTLP-01 DASH-01 reject oversized requests and accept subsequent valid operations", async ({
+  request,
+}, info) => {
+  const headers = auth("SERVICE_TEST_KEY");
+  const id = traceId("f", info);
+  const detail = list + "/" + id;
+  const spans = Array.from({ length: 501 }, (_, i) => ({
+    ...span(id, "bounded.lookup"),
+    spanId: (i + 1).toString(16).padStart(16, "0"),
+  }));
+  for (const data of [
+    batch(...spans),
+    { ...batch(spans[0]), padding: "x".repeat(1048576) },
+  ]) {
+    const rejected = await request.post(ingest, { headers, data });
+    expect(rejected.status()).toBe(413);
+    expect(await rejected.json()).toEqual({
+      code: 8,
+      message: "Batch too large",
+    });
+    expect((await request.get(detail, { headers })).status()).toBe(404);
+  }
+  expect(
+    (
+      await request.post(ingest, {
+        headers,
+        data: batch(...spans.slice(0, 500)),
+      })
+    ).status(),
+  ).toBe(200);
+  const result = await request.get(detail, { headers });
+  expect((await result.json()).spans).toHaveLength(500);
+
+  const dashboard = api + "/api/v1/experiments";
+  const read = { Authorization: "Bearer " + process.env.COMPARE_TEST_KEY! };
+  const denied = await request.post(dashboard, {
+    headers: read,
+    data: { id: "x".repeat(4096) },
+  });
+  expect(denied.status()).toBe(413);
+  expect(await denied.json()).toEqual({ error: { code: "invalid_request" } });
+  const accepted = await request.post(dashboard, { headers: read, data: {} });
+  expect(accepted.status()).toBe(200);
+  expect((await accepted.json()).experiments.length).toBeGreaterThan(0);
+});

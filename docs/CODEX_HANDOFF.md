@@ -1,6 +1,6 @@
 # Codex project handoff — Evaluation Framework
 
-_Last updated: 2026-12-21. This document is the working plan, not evidence of implemented features._
+_Last updated: 2026-12-24. This document is the working plan, not evidence of implemented features._
 
 ## Mission
 
@@ -30,7 +30,8 @@ Do **not** embed or fork Phoenix, Langfuse or Label Studio as a product dependen
 
 - Repository: https://github.com/JulienDemarque/evaluation-framework (public).
 - Default branch: `main`.
-- PRs #1, #6–17 and #19 merged through 7c3ec36, including MIT licensing and CI gates.
+- PRs #1, #6–17 and #19–23 merged, including MIT licensing, CI gates, human review and the SDK-first design.
+- PRs #24–39 remain an open dependency chain at this checkpoint. SDK execution, paired inference, experiment dashboard, curation, public guides and hardening described below are on review branches. Verify each base and CI result before integration. The stack starts with #24.
 - The synthetic pilot includes project keys, OTLP JSON, trace inspection and the JS SDK example. Exact-match evaluation uses immutable dataset versions and preserves failed outcomes.
 - PRs #12–16 introduced experiment history, structured judging, mock SDK transport, prediction recovery and run comparison. Check GitHub for subsequent changes.
 - Issues: [OTLP ingestion #2](https://github.com/JulienDemarque/evaluation-framework/issues/2), [dataset/evaluator domain #3](https://github.com/JulienDemarque/evaluation-framework/issues/3), [annotation engine #4](https://github.com/JulienDemarque/evaluation-framework/issues/4), [statistics #5](https://github.com/JulienDemarque/evaluation-framework/issues/5).

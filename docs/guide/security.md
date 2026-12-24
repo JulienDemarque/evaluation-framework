@@ -22,7 +22,7 @@ Trace visibility ends seven days after receipt. A missing trace can leave its ou
 
 ### Resource limits
 
-The API limits each trace upload to 1 MiB and 500 spans. Dashboard reads have size limits. These checks cannot prevent many concurrent requests or expensive reads of a large history. Stop intake during overload, preserve the last confirmed state and check for uncertain writes before retrying. A healthy liveness endpoint alone cannot prove that storage or review is usable.
+The API limits each trace upload to 1 MiB and 500 spans. Dashboard queries accept at most 4 KiB per request. The server also limits archive sizes. These checks cannot prevent many concurrent requests or expensive reads of a large history. Stop intake during overload, preserve the last confirmed state and check for uncertain writes before retrying. A healthy liveness endpoint alone cannot prove that storage or review is usable.
 
 ### Release checks and open risks
 
@@ -31,7 +31,7 @@ These story IDs identify automated evidence in the candidate's quality report. I
 - **SecOps** — verify role denial, key rotation and cross-project isolation with ACCESS-01 and AUTH-02. Shared keys lack attribution and automatic expiry. Keep access local.
 - **Review owner** — check assignment boundaries and disputed results with INBOX-01, ESCALATE-01 and AUDIT-01. Whole-event deletion and dishonest votes require independent evidence.
 - **Data owner** — check dataset lineage and recovery with GOLD-01 and RESTORE-01. Define retention, restore exclusions and access to backup copies before collecting real data.
-- **SRE** — verify OTLP-01 and DASH-01 limits. Bound history reads, establish workload budgets and test recovery from overload before shared hosting. Separate migration privileges from runtime access.
+- **SRE** — verify OTLP-01 and DASH-01 request limits with the oversized-request journey. See `apps/api/src/dashboard.test.ts` for archive limits. Bound history reads, establish workload budgets and test recovery from overload before shared hosting. Separate migration privileges from runtime access.
 - **Release owner** — verify GATE-01 and the tested revision, review dependencies and inspect the candidate contents. Hold release if a required check is missing or a material finding is unresolved.
 
 For background, see OWASP guidance on [secret management](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html) and [resource consumption](https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/).
