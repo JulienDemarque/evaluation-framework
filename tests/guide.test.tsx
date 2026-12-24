@@ -17,6 +17,7 @@ it("renders the checked-in guide without fetching data and rewrites repository l
       "sdk",
       "operations",
       "security",
+      "hosting",
     ]) {
       const md = readFileSync(
         resolve(root, "docs/guide", file + ".md"),

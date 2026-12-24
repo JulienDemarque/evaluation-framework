@@ -60,3 +60,5 @@ M6 documentation starts with [DOCS-01](guide/README.md), covering local setup, t
 [SECURITY-01](guide/security.md) records the synthetic pilot trust boundaries and independent SecOps findings. Before broader access, bound history reads and concurrent work, address retention across copies and rehearse scoped operator access. The threat model is a release input. It grants no deployment approval.
 
 [LOAD-01](guide/operations.md#exercise-concurrent-requests-and-database-recovery) exercises four isolated projects, 768 mixed requests, database interruption and verified recovery. Preserve the aggregate report in CI. Long histories, overload admission and sustained throughput remain separate release checks.
+
+[OPS-02](guide/hosting.md) adds release verification, loopback startup, an operator probe and rollback guidance. The production-build smoke test exercises the probe. The probe needs a read key and verifies one project through the web proxy. Broader rollout still requires workload limits, a final security review and release approval.

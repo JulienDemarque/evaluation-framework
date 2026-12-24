@@ -380,5 +380,14 @@
       "Interrupt only the disposable database. Verify liveness stays distinct from storage availability, failed reads and writes return sanitized errors, and the same API recovers after restart with prior records and a safe retry.",
       "Publish aggregate latency, throughput, request counts and recovery checks without payloads or keys. Keep the report with CI quality evidence. Document the workload, scope, rerun and recovery limits in the public guide."
     ]
+  },
+  {
+    "id": "OPS-02",
+    "story": "As a self-hosting operator, I can verify a source candidate, start it locally, detect a failed authenticated read and decide when to roll back.",
+    "acceptance": [
+      "Document candidate provenance, prerequisites, clean install, build, startup, access, ongoing checks, interruption and rollback in the public guide. Exercise a production build on loopback without paid infrastructure.",
+      "Provide a scriptable local check for API liveness, public documentation and a project-scoped storage read through the web proxy. Require a reader credential, fixed loopback destinations and bounded waits. Report only safe statuses and use a nonzero exit on failure.",
+      "Verify success, invalid configuration, wrong role, unavailable storage, redirect refusal and recovery without printing secrets or returned data. Exercise the guide by keyboard at mobile and desktop widths."
+    ]
   }
 ]
