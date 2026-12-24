@@ -22,5 +22,7 @@ test("RESTORE-01 reject damaged backups and recover evaluation evidence on isola
     damaged: "rejected",
     restored: "verified",
   });
-  expect(output).toContain("server stopped");
+  expect(
+    output.trimEnd().endsWith("Disposable PostgreSQL directory removed"),
+  ).toBe(true);
 });

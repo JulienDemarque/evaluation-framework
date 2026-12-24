@@ -58,12 +58,14 @@ jobs:
         run: |
           npx playwright install --with-deps --only-shell chromium
           npm run stories
+          test -s load-report.json
       - name: Record automated acceptance evidence
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: quality-${{ github.sha }}
           path: |
             candidate/story-results.json
+            candidate/load-report.json
             candidate/coverage/coverage-summary.json
           if-no-files-found: error
           retention-days: 7

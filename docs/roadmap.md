@@ -58,3 +58,5 @@ M6 documentation starts with [DOCS-01](guide/README.md), covering local setup, t
 [RESTORE-01](guide/operations.md) rehearses a PostgreSQL backup and restore on synthetic evidence in CI. Verify the retained state and the post-backup gap independently. Workload-scale recovery objectives, monitoring and deployment approval remain open.
 
 [SECURITY-01](guide/security.md) records the synthetic pilot trust boundaries and independent SecOps findings. Before broader access, bound history reads and concurrent work, address retention across copies and rehearse scoped operator access. The threat model is a release input. It grants no deployment approval.
+
+[LOAD-01](guide/operations.md#exercise-concurrent-requests-and-database-recovery) exercises four isolated projects, 768 mixed requests, database interruption and verified recovery. Preserve the aggregate report in CI. Long histories, overload admission and sustained throughput remain separate release checks.
