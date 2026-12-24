@@ -47,7 +47,7 @@ test("DOCS-01 reproduce both documented local SDK examples", () => {
 
 for (const width of [390, 1280])
   test(
-    "DOCS-01 RESTORE-01 SECURITY-01 follow public instructions from guide to paired experiments at " +
+    "DOCS-01 RESTORE-01 SECURITY-01 OPS-02 follow public instructions from guide to paired experiments at " +
       width +
       "px",
     async ({ page }) => {
@@ -63,6 +63,7 @@ for (const width of [390, 1280])
         ["TypeScript SDK", "sdk", "12 executions"],
         ["Human review", "review", "Finalize decision"],
         ["Security", "security", "If a key is exposed"],
+        ["Self-hosting", "hosting", "npm run --silent probe"],
         ["Recovery", "operations", "npm run drill:restore"],
         ["Using the app", "app", "3 / 4"],
       ]) {

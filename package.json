@@ -19,6 +19,7 @@
     "e2e": "playwright test",
     "drill:load": "bash scripts/test-postgres.sh --load",
     "drill:restore": "bash scripts/test-postgres.sh --restore",
+    "probe": "node scripts/probe.mjs",
     "smoke": "node scripts/smoke.mjs",
     "verify": "npm run lint && npm run typecheck && npm run coverage && npm run build && npm run smoke && npm run stories",
     "coverage": "bash scripts/test-postgres.sh --coverage",

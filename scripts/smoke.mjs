@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { spawn, execFile } from "node:child_process";
 import { randomBytes } from "node:crypto";
+import { promisify } from "node:util";
 import { once } from "node:events";
 import { createServer } from "node:net";
 import process from "node:process";
@@ -104,6 +105,24 @@ try {
   assert.equal(authorized.status, 200);
   assert.match(authorized.headers.get("cache-control") ?? "", /no-store/);
   assert.deepEqual(await authorized.json(), { traces: [] });
+  const { stdout, stderr } = await promisify(execFile)(
+    process.execPath,
+    ["scripts/probe.mjs"],
+    {
+      timeout: 15000,
+      env: {
+        PROBE_KEY: key,
+        TRACE_API_PORT: String(api.port),
+        WEB_PORT: String(web.port),
+      },
+    },
+  );
+  assert.equal(stderr, "");
+  assert.deepEqual(JSON.parse(stdout), {
+    api: "ok",
+    guide: "ok",
+    storage: "ok",
+  });
   globalThis.console.log("Production smoke passed");
 } finally {
   await Promise.all(children.map(shutdown));

@@ -17,6 +17,7 @@ Choose a starting point.
 - [Review an answer](review.md) to collect independent judgments and resolve a disagreement.
 - [Practice recovery](operations.md) to check a PostgreSQL backup in an isolated local cluster.
 - [Check security](security.md) before distributing keys or deciding what data to use.
+- [Self-host a candidate](hosting.md) to verify the release package and monitor a local instance.
 
 ### Start the app demo
 

@@ -139,6 +139,11 @@ Use synthetic data only. See [comparison behavior](docs/decisions/0008-compariso
 Read the [threat model and access checklist](docs/guide/security.md) before distributing credentials. This local pilot is limited to synthetic data.
 
 
+## Self-hosting
+
+[Verify and run a source candidate](docs/guide/hosting.md) on a trusted local machine. The operator probe checks API liveness, public documentation and an authenticated read separately.
+
+
 ## Rehearse recovery
 
 Run `npm run drill:restore` with local PostgreSQL tools to test a disposable backup and restore. Run `npm run drill:load` to exercise concurrent traffic and recovery after a database outage. See the [operator guide](docs/guide/operations.md) for prerequisites, evidence and rollback.

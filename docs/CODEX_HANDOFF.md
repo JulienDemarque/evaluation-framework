@@ -162,8 +162,9 @@ For a first useful slice, implement Markdown/JSON comparison plus boolean, categ
 ### M6 — Public alpha
 - [x] Initial synthetic-pilot SecOps review and [threat model](guide/security.md). Release review and mitigation checks remain open.
 - [x] Public app guide, TypeScript quickstart, runnable examples and review walkthrough (DOCS-01). Extend with each new workflow.
-- [ ] Self-hosted deployment playbook and operational monitoring.
-- [ ] Load/reliability tests and release process.
+- [x] Local [self-hosting playbook and operator checks](guide/hosting.md) for the synthetic pilot.
+- [x] LOAD-01 mixed workload and interruption tests, RESTORE-01 recovery, OPS-02 candidate verification and rollback procedure.
+- [ ] Final integrated release validation on the intended branch, including remaining scale and security risks.
 
 ## Codex first-session execution plan
 
@@ -263,3 +264,5 @@ RESTORE-01 adds a [recovery exercise](guide/operations.md). Run npm run drill:re
 SECURITY-01 records the [threat model](guide/security.md) after the access and recovery reviews. SecOps identified unbounded completed-run and assignment reads and indefinite retention outside traces as high risks for shared hosting or sensitive data. Keep the pilot local and synthetic. Prioritize bounded reads, workload evidence, attribution and backup exclusions. Revisit the review before release and on every trust-boundary change.
 
 LOAD-01 adds npm run drill:load to the [operator guide](guide/operations.md). CI now requires a load report beside coverage and story evidence. A short local run exercises project isolation and storage recovery. Do not infer service capacity or readiness from liveness. Next bound history and review reads and document how to run, monitor and roll back a verified candidate.
+
+OPS-02 adds the [self-hosting playbook](guide/hosting.md) and npm run --silent probe. The probe distinguishes liveness from web and storage failures. Do not equate a successful read with write readiness or job health. Preserve credential isolation in the smoke test. Check gate, quality and source artifacts for the same revision before a release. The rollout guide is for the local synthetic pilot only.
