@@ -1,10 +1,11 @@
 import { sql } from "drizzle-orm";
 import { compareExperiments } from "@eval/sdk";
-import { experiments } from "./experiments.js";
+import { experiments, summaryDigest } from "./experiments.js";
 import { history } from "./history.js";
 
 type Query =
   | Record<string, never>
+  | { after: string }
   | { id: string }
   | { baseline: string; candidate: string; includeExamples?: true };
 
@@ -16,18 +17,41 @@ export function dashboard(
   const { load } = experiments(db, now);
   const { loadDataset } = history(db);
   return async (project: string, query: Query) => {
-    const ids =
-      "id" in query
-        ? [query.id]
-        : "baseline" in query
-          ? [query.baseline, query.candidate]
-          : [];
-    const filter = ids.length
-      ? sql`AND e.id IN (${sql.join(
-          ids.map((id) => sql`${id}`),
-          sql`,`,
-        )})`
-      : sql``;
+    if (!("id" in query) && !("baseline" in query)) {
+      const cursor = "after" in query ? sql`AND id > ${query.after}` : sql``;
+      const { rows } = await db.execute<{
+        id: string;
+        dataset: string;
+        version: string;
+        checksum: string;
+        summary: string | null;
+        summary_checksum: string;
+      }>(sql`SELECT id,dataset,version,checksum,summary_checksum,
+          CASE WHEN octet_length(summary)<=65536 THEN summary END AS summary
+        FROM sdk_experiments WHERE project=${project} ${cursor}
+        ORDER BY id LIMIT 26`);
+      const page = rows.slice(0, 25);
+      if (page.some((row) => row.summary === null)) return 413;
+      const entries = page.map(
+        ({ id, dataset, version, checksum, summary, summary_checksum }) => {
+          if (
+            summaryDigest(project, id, dataset, version, checksum, summary!) !==
+            summary_checksum
+          )
+            throw Error("Experiment summary integrity check failed");
+          return JSON.parse(summary!);
+        },
+      );
+      return {
+        experiments: entries,
+        ...(rows.length > 25 ? { next: page[24].id } : {}),
+      };
+    }
+    const ids = "id" in query ? [query.id] : [query.baseline, query.candidate];
+    const filter = sql`AND e.id IN (${sql.join(
+      ids.map((id) => sql`${id}`),
+      sql`,`,
+    )})`;
     const { rows } = await db.execute<{
       id: string;
       bytes: number;
@@ -35,37 +59,9 @@ export function dashboard(
     }>(sql`
  SELECT e.id,octet_length(e.body) AS bytes,octet_length(d.body) AS dataset_bytes
  FROM sdk_experiments e JOIN dataset_versions d ON d.project=e.project AND d.dataset=e.dataset AND d.version=e.version
- WHERE e.project=${project} ${filter} ORDER BY e.id LIMIT 101`);
+ WHERE e.project=${project} ${filter} LIMIT 2`);
     if (ids.some((id) => !rows.some((row) => row.id === id))) return 404;
-    if (
-      rows.length > 100 ||
-      rows.reduce((n, row) => n + row.bytes, 0) > 8388608
-    )
-      return 413;
-    if (!ids.length) {
-      const summaries = [];
-      for (const row of rows) {
-        const result = (await load(project, row.id))!;
-        const {
-          id,
-          name,
-          datasetId,
-          datasetVersion,
-          taskVersion,
-          repetitions,
-        } = result.manifest;
-        summaries.push({
-          id,
-          name,
-          datasetId,
-          datasetVersion,
-          taskVersion,
-          repetitions,
-          examples: result.executions.length / repetitions,
-        });
-      }
-      return { experiments: summaries };
-    }
+    if (rows.reduce((n, row) => n + row.bytes, 0) > 8388608) return 413;
     if (rows.some((row) => row.dataset_bytes > 4194304)) return 413;
     const a = (await load(project, ids[0]))!;
     const m = a.manifest;

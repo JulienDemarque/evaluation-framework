@@ -261,7 +261,7 @@
 }
 .dashboard .counts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%,145px),1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
   gap: 8px;
   margin-top: 16px;
 }
@@ -279,10 +279,84 @@
 .dashboard .counts .track span {
   background: #52525b;
 }
-.dashboard .counts button:nth-child(2) .track span {background:#be123c}
-.dashboard .counts button:nth-child(3) .track span {background:#047857}
-.dashboard .counts button:nth-child(5) .track span {background:#92400e}
+.dashboard .counts button:nth-child(2) .track span {
+  background: #be123c;
+}
+.dashboard .counts button:nth-child(3) .track span {
+  background: #047857;
+}
+.dashboard .counts button:nth-child(5) .track span {
+  background: #92400e;
+}
 .dashboard .breakdown table {
   table-layout: fixed;
   min-width: 620px;
+}
+.dashboard .pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+}
+.dashboard .pager span {
+  font-weight: 600;
+}
+.dashboard .pager button[aria-disabled="true"] {
+  color: #71717a;
+  border-color: #e4e4e7;
+  background: #fafafa;
+  cursor: default;
+}
+.dashboard .bar > div {
+  min-width: 0;
+}
+.dashboard .tag {
+  max-width: 100%;
+  margin-bottom: 4px;
+}
+.dashboard .tag button {
+  margin-left: 6px;
+  min-width: 28px;
+  min-height: 28px;
+  font-size: 16px;
+  padding: 0;
+}
+
+/* A long label on one page must not resize the columns or break headings. */
+.dashboard .archive {
+  table-layout: fixed;
+  min-width: 850px;
+}
+.dashboard .archive th {
+  white-space: nowrap;
+}
+.dashboard .archive th:first-child {
+  width: 76px;
+}
+.dashboard .archive th:nth-child(3) {
+  width: 32%;
+}
+.dashboard .archive th:nth-child(4) {
+  width: 118px;
+}
+.dashboard .archive th:nth-child(5) {
+  width: 98px;
+}
+.dashboard .archive th:last-child {
+  width: 110px;
+}
+.dashboard .archive small {
+  max-width: none;
+  font:
+    12px/1.45 ui-monospace,
+    monospace;
+}
+@media (min-width: 781px) {
+  .dashboard aside {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: auto;
+  }
 }

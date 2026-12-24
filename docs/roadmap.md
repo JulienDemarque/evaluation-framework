@@ -62,3 +62,5 @@ M6 documentation starts with [DOCS-01](guide/README.md), covering local setup, t
 [LOAD-01](guide/operations.md#exercise-concurrent-requests-and-database-recovery) exercises four isolated projects, 768 mixed requests, database interruption and verified recovery. Preserve the aggregate report in CI. Long histories, overload admission and sustained throughput remain separate release checks.
 
 [OPS-02](guide/hosting.md) adds release verification, loopback startup, an operator probe and rollback guidance. The production-build smoke test exercises the probe. The probe needs a read key and verifies one project through the web proxy. Broader rollout still requires workload limits, a final security review and release approval.
+
+[DASH-02](decisions/0023-experiment-pages.md) scales the SDK experiment list past 100 entries with verified, indexed summaries. Preserve selections and paired evidence across pages. Schema 10 requires an offline upgrade. The legacy run list and reviewer queue still need bounded reads.

@@ -131,6 +131,19 @@ export async function seed(url: string) {
             await restored.experiments.load(project, run.manifest.id),
             run,
           );
+          assert.deepEqual(await restored.dashboard(project, {}), {
+            experiments: [
+              {
+                id: run.manifest.id,
+                name: run.manifest.name,
+                datasetId: dataset.datasetId,
+                datasetVersion: dataset.version,
+                taskVersion: run.manifest.taskVersion,
+                repetitions: 2,
+                examples: 1,
+              },
+            ],
+          });
           assert.deepEqual(await restored.reviews.read(judge, id), history);
           assert.deepEqual(
             await restored.history.loadDataset(

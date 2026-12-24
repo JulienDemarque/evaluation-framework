@@ -11,6 +11,9 @@ const compare = {
   read: projects.compare,
   ingest: (process.env.COMPARE_INGEST_KEY ??= randomBytes(32).toString("hex")),
 };
+const pages = {
+  read: (process.env.PAGES_TEST_KEY ??= randomBytes(32).toString("hex")),
+};
 const reviewers = ["alice", "bob", "judge", "empty"].map((actor) => {
   const name = actor.toUpperCase() + "_REVIEW_KEY";
   const key = (process.env[name] ??= randomBytes(32).toString("hex"));
@@ -30,7 +33,8 @@ export default defineConfig({
       url: "http://127.0.0.1:4311/health",
       env: {
         PORT: "4311",
-        TRACE_KEYS: JSON.stringify({ ...projects, compare }),
+        SEED_EXPERIMENT_PAGES: "1",
+        TRACE_KEYS: JSON.stringify({ ...projects, compare, pages }),
         REVIEW_KEYS: JSON.stringify(reviewers),
         TRACE_DATABASE_URL: "",
         TRACE_DIR: "memory://",

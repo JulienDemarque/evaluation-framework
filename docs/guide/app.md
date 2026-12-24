@@ -49,3 +49,13 @@ TRACE_KEYS="{\"demo\":{\"read\":\"$READ_KEY\",\"ingest\":\"$INGEST_KEY\"}}" \
 **Upgrade or rotate.** A legacy string value for a project still grants both operations. Replace it with the role object above using fresh secrets. Stop every old instance, update the API and clients, then restart. Check that the old key and the collector both receive HTTP 401 on `GET /api/v1/traces` and that the new read key receives 200. Send a synthetic batch with the new collector key and check for HTTP 200. Keys have no automatic expiry.
 
 If configuration fails, check for misspelled roles, empty objects and duplicated keys. Restore the last working role configuration with uncompromised keys and restart. Older builds require a combined key, which increases access. Keep collection and analysis offline if that would give a client unwanted permissions. Restarting the example discards its in-memory traces.
+
+### Compare experiments on different pages
+
+In projects with more than 25 archived experiments, use **Next page** and **Previous page** above the experiment table. The list is ordered by experiment ID. Use the ID beside a name to distinguish repeated names. The small guided demo fits on one page. Experiment names and task versions longer than 256 Unicode code points show a truncated label. Use the experiment ID to distinguish variants. Full labels remain in the SDK archive.
+
+1. Select the baseline. Move to the page containing the candidate. Check the baseline tag to confirm that your first choice is still selected.
+2. Select the candidate and choose **Compare selected**. Check the two experiment IDs in the comparison headings. The estimates and intervals use all eligible examples in that pair, regardless of which page is visible.
+3. Use the × button on a selection to remove it without going back to its page. If you remove the baseline, the remaining experiment becomes the baseline.
+
+If a page request fails, retry the same navigation button. Changing your key or losing access clears the list and selections. **Load experiments** restarts from the first page and clears the pair. Use it to find new experiments that sort before your current page.

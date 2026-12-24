@@ -136,6 +136,7 @@ it("AUDIT-01 upgrades matching v8 history atomically and detects later drift", a
  CREATE TABLE trace_migrations(version integer PRIMARY KEY);
  INSERT INTO trace_migrations SELECT generate_series(1,8);
  CREATE TABLE spans(received timestamptz);
+ CREATE TABLE sdk_experiments(project text,id text,dataset text,version text,body text,checksum text);
  CREATE TABLE review_tasks(project text,id text,queue text,creator text,created_at timestamptz DEFAULT now(),
  reviewers text[],adjudicator text,body text,checksum text,PRIMARY KEY(project,id));
  CREATE TABLE review_events(project text,task text,actor text,revision integer,kind text,

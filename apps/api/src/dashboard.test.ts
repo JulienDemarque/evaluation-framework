@@ -4,6 +4,7 @@ import { drizzle } from "drizzle-orm/pglite";
 import { ExperimentClient, importDataset, type Dataset } from "@eval/sdk";
 import { buildApp } from "./app.js";
 import { projectKeys } from "./routes.js";
+import { digest } from "./history.js";
 import { createStore } from "./store.js";
 
 it("DASH-01 projects only requested project evidence and enforces pilot limits", async () => {
@@ -128,12 +129,118 @@ it("DASH-01 projects only requested project evidence and enforces pilot limits",
       "UPDATE sdk_experiments SET body=repeat('x',8388609) WHERE id=$1",
       [baseline],
     );
-    expect((await post({})).statusCode).toBe(413);
-    await db.exec(
-      "INSERT INTO sdk_experiments SELECT project, 'x'||i, dataset,version,'{}',checksum FROM (SELECT * FROM sdk_experiments LIMIT 1) a CROSS JOIN generate_series(1,101) i",
-    );
+    expect((await post({ id: baseline })).statusCode).toBe(413);
+    await db.exec("UPDATE sdk_experiments SET summary=repeat('x',65537)");
     expect((await post({})).statusCode).toBe(413);
   } finally {
     await app.close();
+  }
+}, 30000);
+
+it("DASH-02 backfills legacy metadata atomically, verifies page boundaries and rejects altered projections", async () => {
+  const client = new PGlite();
+  const open = () => createStore(drizzle(client), async () => {}, Date.now);
+  try {
+    await client.exec(`
+      CREATE TABLE trace_migrations(version integer PRIMARY KEY);
+      INSERT INTO trace_migrations SELECT generate_series(1,9);
+      CREATE TABLE spans(received timestamptz);
+      CREATE TABLE dataset_versions(project text,dataset text,version text,body text,PRIMARY KEY(project,dataset,version));
+      CREATE TABLE sdk_experiments(project text,id text,dataset text,version text,
+        body text,checksum text,PRIMARY KEY(project,id));`);
+    const dataset = importDataset(
+      "support",
+      '{"id":"a","input":"input","reference":"private"}',
+    );
+    const run = await new ExperimentClient().runExperiment({
+      dataset,
+      name: "trial\0x\ud800",
+      taskVersion: "🌐".repeat(260),
+      repetitions: 2,
+      task: () => "private".repeat(14000),
+      evaluators: [
+        {
+          id: "e",
+          version: "1",
+          direction: "higher",
+          min: 0,
+          max: 1,
+          evaluate: () => 1,
+        },
+      ],
+    });
+    const legacy = (id: string) =>
+      JSON.stringify({
+        project: "p",
+        result: { ...run, manifest: { ...run.manifest, id } },
+      });
+    const ids = Array.from({ length: 50 }, (_, i) =>
+      String(i).padStart(2, "0"),
+    );
+    // Even a page-sized subset can span megabytes of stored predictions.
+    expect(Buffer.byteLength(legacy("00")) * ids.length).toBeGreaterThan(
+      8388608,
+    );
+    for (const id of ids) {
+      const body = legacy(id);
+      await client.query(
+        "INSERT INTO sdk_experiments VALUES ('p',$1,'support',$2,$3,$4)",
+        [id, dataset.version, body, id === "49" ? "corrupt" : digest(body)],
+      );
+    }
+    await expect(open()).rejects.toThrow("integrity");
+    expect(
+      (await client.query("SELECT max(version) AS v FROM trace_migrations"))
+        .rows,
+    ).toEqual([{ v: 9 }]);
+    expect(
+      (
+        await client.query(
+          "SELECT column_name FROM information_schema.columns WHERE table_name='sdk_experiments' AND column_name='summary'",
+        )
+      ).rows,
+    ).toEqual([]);
+    await client.query("UPDATE sdk_experiments SET checksum=$1 WHERE id='49'", [
+      digest(legacy("49")),
+    ]);
+    const store = await open();
+    try {
+      await store.history.saveDataset("p", dataset);
+      const pages = store.dashboard;
+      const expected = ids.map((id) => ({
+        id,
+        datasetId: "support",
+        datasetVersion: dataset.version,
+        name: run.manifest.name,
+        taskVersion: "🌐".repeat(256) + "… [truncated]",
+        examples: 1,
+        repetitions: 2,
+      }));
+      expect(await pages("p", {})).toEqual({
+        experiments: expected.slice(0, 25),
+        next: "24",
+      });
+      expect(await pages("p", { after: "24" })).toEqual({
+        experiments: expected.slice(25),
+      });
+      expect(await pages("p", { after: "49" })).toEqual({ experiments: [] });
+      expect(await pages("q", { after: "24" })).toEqual({ experiments: [] });
+      expect(
+        (await client.query("SELECT body FROM sdk_experiments WHERE id='49'"))
+          .rows,
+      ).toEqual([{ body: legacy("49") }]);
+      await client.exec(
+        "UPDATE sdk_experiments SET summary='{}' WHERE id='25'",
+      );
+      expect(await pages("p", {})).toMatchObject({ next: "24" });
+      await expect(pages("p", { after: "24" })).rejects.toThrow("integrity");
+      await client.exec("UPDATE sdk_experiments SET body='{}' WHERE id='00'");
+      await expect(pages("p", {})).rejects.toThrow("integrity");
+      await expect(pages("p", { id: "00" })).rejects.toThrow("integrity");
+    } finally {
+      await store.close();
+    }
+  } finally {
+    await client.close();
   }
 }, 30000);

@@ -168,7 +168,7 @@ export function traceRoutes(
   app.get("/api/v1/runs", read, async (req) => ({
     runs: await store.history.listRuns(projects.get(req)!),
   }));
-  const jsonOptions: import("fastify").RouteShorthandOptions = {
+  const readJsonOptions: import("fastify").RouteShorthandOptions = {
     ...read,
     errorHandler(error, _req, reply) {
       const status = error.statusCode;
@@ -180,12 +180,13 @@ export function traceRoutes(
   if (dashboard) {
     const query = z.union([
       z.strictObject({}),
+      z.strictObject({ after: id }),
       z.strictObject({ id }),
       comparison.extend({ includeExamples: z.literal(true).optional() }),
     ]);
     app.post(
       "/api/v1/experiments",
-      { ...jsonOptions, bodyLimit: 4096 },
+      { ...readJsonOptions, bodyLimit: 4096 },
       async (req, reply) => {
         const parsed = query.safeParse(req.body);
         if (!parsed.success)
@@ -197,7 +198,7 @@ export function traceRoutes(
       },
     );
   }
-  app.post("/api/v1/compare", jsonOptions, async (req, reply) => {
+  app.post("/api/v1/compare", readJsonOptions, async (req, reply) => {
     const parsed = comparison.safeParse(req.body);
     if (!parsed.success)
       return reply.code(400).send({ error: { code: "invalid_request" } });

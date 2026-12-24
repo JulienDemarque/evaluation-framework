@@ -3,7 +3,12 @@ import { escalation } from "./escalation.js";
 import { alignment } from "./alignment.js";
 import { checkpoint } from "./checkpoint.js";
 import { dashboard } from "./dashboard.js";
-import { experiments } from "./experiments.js";
+import {
+  decodeExperiment,
+  experiments,
+  summarize,
+  type ExperimentRow,
+} from "./experiments.js";
 import { reviews } from "./reviews.js";
 import { jobs } from "./jobs.js";
 import { history } from "./history.js";
@@ -55,7 +60,7 @@ export async function createStore(
         sql`SELECT version FROM trace_migrations ORDER BY version`,
       );
       if (
-        applied.rows.length > 9 ||
+        applied.rows.length > 10 ||
         applied.rows.some((row, index) => row.version !== index + 1)
       )
         throw new Error("Unsupported trace schema");
@@ -200,6 +205,47 @@ export async function createStore(
         await tx.execute(sql`CREATE TRIGGER stamp_review_event BEFORE INSERT ON review_events
           FOR EACH ROW EXECUTE FUNCTION stamp_review_event()`);
         await tx.execute(sql`INSERT INTO trace_migrations(version) VALUES (9)`);
+      }
+      if (applied.rows.length < 10) {
+        await tx.execute(
+          sql`ALTER TABLE sdk_experiments ADD COLUMN summary text, ADD COLUMN summary_checksum text`,
+        );
+        // An archive can be much larger than a page of metadata. Decode one at a time.
+        await tx.execute(sql`DECLARE legacy_experiments NO SCROLL CURSOR FOR
+          SELECT project,id,dataset,version,body,checksum FROM sdk_experiments`);
+        for (;;) {
+          const { rows } = await tx.execute<
+            ExperimentRow & { project: string; id: string }
+          >(sql`FETCH NEXT FROM legacy_experiments`);
+          if (!rows.length) break;
+          const row = rows[0];
+          const result = decodeExperiment(row.project, row.id, row);
+          const { summary, stamp } = summarize(
+            row.project,
+            result,
+            row.checksum,
+          );
+          await tx.execute(sql`UPDATE sdk_experiments SET summary=${summary},summary_checksum=${stamp}
+            WHERE project=${row.project} AND id=${row.id}`);
+        }
+        await tx.execute(sql`CLOSE legacy_experiments`);
+        await tx.execute(
+          sql`ALTER TABLE sdk_experiments ALTER COLUMN summary SET NOT NULL, ALTER COLUMN summary_checksum SET NOT NULL`,
+        );
+        // Published evidence is immutable. Do not trust its projection after a direct rewrite.
+        await tx.execute(sql`CREATE FUNCTION invalidate_experiment_summary()
+          RETURNS trigger LANGUAGE plpgsql AS $$
+          BEGIN
+            NEW.summary_checksum := 'invalid';
+            RETURN NEW;
+          END
+        $$`);
+        await tx.execute(sql`CREATE TRIGGER invalidate_experiment_summary BEFORE UPDATE OF body ON sdk_experiments
+          FOR EACH ROW WHEN (OLD.body IS DISTINCT FROM NEW.body)
+          EXECUTE FUNCTION invalidate_experiment_summary()`);
+        await tx.execute(
+          sql`INSERT INTO trace_migrations(version) VALUES (10)`,
+        );
       }
     });
     await purge();
