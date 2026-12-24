@@ -4,7 +4,7 @@ An operator can opt into SDK archive reads with EXPERIMENT_DASHBOARD=1. Existing
 
 The browser uses a fixed same-origin proxy. POST /api/v1/experiments accepts an empty object for summaries, an id for detail or ordered baseline and candidate IDs for comparison. POST keeps identifiers out of URLs. The server derives project scope from authentication and omits task parameters. It calls the local comparison method without storing a new analysis. The browser checks for the expected root span ID before displaying trace evidence. Unavailable spans do not invalidate the archived outcome.
 
-Reject oversized requests and archives rather than presenting a partial comparison. The request limit is 4 KiB. The reader allows 100 experiments per list, 8 MiB of combined experiment records per read and 4 MiB per requested dataset for detail and comparison. Comparison limits baseline evaluator count times dataset size to 1,024 to bound synchronous resampling. Lists currently verify full records. Before broader release, paginate indexed metadata, isolate compute, and enforce disclosure rules and ingestion recovery separately.
+Reject oversized requests and archives rather than presenting a partial comparison. The request limit is 4 KiB. [DASH-02](0023-experiment-pages.md) supersedes the original 100-experiment list limit. The reader allows 8 MiB of combined experiment records and 4 MiB per requested dataset for detail and comparison. Comparison limits baseline evaluator count times dataset size to 1,024 to bound synchronous resampling. Lists verify indexed summaries. Before broader release, isolate compute, and enforce disclosure rules and ingestion recovery separately.
 
 ## SEGMENT-01 · Example breakdown
 

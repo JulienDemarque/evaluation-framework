@@ -142,6 +142,54 @@ try {
   await provider.shutdown();
 }
 
+// Only the Playwright server requests this extra archive. Keep the demo small.
+if (
+  process.env.SEED_EXPERIMENT_PAGES === "1" &&
+  Array.from(keys.values()).some(({ project }) => project === "pages")
+) {
+  const archive = new ExperimentClient();
+  await store.history.saveDataset("pages", dataset);
+  for (let n = 1; n <= 101; n++) {
+    const id = "trial-" + String(n).padStart(3, "0");
+    const result = await archive.runExperiment({
+      dataset,
+      name: n === 1 || n === 26 ? "Policy" : id,
+      taskVersion: "v" + n,
+      parameters: { prompt: "private-page-fixture" },
+      repetitions: 2,
+      task: ({ exampleId }) => {
+        if (exampleId === "tracking") return true;
+        if (n === 26 && exampleId === "returns") return 30;
+        if (exampleId === "delivery") return n === 26 ? 3 : 5;
+        return null;
+      },
+      evaluators: [
+        {
+          id: "exact",
+          version: "1",
+          direction: "higher",
+          min: 0,
+          max: 1,
+          evaluate: ({ output, reference }) => Number(output === reference),
+        },
+        {
+          id: "answered",
+          version: "1",
+          direction: "higher",
+          min: 0,
+          max: 1,
+          evaluate: ({ output }) => Number(output !== null),
+        },
+      ],
+    });
+    // Stable synthetic IDs put the two Policy variants on opposite sides of a page boundary.
+    await store.experiments.save("pages", {
+      ...result,
+      manifest: { ...result.manifest, id },
+    });
+  }
+}
+
 const baseline = await evaluate(base, dataset, async ({ id }) => {
   if (id === "delivery") return 5;
   if (id === "returns") return 30;

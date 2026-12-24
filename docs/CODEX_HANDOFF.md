@@ -31,7 +31,7 @@ Do **not** embed or fork Phoenix, Langfuse or Label Studio as a product dependen
 - Repository: https://github.com/JulienDemarque/evaluation-framework (public).
 - Default branch: `main`.
 - PRs #1, #6–17 and #19–23 merged, including MIT licensing, CI gates, human review and the SDK-first design.
-- PRs #24–41 remain an open dependency chain at this checkpoint. SDK execution, paired inference, experiment dashboard, curation, public guides and hardening described below are on review branches. Verify each base and CI result before integration. The stack starts with #24.
+- PRs #24–42 remain an open dependency chain at this checkpoint. SDK execution, paired inference, experiment dashboard, curation, public guides and hardening described below are on review branches. Verify each base and CI result before integration. The stack starts with #24.
 - The synthetic pilot includes project keys, OTLP JSON, trace inspection and the JS SDK example. Exact-match evaluation uses immutable dataset versions and preserves failed outcomes.
 - PRs #12–16 introduced experiment history, structured judging, mock SDK transport, prediction recovery and run comparison. Check GitHub for subsequent changes.
 - Issues: [OTLP ingestion #2](https://github.com/JulienDemarque/evaluation-framework/issues/2), [dataset/evaluator domain #3](https://github.com/JulienDemarque/evaluation-framework/issues/3), [annotation engine #4](https://github.com/JulienDemarque/evaluation-framework/issues/4), [statistics #5](https://github.com/JulienDemarque/evaluation-framework/issues/5).
@@ -266,3 +266,5 @@ SECURITY-01 records the [threat model](guide/security.md) after the access and r
 LOAD-01 adds npm run drill:load to the [operator guide](guide/operations.md). CI now requires a load report beside coverage and story evidence. A short local run exercises project isolation and storage recovery. Do not infer service capacity or readiness from liveness. Next bound history and review reads and document how to run, monitor and roll back a verified candidate.
 
 OPS-02 adds the [self-hosting playbook](guide/hosting.md) and npm run --silent probe. The probe distinguishes liveness from web and storage failures. Do not equate a successful read with write readiness or job health. Preserve credential isolation in the smoke test. Check gate, quality and source artifacts for the same revision before a release. The rollout guide is for the local synthetic pilot only.
+
+DASH-02 adds [experiment pagination](decisions/0023-experiment-pages.md) with 25 rows per request and ordered cross-page selection. Schema 10 verifies and backfills existing archives. Keep the summary separate from the full evidence check, and preserve explicit read permissions. The SDK list no longer loads every experiment. Prioritize the independent legacy history and queue reads before broader hosting.

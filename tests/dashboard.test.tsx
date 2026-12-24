@@ -221,3 +221,103 @@ it("keeps identical SDK names distinct when choosing the baseline and reading th
     includeExamples: true,
   });
 });
+
+it("DASH-02 compares distinct pages by ID, retries and removes off-page selections", async () => {
+  setup();
+  const first = { experiments: [sample], next: "step-1" };
+  const middle = { experiments: [{ ...sample, id: "second" }], next: "step-2" };
+  reply(first);
+  await click("Load experiments");
+  const lastQuery = () => JSON.parse(mock.mock.calls.at(-1)![1].body);
+  const selected = (id: string) =>
+    (screen.getByLabelText("Select Baseline · " + id) as HTMLInputElement)
+      .checked;
+  await click("Previous page");
+  expect(mock).toHaveBeenCalledTimes(1);
+  select("Baseline · base");
+  reply({}, 503);
+  await click("Next page");
+  expect(status()).toMatch(/Try again/);
+  expect(screen.getByText("Page 1")).toBeTruthy();
+  expect(selected("base")).toBe(true);
+  expect(lastQuery()).toEqual({ after: "step-1" });
+  reply(middle);
+  await click("Next page");
+  expect(lastQuery()).toEqual({ after: "step-1" });
+  expect(status()).toMatch(/page 2/);
+  expect(selected("second")).toBe(false);
+  select("Baseline · second");
+  reply({ experiments: [{ ...sample, id: "third" }] });
+  await click("Next page");
+  expect(lastQuery()).toEqual({ after: "step-2" });
+  await click("Next page");
+  expect(mock).toHaveBeenCalledTimes(4);
+  reply(middle);
+  await click("Previous page");
+  expect(selected("second")).toBe(true);
+  expect(lastQuery()).toEqual({ after: "step-1" });
+  reply(first);
+  await click("Previous page");
+  expect(lastQuery()).toEqual({});
+  expect(selected("base")).toBe(true);
+  reply({ evaluations: [] });
+  await click("Compare selected");
+  expect(lastQuery()).toEqual({
+    baseline: "base",
+    candidate: "second",
+    includeExamples: true,
+  });
+  expect(
+    screen.getByRole("columnheader", { name: "Baseline · Baseline · base" }),
+  ).toBeTruthy();
+  expect(
+    screen.getByRole("columnheader", { name: "Candidate · Baseline · second" }),
+  ).toBeTruthy();
+  expect(document.activeElement).toBe(
+    screen.getByRole("heading", { name: "Compare experiments" }),
+  );
+  await click("Remove candidate");
+  expect(screen.queryByText("Compare experiments")).toBeNull();
+  expect(selected("base")).toBe(true);
+  await click("Remove baseline");
+  expect(selected("base")).toBe(false);
+  reply({ items: [], executions: [] });
+  await click("Baseline · base");
+  expect(document.activeElement).toBe(
+    screen.getByRole("heading", { name: "Baseline · base · Examples" }),
+  );
+});
+
+it("DASH-02 blocks repeat navigation, ignores late pages and clears cursors on denial", async () => {
+  setup();
+  const first = { experiments: [sample], next: "private" };
+  reply(first);
+  await click("Load experiments");
+  select("Baseline · base");
+  let release!: () => void;
+  mock.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        release = () => resolve(Response.json(list));
+      }),
+  );
+  await click("Next page");
+  await click("Previous page");
+  await click("Next page");
+  expect(mock).toHaveBeenCalledTimes(2);
+  edit("other");
+  await act(async () => release());
+  expect(screen.queryByRole("navigation")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Remove baseline" })).toBeNull();
+  expect(screen.queryByText("Revised")).toBeNull();
+  reply(first);
+  await click("Load experiments");
+  expect(JSON.parse(mock.mock.calls.at(-1)![1].body)).toEqual({});
+  select("Baseline · base");
+  reply({}, 403);
+  await click("Next page");
+  expect(status()).toMatch(/Access denied/);
+  expect(screen.queryByRole("navigation")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Remove baseline" })).toBeNull();
+  expect(screen.queryByRole("table")).toBeNull();
+});

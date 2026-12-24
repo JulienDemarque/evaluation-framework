@@ -13,6 +13,7 @@ type Experiment = {
   examples: number;
   repetitions: number;
 };
+type ArchiveRow = Experiment & { label: string };
 type Item = { id: string; input: unknown; reference: unknown };
 type Execution = {
   exampleId: string;
@@ -56,27 +57,47 @@ type Evaluation = { id: string } & (
 function value(n: number | null) {
   return n === null ? "Unavailable" : n.toFixed(3);
 }
+// Move past the long archive table after the requested evidence arrives.
+function EvidenceHeading({
+  children,
+  paged,
+}: {
+  children: string;
+  paged: boolean;
+}) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (paged) heading.current!.focus();
+  }, [paged]);
+  return (
+    <h2 ref={heading} tabIndex={-1}>
+      {children}
+    </h2>
+  );
+}
 function Comparison({
+  paged,
   pair,
   results,
   ids,
 }: {
-  pair: Experiment[];
+  paged: boolean;
+  pair: ArchiveRow[];
   results: Evaluation[];
   ids: string[];
 }) {
   const metrics = results.filter((e) => e.status === "compatible");
   return (
     <section>
-      <h2>Compare experiments</h2>
+      <EvidenceHeading paged={paged}>Compare experiments</EvidenceHeading>
       <p>Candidate minus baseline · Original score units</p>
       <div className="frame" tabIndex={0}>
         <table aria-label="Evaluator comparison">
           <thead>
             <tr>
               <th>Evaluator</th>
-              <th>Baseline · {pair[0].name}</th>
-              <th>Candidate · {pair[1].name}</th>
+              <th>Baseline · {pair[0].label}</th>
+              <th>Candidate · {pair[1].label}</th>
               <th>Difference</th>
               <th>95% confidence interval</th>
               <th>Paired examples</th>
@@ -130,8 +151,13 @@ export default function Dashboard() {
   const [ready, hydrate] = useState(false);
   useEffect(() => hydrate(true), []);
   const [key, setKey] = useState("");
-  const [experiments, list] = useState<Experiment[]>([]);
-  const [chosen, select] = useState<Experiment[]>([]);
+  const [experiments, list] = useState<ArchiveRow[]>([]);
+  const [chosen, select] = useState<ArchiveRow[]>([]);
+  const selectedIds = new Set(chosen.map((row) => row.id));
+  // Only retain page boundaries. The selected pair can outlive the visible rows.
+  const [cursors, setCursors] = useState<string[]>([]);
+  const [next, setNext] = useState<string>();
+  const paged = cursors.length > 0 || !!next;
   const [detail, show] = useState<Detail & { name: string }>();
   const [item, pick] = useState<Item>();
   const [trace, inspect] = useState<Trace & { id: string }>();
@@ -152,14 +178,21 @@ export default function Dashboard() {
     current.current?.abort();
     loading(false);
     list([]);
+    setCursors([]);
+    setNext(undefined);
     select([]);
     clearDetail();
     status("");
   }
+  function remove(id: string) {
+    compare(undefined);
+    status("");
+    select(chosen.filter((row) => row.id !== id));
+  }
   async function request(
-    experiment?: Experiment,
+    experiment?: ArchiveRow,
     execution?: Execution,
-    refresh = false,
+    page?: string[],
   ) {
     const controller = new AbortController();
     current.current = controller;
@@ -184,13 +217,13 @@ export default function Dashboard() {
             body: JSON.stringify(
               experiment
                 ? { id: experiment.id }
-                : !refresh
+                : !page
                   ? {
                       baseline: chosen[0].id,
                       candidate: chosen[1].id,
                       includeExamples: true,
                     }
-                  : {},
+                  : { after: page.at(-1) },
             ),
           });
       if (!response.ok) throw response.status;
@@ -202,22 +235,31 @@ export default function Dashboard() {
         inspect({ ...data, id: execution.traceId });
         status("Trace loaded.");
       } else if (experiment) {
-        show({ ...data, name: experiment.name });
+        show({ ...data, name: experiment.label });
         status("Choose an example.");
-      } else if (!refresh) {
+      } else if (!page) {
         compare(data);
         status("Comparison ready.");
       } else {
         const rows: Experiment[] = data.experiments;
+        const multiple = page.length > 0 || !!data.next;
         list(
-          rows.map((row) =>
-            rows.some((other) => other.id !== row.id && other.name === row.name)
-              ? { ...row, name: row.name + " · " + row.id }
-              : row,
-          ),
+          rows.map((row) => ({
+            ...row,
+            label:
+              multiple ||
+              rows.some(
+                (other) => other.id !== row.id && other.name === row.name,
+              )
+                ? row.name + " · " + row.id
+                : row.name,
+          })),
         );
+        setCursors(page);
+        setNext(data.next);
         status(
-          data.experiments.length ? "Choose an experiment." : "No experiments",
+          (multiple ? "Showing page " + (page.length + 1) + ". " : "") +
+            (rows.length ? "Choose an experiment." : "No experiments"),
         );
       }
     } catch (error) {
@@ -261,7 +303,7 @@ export default function Dashboard() {
             onSubmit={(event) => {
               event.preventDefault();
               reset();
-              void request(undefined, undefined, true);
+              void request(undefined, undefined, []);
             }}
           >
             <input
@@ -281,14 +323,25 @@ export default function Dashboard() {
           </form>
         </div>
         <p role="status">{message}</p>
-        {experiments.length > 0 && (
+        {(experiments.length > 0 || paged) && (
           <>
             <div className="bar">
               <div>
                 {chosen.length
                   ? chosen.map((e, i) => (
                       <span className="tag" key={e.id}>
-                        {i ? "Candidate" : "Baseline"} · {e.name}
+                        {i ? "Candidate" : "Baseline"} · {e.label}
+                        {paged && (
+                          <button
+                            disabled={busy}
+                            aria-label={
+                              i ? "Remove candidate" : "Remove baseline"
+                            }
+                            onClick={() => remove(e.id)}
+                          >
+                            ×
+                          </button>
+                        )}
                       </span>
                     ))
                   : "Select a baseline, then a candidate from the same snapshot."}
@@ -301,6 +354,29 @@ export default function Dashboard() {
                 Compare selected
               </button>
             </div>
+            {paged && (
+              <nav className="pager" aria-label="Experiment pages">
+                <button
+                  aria-disabled={busy || !cursors.length}
+                  onClick={() => {
+                    if (!busy && cursors.length)
+                      void request(undefined, undefined, cursors.slice(0, -1));
+                  }}
+                >
+                  Previous page
+                </button>
+                <span>Page {cursors.length + 1}</span>
+                <button
+                  aria-disabled={busy || !next}
+                  onClick={() => {
+                    if (!busy && next)
+                      void request(undefined, undefined, [...cursors, next]);
+                  }}
+                >
+                  Next page
+                </button>
+              </nav>
+            )}
             <div className="frame" tabIndex={0}>
               <table aria-label="Archived experiments">
                 <thead>
@@ -319,28 +395,28 @@ export default function Dashboard() {
                       <td>
                         <input
                           type="checkbox"
-                          aria-label={"Select " + e.name}
-                          checked={chosen.includes(e)}
+                          aria-label={"Select " + e.label}
+                          checked={selectedIds.has(e.id)}
                           disabled={
-                            busy || (!chosen.includes(e) && chosen.length === 2)
+                            busy ||
+                            (!selectedIds.has(e.id) && chosen.length === 2)
                           }
                           onChange={(event) => {
-                            compare(undefined);
-                            select(
-                              event.target.checked
-                                ? [...chosen, e]
-                                : chosen.filter((c) => c !== e),
-                            );
+                            if (event.target.checked) {
+                              compare(undefined);
+                              select([...chosen, e]);
+                            } else remove(e.id);
                           }}
                         />
                       </td>
                       <td>
                         <button
                           className="link"
+                          aria-label={e.label}
                           disabled={busy}
                           onClick={() => void request(e)}
                         >
-                          {e.name}
+                          {paged ? e.name : e.label}
                         </button>
                         <small>{e.id}</small>
                       </td>
@@ -360,6 +436,7 @@ export default function Dashboard() {
         )}
         {results && (
           <Comparison
+            paged={paged}
             pair={chosen}
             results={results.evaluations}
             ids={results.exampleIds}
@@ -367,7 +444,9 @@ export default function Dashboard() {
         )}
         {detail && (
           <section>
-            <h2>{detail.name} · Examples</h2>
+            <EvidenceHeading paged={paged}>
+              {detail.name + " · Examples"}
+            </EvidenceHeading>
             <div className="bar examples">
               {detail.items.map((i) => (
                 <button

@@ -389,5 +389,14 @@
       "Provide a scriptable local check for API liveness, public documentation and a project-scoped storage read through the web proxy. Require a reader credential, fixed loopback destinations and bounded waits. Report only safe statuses and use a nonzero exit on failure.",
       "Verify success, invalid configuration, wrong role, unavailable storage, redirect refusal and recovery without printing secrets or returned data. Exercise the guide by keyboard at mobile and desktop widths."
     ]
+  },
+  {
+    "id": "DASH-02",
+    "story": "As an experiment owner, I can browse more than 100 archived experiments and compare a baseline and candidate on different pages.",
+    "acceptance": [
+      "Read at most 25 verified experiment summaries per page in stable ID order. Use project-scoped continuation and omit executions, parameters and trace IDs. Upgrade existing archives atomically, reject corrupt metadata and keep full evidence checks for detail and comparison.",
+      "Navigate forward and back by keyboard at desktop and mobile widths. Preserve ordered selections across pages, disambiguate identical names by ID and compare a pair from different pages with the same evaluator intervals as direct comparison.",
+      "Keep the previous page on transient failure, support retry, and clear the page, selection and cursor on credential change or denial. Verify isolation, invalid requests and traversal beyond 100 records. Document consistency and migration limits."
+    ]
   }
 ]

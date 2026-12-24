@@ -119,6 +119,8 @@ archived SDK inputs, references, outputs, trace links and evaluator scores.
 Review who holds those keys before enabling the dashboard. Use synthetic
 projects only.
 
+The [experiment dashboard](docs/guide/app.md#compare-experiments-on-different-pages) lists 25 experiments per page and keeps selections across pages. Read the [schema 10 upgrade notes](docs/guide/operations.md#upgrade-the-experiment-archive) before upgrading an existing instance.
+
 ### Compare single-output runs
 
 Visit [Compare runs](http://127.0.0.1:3000/compare), enter the disposable

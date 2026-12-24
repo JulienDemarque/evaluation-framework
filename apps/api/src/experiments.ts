@@ -26,6 +26,66 @@ function identity(id: string) {
   if (!id.trim() || id.trim() !== id) throw Error("Invalid archive ID");
 }
 
+export type ExperimentRow = Row & { dataset: string; version: string };
+export function decodeExperiment(
+  project: string,
+  id: string,
+  row: ExperimentRow,
+) {
+  const value = decode<{ project: string; result: ExperimentResult }>(row);
+  const m = value.result.manifest;
+  if (
+    value.project !== project ||
+    m.id !== id ||
+    m.datasetId !== row.dataset ||
+    m.datasetVersion !== row.version
+  )
+    throw Error("Experiment identity mismatch");
+  return value.result;
+}
+
+export function summarize(
+  project: string,
+  result: ExperimentResult,
+  checksum: string,
+) {
+  const { id, name, datasetId, datasetVersion, taskVersion, repetitions } =
+    result.manifest;
+  const summary = JSON.stringify({
+    id,
+    name,
+    datasetId,
+    datasetVersion,
+    taskVersion,
+    repetitions,
+    examples: result.executions.length / repetitions,
+  });
+  return {
+    summary,
+    stamp: summaryDigest(
+      project,
+      id,
+      datasetId,
+      datasetVersion,
+      checksum,
+      summary,
+    ),
+  };
+}
+
+export function summaryDigest(
+  project: string,
+  id: string,
+  dataset: string,
+  version: string,
+  checksum: string,
+  summary: string,
+) {
+  return digest(
+    JSON.stringify([project, id, dataset, version, checksum, summary]),
+  );
+}
+
 // Only accept locally produced results from a trusted project-scoped caller.
 // One immutable INSERT is the publication point. Never overwrite a winner.
 export function experiments(
@@ -41,16 +101,7 @@ export function experiments(
     );
     if (!rows.length) return undefined;
     const row = rows[0];
-    const value = decode<{ project: string; result: ExperimentResult }>(row);
-    const m = value.result.manifest;
-    if (
-      value.project !== project ||
-      m.id !== id ||
-      m.datasetId !== row.dataset ||
-      m.datasetVersion !== row.version
-    )
-      throw Error("Experiment identity mismatch");
-    return value.result;
+    return decodeExperiment(project, id, row);
   }
   async function datasetFor(project: string, result: ExperimentResult) {
     const { datasetId, datasetVersion } = result.manifest;
@@ -64,9 +115,11 @@ export function experiments(
     const { id, datasetId, datasetVersion } = result.manifest;
     identity(id);
     validateExperiment(await datasetFor(project, result), result);
+    const checksum = digest(body);
+    const { summary, stamp } = summarize(project, result, checksum);
     const { rows } =
-      await db.execute(sql`INSERT INTO sdk_experiments(project,id,dataset,version,body,checksum)
- VALUES(${project},${id},${datasetId},${datasetVersion},${body},${digest(body)}) ON CONFLICT(project,id) DO NOTHING RETURNING id`);
+      await db.execute(sql`INSERT INTO sdk_experiments(project,id,dataset,version,body,checksum,summary,summary_checksum)
+ VALUES(${project},${id},${datasetId},${datasetVersion},${body},${checksum},${summary},${stamp}) ON CONFLICT(project,id) DO NOTHING RETURNING id`);
     if (!rows.length && encode(await load(project, id)) !== encode(result))
       throw Error("Experiment ID conflict");
     return result;

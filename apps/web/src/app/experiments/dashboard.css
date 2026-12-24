@@ -286,3 +286,33 @@
   table-layout: fixed;
   min-width: 620px;
 }
+.dashboard .pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+}
+.dashboard .pager span {
+  font-weight: 600;
+}
+.dashboard .pager button[aria-disabled="true"] {
+  color: #71717a;
+  border-color: #e4e4e7;
+  background: #fafafa;
+  cursor: default;
+}
+.dashboard .bar > div {
+  min-width: 0;
+}
+.dashboard .tag {
+  max-width: 100%;
+  margin-bottom: 4px;
+}
+.dashboard .tag button {
+  margin-left: 6px;
+  min-width: 28px;
+  min-height: 28px;
+  font-size: 16px;
+  padding: 0;
+}

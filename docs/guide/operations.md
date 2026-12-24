@@ -50,3 +50,9 @@ Look for `"recovered":true` and exit code 0. The quality artifact in CI includes
 - **recoveryMs** measures the restart command through the first verified read. It excludes the deliberate downtime and subsequent integrity checks.
 
 For diagnosis, compare repeated runs on the same host and software revision. This short local exercise shares a process between client and server and uses tiny datasets. It cannot predict capacity for large histories or establish a production uptime target. If a real storage check fails, pause writes and check database availability. Confirm saved identities before retrying. Do not assume an external inference or review submission can be safely repeated.
+
+### Upgrade the experiment archive
+
+Schema 10 adds experiment summaries for [paged comparisons](app.md). Stop all writers and verify a backup before starting the new API. Allow time and storage for a full pass over archived experiment data under a table lock. Each result is checked individually. Test on an isolated copy first and check a known pair across pages. If startup fails, preserve the original and investigate the backup. Do not bypass a failed integrity check. Older servers require their matching pre-upgrade database.
+
+The browser requests up to 25 rows at a time. An individual summary over 64 KiB blocks that page. For a size error, check experiment labels and task versions in the trusted source. Keep identifiers short and retain original evidence. Detail and comparison still have separate size limits.
