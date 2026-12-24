@@ -47,7 +47,7 @@ test("DOCS-01 reproduce both documented local SDK examples", () => {
 
 for (const width of [390, 1280])
   test(
-    "DOCS-01 RESTORE-01 follow public instructions from guide to paired experiments at " +
+    "DOCS-01 RESTORE-01 SECURITY-01 follow public instructions from guide to paired experiments at " +
       width +
       "px",
     async ({ page }) => {
@@ -62,6 +62,7 @@ for (const width of [390, 1280])
         ["Get started", "start", "Access denied"],
         ["TypeScript SDK", "sdk", "12 executions"],
         ["Human review", "review", "Finalize decision"],
+        ["Security", "security", "If a key is exposed"],
         ["Recovery", "operations", "npm run drill:restore"],
         ["Using the app", "app", "3 / 4"],
       ]) {
@@ -71,6 +72,19 @@ for (const width of [390, 1280])
         expect(
           await page.evaluate(() => document.documentElement.scrollWidth),
         ).toBeLessThanOrEqual(width);
+      }
+      const security = page.locator("#security");
+      const publicGuide = await security.innerText();
+      expect(publicGuide).toContain("synthetic data only");
+      expect(publicGuide).toContain("seven days");
+      expect(publicGuide).toContain("500 spans");
+      for (const [name, destination] of [
+        ["rotation checks", "app"],
+        ["recovery procedures", "operations"],
+      ]) {
+        await chapters.getByRole("link", { name: "Security" }).press("Enter");
+        await security.getByRole("link", { name }).press("Enter");
+        await expect(page).toHaveURL(new RegExp("#" + destination + "$"));
       }
       await expect(
         page.getByRole("link", { name: "Review preview", exact: true }),
@@ -91,6 +105,13 @@ for (const width of [390, 1280])
       await button("Hybrid retrieval").press("Enter");
       await button("returns").press("Enter");
       await expect(page.getByTestId("repetition")).toHaveCount(3);
+      const trace = await page
+        .getByTestId("repetition")
+        .first()
+        .locator("small")
+        .last()
+        .innerText();
+      expect(trace).toMatch(/^[a-f0-9]{32}$/);
       for (const name of ["Baseline", "Hybrid retrieval"])
         await page
           .getByRole("checkbox", { name: "Select " + name })
@@ -103,8 +124,15 @@ for (const width of [390, 1280])
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(
         "Evaluation Framework guide",
       );
-      await expect(page.locator("body")).not.toContainText(
-        process.env.COMPARE_TEST_KEY!,
-      );
+      await expect(security).toHaveText(publicGuide);
+      const html = await page.content();
+      expect(html.includes(process.env.COMPARE_TEST_KEY!)).toBe(false);
+      expect(html.includes(trace)).toBe(false);
+      const anonymous = await page.request.get("/docs");
+      expect(anonymous.status()).toBe(200);
+      const raw = await anonymous.text();
+      expect(raw).toContain("If a key is exposed");
+      expect(raw.includes(trace)).toBe(false);
+      expect(raw.includes(process.env.COMPARE_TEST_KEY!)).toBe(false);
     },
   );

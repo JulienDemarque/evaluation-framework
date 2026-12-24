@@ -134,6 +134,11 @@ the history library. A read key grants trace and
 experiment read access, including inputs, references and outputs.
 Use synthetic data only. See [comparison behavior](docs/decisions/0008-comparison.md).
 
+## Security
+
+Read the [threat model and access checklist](docs/guide/security.md) before distributing credentials. This local pilot is limited to synthetic data.
+
+
 ## Rehearse recovery
 
 Run `npm run drill:restore` with local PostgreSQL tools to test a disposable backup and restore. See the [operator guide](docs/guide/operations.md) for prerequisites, evidence and rollback.

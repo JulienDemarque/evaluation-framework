@@ -362,5 +362,14 @@
       "Verify the recovered project through application reads, including scoped traces, repeated SDK results, adjudicated history and curated dataset lineage. Detect loss of later changes and test a new write after recovery.",
       "Document backup, integrity checks, isolation, recovery decisions, verification and rollback in a public operator chapter. Exercise the drill in CI and the chapter through keyboard navigation on desktop and mobile."
     ]
+  },
+  {
+    "id": "SECURITY-01",
+    "story": "As a self-hosting operator, I can check the trust boundaries, remaining risks and response procedures before allowing access to an alpha instance.",
+    "acceptance": [
+      "Publish a threat model that maps assets and trust boundaries to concrete controls, test evidence, residual risks and owner actions. Distinguish a local synthetic pilot from production readiness.",
+      "Reach the security guidance from the public guide at desktop and mobile widths by keyboard. Explain key compromise, recovery, data retention and resource limits, linking to the actual access and recovery procedures.",
+      "Check that the public documentation is available without authorization, remains independent of project credentials and does not reveal keys or private data after authenticated use."
+    ]
   }
 ]

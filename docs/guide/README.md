@@ -16,6 +16,7 @@ Choose a starting point.
 - [Run the TypeScript SDK](sdk.md) to define your own task, repetitions and evaluators. You can skip the demo server.
 - [Review an answer](review.md) to collect independent judgments and resolve a disagreement.
 - [Practice recovery](operations.md) to check a PostgreSQL backup in an isolated local cluster.
+- [Check security](security.md) before distributing keys or deciding what data to use.
 
 ### Start the app demo
 
