@@ -22,7 +22,11 @@ test("DASH-02 traverse 101 scoped summaries without exposing executions or accep
     expect(JSON.stringify(body)).not.toMatch(
       /private-page-fixture|parameters|executions|traceId|output|reference/,
     );
-    for (const row of body.experiments) ids.push(row.id);
+    for (const row of body.experiments) {
+      if (row.id === "trial-050")
+        expect(row.name).toBe("🌐".repeat(256) + "… [truncated]");
+      ids.push(row.id);
+    }
     expect(body.next).toBe(count === 25 ? ids.at(-1) : undefined);
     after = body.next;
   }

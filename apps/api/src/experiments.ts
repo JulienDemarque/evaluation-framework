@@ -44,6 +44,12 @@ export function decodeExperiment(
   return value.result;
 }
 
+// Limit display text without splitting a surrogate pair or copying a huge label.
+function displayLabel(value: string) {
+  const prefix = Array.from(value.slice(0, 512)).slice(0, 256).join("");
+  return prefix === value ? value : prefix + "… [truncated]";
+}
+
 export function summarize(
   project: string,
   result: ExperimentResult,
@@ -53,10 +59,10 @@ export function summarize(
     result.manifest;
   const summary = JSON.stringify({
     id,
-    name,
+    name: displayLabel(name),
     datasetId,
     datasetVersion,
-    taskVersion,
+    taskVersion: displayLabel(taskVersion),
     repetitions,
     examples: result.executions.length / repetitions,
   });

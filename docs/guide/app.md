@@ -52,7 +52,7 @@ If configuration fails, check for misspelled roles, empty objects and duplicated
 
 ### Compare experiments on different pages
 
-In projects with more than 25 archived experiments, use **Next page** and **Previous page** above the experiment table. The list is ordered by experiment ID. Use the ID beside a name to distinguish repeated names. The small guided demo fits on one page.
+In projects with more than 25 archived experiments, use **Next page** and **Previous page** above the experiment table. The list is ordered by experiment ID. Use the ID beside a name to distinguish repeated names. The small guided demo fits on one page. Experiment names and task versions longer than 256 Unicode code points show a truncated label. Use the experiment ID to distinguish variants. Full labels remain in the SDK archive.
 
 1. Select the baseline. Move to the page containing the candidate. Check the baseline tag to confirm that your first choice is still selected.
 2. Select the candidate and choose **Compare selected**. Check the two experiment IDs in the comparison headings. The estimates and intervals use all eligible examples in that pair, regardless of which page is visible.

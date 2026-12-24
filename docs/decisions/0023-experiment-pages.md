@@ -6,7 +6,7 @@ The original experiment list read every result before presenting a single row. A
 
 POST an empty object to `/api/v1/experiments` to get the first 25 summaries. If the response includes `next`, pass its value as `{"after":"trial-025"}` on the next request. The last page omits `next`. The endpoint remains opt-in. Only read or legacy combined keys for the authenticated project can use it. A cursor is an exclusive lower bound, never an authorization credential. Malformed or mixed queries are rejected.
 
-Order is database text order by ID, independent of display name. The SQL query reads up to 26 summary rows including a lookahead. A visible summary over 64 KiB causes HTTP 413. Detail and paired comparison requests retain their existing archive, dataset and computation limits. The list protocol supports ordinary SDK-generated UUIDs. All query bodies must fit the 4 KiB request budget.
+Order is database text order by ID, independent of display name. The SQL query reads up to 26 summary rows including a lookahead. The projection shortens names and task versions beyond 256 Unicode code points and appends an explicit truncation marker. Experiment IDs, dataset IDs, versions and full evidence remain unchanged. A visible summary over 64 KiB causes HTTP 413. Detail and paired comparison requests retain their existing archive, dataset and computation limits. The list protocol supports ordinary SDK-generated UUIDs. All query bodies must fit the 4 KiB request budget.
 
 The browser retains the cursor trail and up to two selections by ID. A later insert can appear ahead of the current cursor or after it. Refresh to see a new traversal. This is a live list without snapshot isolation across requests.
 

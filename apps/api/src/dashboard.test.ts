@@ -155,7 +155,7 @@ it("DASH-02 backfills legacy metadata atomically, verifies page boundaries and r
     const run = await new ExperimentClient().runExperiment({
       dataset,
       name: "trial\0x\ud800",
-      taskVersion: "1",
+      taskVersion: "🌐".repeat(260),
       repetitions: 2,
       task: () => "private".repeat(14000),
       evaluators: [
@@ -212,7 +212,7 @@ it("DASH-02 backfills legacy metadata atomically, verifies page boundaries and r
         datasetId: "support",
         datasetVersion: dataset.version,
         name: run.manifest.name,
-        taskVersion: "1",
+        taskVersion: "🌐".repeat(256) + "… [truncated]",
         examples: 1,
         repetitions: 2,
       }));

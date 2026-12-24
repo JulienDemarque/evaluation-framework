@@ -153,7 +153,7 @@ if (
     const id = "trial-" + String(n).padStart(3, "0");
     const result = await archive.runExperiment({
       dataset,
-      name: n === 1 || n === 26 ? "Policy" : id,
+      name: n === 1 || n === 26 ? "Policy" : n === 50 ? "🌐".repeat(18000) : id,
       taskVersion: "v" + n,
       parameters: { prompt: "private-page-fixture" },
       repetitions: 2,
