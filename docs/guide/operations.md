@@ -30,3 +30,23 @@ Look for `"damaged":"rejected"`, `"restored":"verified"`, successful shutdown an
 ### If verification fails
 
 Keep the restored copy disconnected. Preserve the failure evidence privately, investigate and try a fresh target with a verified backup. If the original still passes checks, return to its matching application and configuration only after accounting for any writes made during recovery. Obtain approval before a production cutover or destructive change.
+
+### Exercise concurrent requests and database recovery
+
+With the same local prerequisites as the restore drill, run this command from the repository root.
+
+```sh
+npm run drill:load
+```
+
+The exercise creates a disposable PostgreSQL cluster and a loopback API. It never takes a target URL. Four synthetic projects share one API process with a five-connection pool. Each has four workers running twelve rounds. Every round sends a span twice, reads the trace and lists the project's experiment. All projects use the same trace IDs so that mixing their records fails the exercise.
+
+After these 768 requests, the drill stops only its private database. During this planned outage, idle connection errors are expected. The API must still answer `/health` while storage reads and writes return generic failures. The drill restarts the database, reads the earlier evidence and retries the failed write twice. It checks for one saved span and verifies all 192 earlier traces and four experiment lists through the same API process.
+
+Look for `"recovered":true` and exit code 0. The quality artifact in CI includes `load-report.json` with the aggregate measurements. A failed request or wrong result blocks delivery. The timings are descriptive.
+
+- **requestsPerSecond** divides the timed request count by elapsed seconds. Setup, outage and recovery are excluded.
+- **p50Ms, p95Ms and p99Ms** use nearest ranks across the mixed workload, from starting each request through reading its response body. Each request has a ten-second deadline.
+- **recoveryMs** measures the restart command through the first verified read. It excludes the deliberate downtime and subsequent integrity checks.
+
+For diagnosis, compare repeated runs on the same host and software revision. This short local exercise shares a process between client and server and uses tiny datasets. It cannot predict capacity for large histories or establish a production uptime target. If a real storage check fails, pause writes and check database availability. Confirm saved identities before retrying. Do not assume an external inference or review submission can be safely repeated.

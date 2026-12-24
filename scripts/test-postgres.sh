@@ -44,10 +44,10 @@ trap 'exit 129' HUP
 
 # The default postgres database belongs to this disposable cluster.
 export PGHOST="$work" PGPORT=5432 PGUSER=eval_test PGDATABASE=postgres
-if [[ ${1:-} == --restore ]]; then
+if [[ ${1:-} == --restore || ${1:-} == --load ]]; then
   # Do not let caller database settings redirect backup or restore commands.
   env -i PATH="$bindir:$PATH" HOME="$work" PGHOST="$work" PGPORT=5432 PGUSER=eval_test \
-    node --import tsx tests/restore-drill.ts
+    node --import tsx "tests/${1#--}-drill.ts"
   exit 0
 fi
 export EVAL_DISPOSABLE_POSTGRES_URL="postgresql://eval_test@${work//\//%2F}:5432/postgres?sslmode=disable"

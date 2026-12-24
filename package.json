@@ -17,6 +17,7 @@
     "lint": "eslint . --max-warnings 0 && prettier --check \"{apps,packages}/*/src/**/*.{ts,tsx}\"",
     "format": "prettier --write \"{apps,packages}/*/src/**/*.{ts,tsx}\"",
     "e2e": "playwright test",
+    "drill:load": "bash scripts/test-postgres.sh --load",
     "drill:restore": "bash scripts/test-postgres.sh --restore",
     "smoke": "node scripts/smoke.mjs",
     "verify": "npm run lint && npm run typecheck && npm run coverage && npm run build && npm run smoke && npm run stories",

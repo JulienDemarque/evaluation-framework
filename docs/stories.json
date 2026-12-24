@@ -371,5 +371,14 @@
       "Reach the security guidance from the public guide at desktop and mobile widths by keyboard. Explain key compromise, recovery, data retention and resource limits, linking to the actual access and recovery procedures.",
       "Check that the public documentation is available without authorization, remains independent of project credentials and does not reveal keys or private data after authenticated use."
     ]
+  },
+  {
+    "id": "LOAD-01",
+    "story": "As an operator, I can rehearse concurrent traffic and a database outage locally and check whether isolated projects recover without lost or duplicate records.",
+    "acceptance": [
+      "Exercise the real loopback API with multiple concurrent collectors and readers in four synthetic projects on disposable PostgreSQL. Check colliding trace IDs, retries, distinct project data and experiment query results with no cross-project leakage.",
+      "Interrupt only the disposable database. Verify liveness stays distinct from storage availability, failed reads and writes return sanitized errors, and the same API recovers after restart with prior records and a safe retry.",
+      "Publish aggregate latency, throughput, request counts and recovery checks without payloads or keys. Keep the report with CI quality evidence. Document the workload, scope, rerun and recovery limits in the public guide."
+    ]
   }
 ]

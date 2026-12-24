@@ -141,7 +141,7 @@ Read the [threat model and access checklist](docs/guide/security.md) before dist
 
 ## Rehearse recovery
 
-Run `npm run drill:restore` with local PostgreSQL tools to test a disposable backup and restore. See the [operator guide](docs/guide/operations.md) for prerequisites, evidence and rollback.
+Run `npm run drill:restore` with local PostgreSQL tools to test a disposable backup and restore. Run `npm run drill:load` to exercise concurrent traffic and recovery after a database outage. See the [operator guide](docs/guide/operations.md) for prerequisites, evidence and rollback.
 
 
 ## Synthetic trace pilot

@@ -1,26 +1,10 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { url } from "./drill-postgres.js";
 import process from "node:process";
 import { seed } from "./restore-fixture.js";
 
-// Only the private cluster booted by scripts/test-postgres.sh is supported.
-const host = process.env.PGHOST;
-assert(host && /^\/tmp\/eval-pg\.[a-zA-Z0-9]{8}$/.test(host));
-assert.equal(process.env.HOME, host);
-assert.equal(process.env.PGUSER, "eval_test");
-assert.equal(process.env.PGPORT, "5432");
-assert.equal(
-  readFileSync(host + "/data/postmaster.pid", "utf8").split("\n")[4],
-  host,
-);
-const url = (db: string) =>
-  "postgresql://eval_test@" +
-  encodeURIComponent(host) +
-  ":5432/" +
-  db +
-  "?sslmode=disable";
 const source = "eval_origin",
   target = "eval_recovered";
 execFileSync("createdb", [source]);

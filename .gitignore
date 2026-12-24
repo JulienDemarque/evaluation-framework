@@ -12,3 +12,4 @@ test-results/
 playwright-report/
 story-results.json
 gate-report.json
+load-report.json
