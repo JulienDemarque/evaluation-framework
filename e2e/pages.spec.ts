@@ -95,6 +95,21 @@ for (const width of [390, 1280]) {
       await expect(baseline).toBeChecked();
       await next.press("Enter");
       await expect(nav).toContainText("Page 2");
+      const headings = page
+        .getByRole("table", { name: "Archived experiments" })
+        .getByRole("columnheader");
+      expect(
+        await headings.evaluateAll((cells) =>
+          cells.map((cell) => {
+            const range = document.createRange();
+            range.selectNodeContents(cell);
+            return (
+              range.getClientRects().length === 1 &&
+              cell.scrollWidth <= cell.clientWidth + 1
+            );
+          }),
+        ),
+      ).toEqual([true, true, true, true, true, true]);
       await candidate.press("Space");
       await previous.press("Enter");
       await expect(baseline).toBeChecked();

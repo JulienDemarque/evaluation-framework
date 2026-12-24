@@ -378,7 +378,7 @@ export default function Dashboard() {
               </nav>
             )}
             <div className="frame" tabIndex={0}>
-              <table aria-label="Archived experiments">
+              <table className="archive" aria-label="Archived experiments">
                 <thead>
                   <tr>
                     <th>Select</th>
