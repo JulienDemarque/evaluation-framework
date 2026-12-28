@@ -268,3 +268,7 @@ LOAD-01 adds npm run drill:load to the [operator guide](guide/operations.md). CI
 OPS-02 adds the [self-hosting playbook](guide/hosting.md) and npm run --silent probe. The probe distinguishes liveness from web and storage failures. Do not equate a successful read with write readiness or job health. Preserve credential isolation in the smoke test. Check gate, quality and source artifacts for the same revision before a release. The rollout guide is for the local synthetic pilot only.
 
 DASH-02 adds [experiment pagination](decisions/0023-experiment-pages.md) with 25 rows per request and ordered cross-page selection. Schema 10 verifies and backfills existing archives. Keep the summary separate from the full evidence check, and preserve explicit read permissions. The SDK list no longer loads every experiment. Prioritize the independent legacy history and queue reads before broader hosting.
+
+## Experiment and evaluation research
+
+Use the [Langfuse and Phoenix review](alignment/experiment-evaluation-review.md) alongside the current app guide. Start with the two-example missing-judgment fixture before changing the comparison UI. Register new stories before implementation.
