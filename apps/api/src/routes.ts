@@ -3,6 +3,7 @@ import { decode } from "./otlp.js";
 import { createHash } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import type { Store } from "./store.js";
+import { repetitions, type Authorize } from "./dispatch.js";
 import { z } from "zod";
 
 export type ApiStore = Omit<
@@ -88,6 +89,7 @@ export function traceRoutes(
   store: ApiStore,
   keys: ProjectKeys,
   dashboard?: Store["dashboard"],
+  authorize?: Authorize,
 ) {
   const projects = new WeakMap<object, string>();
   app.addHook("onRequest", async (req, reply) => {
@@ -178,7 +180,10 @@ export function traceRoutes(
     },
   };
   if (dashboard) {
+    const selection = comparison.extend({ exampleId: id });
     const query = z.union([
+      selection,
+      selection.extend(repetitions),
       z.strictObject({}),
       z.strictObject({ after: id }),
       z.strictObject({ id }),
@@ -191,7 +196,30 @@ export function traceRoutes(
         const parsed = query.safeParse(req.body);
         if (!parsed.success)
           return reply.code(400).send({ error: { code: "invalid_request" } });
-        const result = await dashboard(projects.get(req)!, parsed.data);
+        const project = projects.get(req)!;
+        let input: Parameters<typeof dashboard>[1] = parsed.data;
+        if ("dispatchKey" in parsed.data) {
+          const {
+            dispatchKey,
+            baseline,
+            candidate,
+            exampleId,
+            baselineRepetition,
+            candidateRepetition,
+          } = parsed.data;
+          const send = authorize?.(project, dispatchKey);
+          if (!send)
+            return reply.code(403).send({ error: { code: "dispatch_denied" } });
+          input = {
+            baseline,
+            candidate,
+            exampleId,
+            baselineRepetition,
+            candidateRepetition,
+            send,
+          };
+        }
+        const result = await dashboard(project, input);
         if (typeof result === "number")
           return reply.code(result).send({ error: { code: "unavailable" } });
         return result;

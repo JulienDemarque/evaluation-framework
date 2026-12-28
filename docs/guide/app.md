@@ -59,3 +59,12 @@ In projects with more than 25 archived experiments, use **Next page** and **Prev
 3. Use the × button on a selection to remove it without going back to its page. If you remove the baseline, the remaining experiment becomes the baseline.
 
 If a page request fails, retry the same navigation button. Changing your key or losing access clears the list and selections. **Load experiments** restarts from the first page and clears the pair. Use it to find new experiments that sort before your current page.
+
+### Send selected outputs to review
+
+1. In the [local demo](README.md), compare **Baseline** and **Hybrid retrieval**. Look for **Incomplete evidence**. Choose **quality** and **Unscored**. Tracking has an answer despite a judge failure. Pickup has no prediction on candidate repetition two, so that pair cannot be sent.
+2. Reset filters. Choose **Inspect** for **returns**. Select baseline repetition three and candidate repetition one. Check the two answers, 30 and 14. The intervals above still describe the full paired comparison.
+3. Check that everyone assigned may see the entire question and both outputs. Enter the separate **Dispatch key** from the demo terminal. Choose **Send to review**. Keep the task ID. If confirmation is interrupted, retry with the same pair and unchanged assignment configuration.
+4. Choose **Open review queue**. Use the individual demo keys for Alice and Bob in separate tabs. Find the task ID and submit a preference, explanation and confidence rating. As judge, read both decisions, complete the form and enter a rationale to finalize. Reviewers see their own submissions. The comparison stays unchanged.
+
+See [Annotation UI](annotation.md) to change the form in TypeScript. The demo uses a fixed team and an in-memory store. An operator must configure dispatch explicitly in a trusted server integration. A standard read key alone cannot create tasks.

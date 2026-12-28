@@ -33,6 +33,8 @@ export default defineConfig({
       url: "http://127.0.0.1:4311/health",
       env: {
         PORT: "4311",
+        COMPARE_DISPATCH_KEY: (process.env.COMPARE_DISPATCH_KEY ??=
+          randomBytes(32).toString("hex")),
         SEED_EXPERIMENT_PAGES: "1",
         TRACE_KEYS: JSON.stringify({ ...projects, compare, pages }),
         REVIEW_KEYS: JSON.stringify(reviewers),

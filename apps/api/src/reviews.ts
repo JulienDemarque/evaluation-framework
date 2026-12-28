@@ -51,28 +51,47 @@ function unpack(row: Row) {
   return JSON.parse(row.body) as Meta;
 }
 
+function publicEvidence({ definition, task, target }: Meta) {
+  return { definition, task, target };
+}
 export function reviews(db: Database) {
-  return {
-    async assign(owner: Identity, input: Assignment) {
-      const { id, queue, target, reviewers, adjudicator, definition, task } =
-        assignmentSchema.parse(input);
-      reviewActor.parse(owner.actor);
-      if (new Set([...reviewers, adjudicator]).size !== reviewers.length + 1)
-        throw new ReviewError(400);
-      const compiled = compileDefinition(definition);
-      const body = JSON.stringify({
-        target,
-        definition: compiled,
-        task: validateTask(compiled, task),
-      });
-      const { rows } =
-        await db.execute(sql`INSERT INTO review_tasks(project,id,queue,creator,reviewers,adjudicator,body,checksum)
+  async function insert(owner: Identity, input: Assignment, source?: object) {
+    const { id, queue, target, reviewers, adjudicator, definition, task } =
+      assignmentSchema.parse(input);
+    reviewActor.parse(owner.actor);
+    if (new Set([...reviewers, adjudicator]).size !== reviewers.length + 1)
+      throw new ReviewError(400);
+    const compiled = compileDefinition(definition);
+    const body = JSON.stringify({
+      target,
+      definition: compiled,
+      task: validateTask(compiled, task),
+    });
+    const mapping = source ? JSON.stringify(source) : null;
+    const { rows } =
+      await db.execute(sql`INSERT INTO review_tasks(project,id,queue,creator,reviewers,adjudicator,body,checksum,pair_source)
      VALUES(${owner.project},${id},${queue},${owner.actor},ARRAY[${sql.join(
        reviewers.map((r) => sql`${r}`),
        sql`,`,
-     )}]::text[],${adjudicator},${body},${digest(body)})
+     )}]::text[],${adjudicator},${body},${digest(body)},${mapping})
      ON CONFLICT DO NOTHING RETURNING id`);
-      if (!rows.length) throw new ReviewError(409);
+    if (rows.length) return true;
+    if (!source) throw new ReviewError(409);
+    // A retry must match the durable assignment, including the private mapping.
+    const prior =
+      await db.execute(sql`SELECT id FROM review_tasks WHERE project=${owner.project} AND id=${id}
+      AND creator=${owner.actor} AND queue=${queue} AND adjudicator=${adjudicator}
+      AND reviewers=ARRAY[${sql.join(
+        reviewers.map((r) => sql`${r}`),
+        sql`,`,
+      )}]::text[]
+      AND pair_source=${mapping} AND body=${body} AND checksum=${digest(body)}`);
+    return prior.rows.length === 1;
+  }
+  return {
+    assignPair: insert,
+    async assign(owner: Identity, input: Assignment) {
+      await insert(owner, input);
     },
     async list(identity: Identity) {
       const { rows } = await db.execute<{
@@ -108,7 +127,7 @@ export function reviews(db: Database) {
       if (!row) throw new ReviewError(404);
       if (row.damaged) throw Error("Review event integrity check failed");
       return {
-        ...unpack(row),
+        ...publicEvidence(unpack(row)),
         id,
         queue: row.queue,
         creator: row.creator,

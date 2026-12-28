@@ -1,6 +1,11 @@
 // Standalone, disposable API for the comparison demo and browser journeys.
 // It never opens an existing database or calls a model.
-import { ExperimentClient } from "@eval/sdk";
+import {
+  ExperimentClient,
+  defineAnnotationUI,
+  comparisonReviewUI,
+  annotation,
+} from "@eval/sdk";
 import {
   InMemorySpanExporter,
   SimpleSpanProcessor,
@@ -258,7 +263,37 @@ if (reviewerKeys) {
     );
   }
 }
-const app = buildApp({ store, keys, reviewerKeys, dashboard: store.dashboard });
+const confidence = {
+  type: "rating",
+  name: "confidence",
+  label: "How confident are you?",
+  required: true,
+  scale: 5,
+} as const;
+const ui = defineAnnotationUI({
+  task: comparisonReviewUI.task,
+  layout: annotation.stack(
+    comparisonReviewUI.layout,
+    annotation.control(confidence),
+  ),
+  annotation: [...comparisonReviewUI.annotation, confidence],
+});
+const app = buildApp({
+  store,
+  keys,
+  reviewerKeys,
+  dashboard: store.dashboard,
+  dispatch: process.env.COMPARE_DISPATCH_KEY
+    ? {
+        project: "compare",
+        key: process.env.COMPARE_DISPATCH_KEY,
+        ui,
+        assign: store.reviews.assignPair,
+        reviewers: ["alice", "bob"],
+        adjudicator: "judge",
+      }
+    : undefined,
+});
 for (const signal of ["SIGINT", "SIGTERM"])
   process.once(signal, () => void app.close());
 await app.listen({ port: Number(process.env.PORT ?? 4000), host: "127.0.0.1" });

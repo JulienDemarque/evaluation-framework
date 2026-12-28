@@ -360,3 +360,29 @@
     overflow: auto;
   }
 }
+.dashboard .incomplete {
+  color: #92400e;
+  font-weight: 600;
+}
+.dashboard .pair-review {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid #dedee4;
+  border-radius: 8px;
+}
+.dashboard .pair-review .pair {
+  margin-bottom: 12px;
+}
+.dashboard .pair-review .pair small {
+  max-width: none;
+  margin-top: 6px;
+}
+.dashboard .pair-review .controls label {
+  max-width: 340px;
+}
+.dashboard .pair-review input[type="password"] {
+  width: 100%;
+}
+.dashboard .pair-review [role="status"]:empty {
+  margin: 0;
+}

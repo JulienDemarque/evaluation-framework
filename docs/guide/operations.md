@@ -56,3 +56,7 @@ For diagnosis, compare repeated runs on the same host and software revision. Thi
 Schema 10 adds experiment summaries for [paged comparisons](app.md). Stop all writers and verify a backup before starting the new API. Allow time and storage for a full pass over archived experiment data under a table lock. Each result is checked individually. Test on an isolated copy first and check a known pair across pages. If startup fails, preserve the original and investigate the backup. Do not bypass a failed integrity check. Older servers require their matching pre-upgrade database.
 
 The browser requests up to 25 rows at a time. The summary shortens long names and task versions for display. An individual summary over 64 KiB still blocks that page. For a size error, check identifiers in the trusted source. Keep identifiers short and retain original evidence. Detail and comparison still have separate size limits.
+
+### Upgrade the comparison review queue
+
+Schema 11 adds a nullable private source mapping to review tasks. Stop all API instances first and verify a backup. Restart on an isolated copy. Confirm old assignments still open, send a new pair twice and check the inbox contains one assignment without source identifiers. Earlier servers reject schema 11. For rollback, restore a matching pre-upgrade backup in isolation and reconcile later assignments and decisions before resuming traffic. Never remove migration records.

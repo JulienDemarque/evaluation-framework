@@ -68,3 +68,5 @@ M6 documentation starts with [DOCS-01](guide/README.md), covering local setup, t
 ## Experiment and evaluation research
 
 Prioritize visible failures on excluded examples and a reproducible handoff from comparison to review. See the [competitive analysis and QA scenarios](alignment/experiment-evaluation-review.md). These proposals still need scoped stories.
+
+[BRIDGE-01 and FORM-01](guide/app.md#send-selected-outputs-to-review) connect one comparison pair to independent review and adjudication using a [custom TypeScript annotation UI](guide/annotation.md). Next evaluate bulk regression selection, richer evidence widgets, operator reporting and held-out calibration. Keep disagreement-selected cases separate from representative quality estimates.

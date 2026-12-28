@@ -76,12 +76,16 @@ function EvidenceHeading({
   );
 }
 function Comparison({
+  token,
+  onDenied,
   paged,
   pair,
   results,
   ids,
 }: {
   paged: boolean;
+  token: string;
+  onDenied: () => void;
   pair: ArchiveRow[];
   results: Evaluation[];
   ids: string[];
@@ -115,6 +119,9 @@ function Comparison({
                   <th>
                     {e.id} · {e.definition.version}
                     <small>{e.definition.direction} is better</small>
+                    {e.paired < e.total && (
+                      <small className="incomplete">Incomplete evidence</small>
+                    )}
                   </th>
                   <td>{value(e.baseline)}</td>
                   <td>{value(e.candidate)}</td>
@@ -143,7 +150,18 @@ function Comparison({
         for the affected evaluator. Small samples and selective failures can
         distort estimates. No adjustment for multiple comparisons.
       </p>
-      {metrics.length > 0 && <Breakdown ids={ids} metrics={metrics} />}
+      {metrics.length > 0 && (
+        <Breakdown
+          ids={ids}
+          metrics={metrics}
+          bridge={{
+            baseline: pair[0].id,
+            candidate: pair[1].id,
+            token,
+            onDenied,
+          }}
+        />
+      )}
     </section>
   );
 }
@@ -437,6 +455,12 @@ export default function Dashboard() {
         {results && (
           <Comparison
             paged={paged}
+            token={key}
+            onDenied={() => {
+              reset();
+              setKey("");
+              status("Access denied.");
+            }}
             pair={chosen}
             results={results.evaluations}
             ids={results.exampleIds}

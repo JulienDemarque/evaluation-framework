@@ -521,3 +521,58 @@ it.skipIf(!url)(
   },
   30000,
 );
+
+it.skipIf(!url)(
+  "BRIDGE-01 preserves the private mapping across concurrent dispatch and restart",
+  async () => {
+    const project = randomUUID();
+    const owner = { project, actor: "comparison" };
+    const data = {
+      id: "pair_test",
+      queue: "comparisons",
+      target: "Paired outputs",
+      definition,
+      task,
+      reviewers: ["alice", "bob"],
+      adjudicator: "judge",
+    };
+    const mapping = {
+      baselineTrace: "private-a",
+      candidateTrace: "private-b",
+      flip: true,
+    };
+    const first = await openPostgresStore(url!);
+    try {
+      const second = await openPostgresStore(url!);
+      try {
+        expect(
+          await Promise.all([
+            first.reviews.assignPair(owner, data, mapping),
+            second.reviews.assignPair(owner, data, mapping),
+          ]),
+        ).toEqual([true, true]);
+      } finally {
+        await second.close();
+      }
+    } finally {
+      await first.close();
+    }
+    const fresh = await openPostgresStore(url!);
+    try {
+      expect(await fresh.reviews.assignPair(owner, data, mapping)).toBe(true);
+      expect(
+        await fresh.reviews.assignPair(owner, data, {
+          ...mapping,
+          flip: false,
+        }),
+      ).toBe(false);
+      const alice = { project, actor: "alice" };
+      expect(await fresh.reviews.list(alice)).toHaveLength(1);
+      expect(
+        JSON.stringify(await fresh.reviews.read(alice, data.id)),
+      ).not.toContain("private-a");
+    } finally {
+      await fresh.close();
+    }
+  },
+);

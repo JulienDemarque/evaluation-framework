@@ -367,3 +367,5 @@ const { dataset: gold, provenance } = await store.curate(adjudicator, {
 ```
 
 Pass `gold` as the dataset to both SDK runs. The approved prediction or final correction becomes the new reference. The original snapshot and machine scores remain intact. Keep the [curation provenance](docs/decisions/0019-gold-curation.md) with the result. The [executable example](e2e/gold.spec.ts) reopens the store and compares two variants.
+
+[Send a pair to review](docs/guide/app.md#send-selected-outputs-to-review) in the local demo and [customize its annotation UI](docs/guide/annotation.md) with the TypeScript SDK. Read the [schema 11 upgrade notes](docs/guide/operations.md#upgrade-the-comparison-review-queue) before opening existing storage.

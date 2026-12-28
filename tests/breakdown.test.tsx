@@ -10,6 +10,14 @@ import { it, expect, afterEach } from "vitest";
 import { Breakdown } from "../apps/web/src/app/experiments/Breakdown";
 
 afterEach(cleanup);
+const bridge = {
+  baseline: "a",
+  candidate: "b",
+  token: "read",
+  onDenied: () => {
+    throw Error("unexpected denial");
+  },
+};
 it("SEGMENT-01 respects direction, missing outcomes and a reversible subset", () => {
   const ids = ["Returns", "Delivery", "Tracking", "Pickup", "Other"];
   const rows = [
@@ -19,16 +27,25 @@ it("SEGMENT-01 respects direction, missing outcomes and a reversible subset", ()
     {
       baseline: null,
       candidate: 1,
-      baselineMissing: { repetition: 2, status: "task_failed" },
+      baselineMissing: {
+        repetition: 2,
+        status: "task_failed",
+        scores: [0, null, null],
+      },
     },
     {
       baseline: 1,
       candidate: null,
-      candidateMissing: { repetition: 3, status: "evaluator_failed" },
+      candidateMissing: {
+        repetition: 3,
+        status: "evaluator_failed",
+        scores: [null, null, null],
+      },
     },
   ];
   render(
     <Breakdown
+      bridge={bridge}
       ids={ids}
       metrics={["higher", "lower"].map((direction) => ({
         id: direction,
@@ -43,6 +60,7 @@ it("SEGMENT-01 respects direction, missing outcomes and a reversible subset", ()
     within(screen.getByRole("table", { name: "Example outcomes" }));
   expect(table().getByText(/Repetition 2 · task_failed/)).toBeTruthy();
   expect(table().getByText(/Repetition 3 · evaluator_failed/)).toBeTruthy();
+  expect(table().getByText(/1\/3 scored · Observed scores 0/)).toBeTruthy();
   click("Regressions 1");
   expect(table().getByText("Returns")).toBeTruthy();
   fireEvent.change(screen.getByLabelText("Evaluator"), {
@@ -70,6 +88,7 @@ it("ignores floating-point noise from repetition order without masking small sco
   expect(candidate).toBeLessThan(baseline);
   render(
     <Breakdown
+      bridge={bridge}
       ids={["permuted", "tiny"]}
       metrics={[
         {
