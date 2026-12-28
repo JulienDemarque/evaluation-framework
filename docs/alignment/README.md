@@ -14,6 +14,8 @@ The [earlier trace lab](trace-lab.html) preserves the trace inspection and curat
 
 ## Implementation references
 
+Read the [Langfuse and Phoenix experiment and evaluation review](experiment-evaluation-review.md) for the comparison workflow, evidence gaps and proposed priorities.
+
 - [Product stories](product.md) and [interaction design](design.md)
 - [Entity, repository and API comparison](architecture.md)
 - [QA matrix](qa.md)
