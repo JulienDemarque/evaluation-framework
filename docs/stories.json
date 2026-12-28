@@ -398,5 +398,23 @@
       "Navigate forward and back by keyboard at desktop and mobile widths. Preserve ordered selections across pages, disambiguate identical names by ID and compare a pair from different pages with the same evaluator intervals as direct comparison.",
       "Keep the previous page on transient failure, support retry, and clear the page, selection and cursor on credential change or denial. Verify isolation, invalid requests and traversal beyond 100 records. Document consistency and migration limits."
     ]
+  },
+  {
+    "id": "BRIDGE-01",
+    "story": "As an experiment owner, I can spot incomplete evidence and send the exact pair of outputs I investigated to assigned human reviewers.",
+    "acceptance": [
+      "Show incomplete coverage per evaluator and distinguish failed predictions from missing judgments on excluded examples. Inspect repetitions without changing the paired estimate or interval.",
+      "From the comparison select an example and a repetition on each side. Require dispatch authorization and resolve both archived outputs in the same project and snapshot. Reject a missing prediction or foreign selection without assigning a task.",
+      "Confirm one stable assignment for the chosen pair on retry. Verify both selected outputs reach the assigned inbox without machine scores. Clear sensitive state on credential change and exercise keyboard operation at 390 and 1280 pixels."
+    ]
+  },
+  {
+    "id": "FORM-01",
+    "story": "As a TypeScript SDK user, I can design an annotation interface for my reviewers and collect structured decisions in the shared inbox.",
+    "acceptance": [
+      "Define a custom layout, evidence bindings and labeled controls through the SDK. Pin separate versions for task, presentation and annotation schemas. Reject unknown widgets and invalid bindings before assignment.",
+      "Render the configured evidence and controls in the assigned inbox. Reject incomplete required answers and let the reviewer correct and submit them. Verify a custom label and a saved structured answer after reload.",
+      "Keep two reviewers' submissions independent. Let the assigned adjudicator inspect both, record a reason and close the task. Confirm the final task is read-only and the original experiment comparison remains unchanged."
+    ]
   }
 ]

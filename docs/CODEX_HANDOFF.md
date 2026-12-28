@@ -272,3 +272,5 @@ DASH-02 adds [experiment pagination](decisions/0023-experiment-pages.md) with 25
 ## Experiment and evaluation research
 
 Use the [Langfuse and Phoenix review](alignment/experiment-evaluation-review.md) alongside the current app guide. Start with the two-example missing-judgment fixture before changing the comparison UI. Register new stories before implementation.
+
+BRIDGE-01 and FORM-01 implement the [comparison handoff](guide/app.md#send-selected-outputs-to-review) with versioned [SDK forms](guide/annotation.md). The trusted application supplies a dispatch secret, form and recipients. Only the local guide demo wires this by default. Read the [schema 11 instructions](guide/operations.md#upgrade-the-comparison-review-queue) and [disclosure limits](guide/security.md#comparison-dispatch). Browser QA uses e2e/bridge.spec.ts. One pair is sent at a time. No automatic score replacement or release decision follows a human verdict.

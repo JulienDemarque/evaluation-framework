@@ -145,6 +145,7 @@ it("DASH-02 backfills legacy metadata atomically, verifies page boundaries and r
       CREATE TABLE trace_migrations(version integer PRIMARY KEY);
       INSERT INTO trace_migrations SELECT generate_series(1,9);
       CREATE TABLE spans(received timestamptz);
+      CREATE TABLE review_tasks(project text,id text,body text);
       CREATE TABLE dataset_versions(project text,dataset text,version text,body text,PRIMARY KEY(project,dataset,version));
       CREATE TABLE sdk_experiments(project text,id text,dataset text,version text,
         body text,checksum text,PRIMARY KEY(project,id));`);

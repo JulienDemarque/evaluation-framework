@@ -1,6 +1,11 @@
 import { useState } from "react";
+import { PairReview, type Bridge } from "./PairReview";
 
-type Missing = { repetition: number; status: string };
+type Missing = {
+  repetition: number;
+  status: string;
+  scores: (number | null)[];
+};
 type Row = {
   baseline: number | null;
   candidate: number | null;
@@ -33,15 +38,23 @@ function outcome({ baseline, candidate }: Row, direction: string): Category {
 }
 function evidence(score: number | null, missing?: Missing) {
   if (score !== null) return String(Number(score.toPrecision(6)));
-  return `Unscored · Repetition ${missing!.repetition} · ${missing!.status}`;
+  const scores = missing!.scores;
+  const observed = scores.filter((s) => s !== null);
+  const detail = observed.length
+    ? " · Observed scores " + observed.join(", ")
+    : "";
+  return `Unscored · ${missing!.status === "task_failed" ? "No prediction" : "Missing judgment"} · Repetition ${missing!.repetition} · ${missing!.status} · ${observed.length}/${scores.length} scored${detail}`;
 }
 export function Breakdown({
   ids,
+  bridge,
   metrics,
 }: {
+  bridge: Bridge;
   ids: string[];
   metrics: Metric[];
 }) {
+  const [example, inspect] = useState<string>();
   const [metricId, choose] = useState(metrics[0].id);
   const [query, search] = useState("");
   const [filter, select] = useState<Category>("All");
@@ -70,7 +83,10 @@ export function Breakdown({
           Evaluator
           <select
             value={metricId}
-            onChange={(event) => choose(event.target.value)}
+            onChange={(event) => {
+              inspect(undefined);
+              choose(event.target.value);
+            }}
           >
             {metrics.map((m) => (
               <option key={m.id} value={m.id}>
@@ -86,11 +102,15 @@ export function Breakdown({
             type="text"
             placeholder="Contains…"
             value={query}
-            onChange={(event) => search(event.target.value)}
+            onChange={(event) => {
+              inspect(undefined);
+              search(event.target.value);
+            }}
           />
         </label>
         <button
           onClick={() => {
+            inspect(undefined);
             search("");
             select("All");
           }}
@@ -109,7 +129,10 @@ export function Breakdown({
             <button
               key={category}
               aria-pressed={filter === category}
-              onClick={() => select(category)}
+              onClick={() => {
+                inspect(undefined);
+                select(category);
+              }}
             >
               <span>
                 {category} <b>{count}</b>
@@ -144,7 +167,18 @@ export function Breakdown({
             <tbody>
               {visible.map(({ id, row, label }) => (
                 <tr key={id}>
-                  <th scope="row">{id}</th>
+                  <th scope="row">
+                    <div>{id}</div>
+                    <button
+                      type="button"
+                      className="link"
+                      aria-label={"Inspect " + id}
+                      aria-expanded={example === id}
+                      onClick={() => inspect(example === id ? undefined : id)}
+                    >
+                      Inspect
+                    </button>
+                  </th>
                   <td>{label === "Regressions" ? "Regression" : label}</td>
                   <td>{evidence(row.baseline, row.baselineMissing)}</td>
                   <td>{evidence(row.candidate, row.candidateMissing)}</td>
@@ -153,6 +187,9 @@ export function Breakdown({
             </tbody>
           </table>
         </div>
+      )}
+      {example !== undefined && (
+        <PairReview key={example} bridge={bridge} exampleId={example} />
       )}
     </section>
   );

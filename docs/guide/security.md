@@ -10,9 +10,13 @@
 4. **SDK to storage and providers.** Tasks and evaluators run as trusted local code with the caller's privileges. They can read data, make network calls and incur charges. Never execute an unreviewed callback or connect the pilot to a paid provider. Direct store callers supply project scope themselves. Database administrators can read or replace the stored evidence.
 5. **Source and backups to operators.** Use a reviewed, checksummed source candidate and trusted backups. A digest stored beside data can detect accidental changes but a writer with access to both can replace both. Protect independent copies. Keep credentials, database dumps and review text out of source packages, tickets and CI logs.
 
+### Comparison dispatch
+
+Sending a pair requires read access plus a separate project dispatch secret. Never log request bodies or authorization headers. The dispatch secret travels in the JSON body. Distribute it only to trusted operators. This shared role records the creator as `comparison` and cannot identify the individual sender. Reviewers receive the complete input and both outputs even if the layout hides a field. Keep identifying details out of the data. Counterbalancing the answer order cannot guarantee anonymity. The private experiment, repetition and trace mapping persists beside the task in storage and backups. It has no automatic expiry.
+
 ### If a key is exposed
 
-Stop every affected instance and pause collectors. Record the project, role and exposure window privately. Revoke the credential by removing it from every configuration, replace it with a fresh secret and restart. Follow the [rotation checks](app.md). Reissue a reviewer credential for the intended actor only. Check the old key against each instance. It must return 401. Check the replacement on both an allowed operation and a forbidden one.
+Stop every affected instance and pause collectors. Record the project, role and exposure window privately. Revoke the credential by removing it from every configuration, replace it with a fresh secret and restart. Follow the [rotation checks](app.md). Reissue a reviewer credential for the intended actor only. Check the old key against each instance. Expect 401 for a revoked bearer key. Rotate the dispatch secret independently and expect 403 when using the old secret with a valid read key. Check the replacement on both an allowed operation and a forbidden one.
 
 Assume reachable outputs may have been copied. Inspect unexpected spans, decisions, exports and downstream benchmarks. Shared project credentials cannot identify an individual reader. Quarantine questionable evidence and follow [recovery procedures](operations.md) before reusing it.
 

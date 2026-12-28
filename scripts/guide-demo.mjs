@@ -12,6 +12,7 @@ if (!process.stdout.isTTY) {
 
 const key = () => randomBytes(32).toString("hex");
 const project = key();
+const dispatch = key();
 const reviewers = ["alice", "bob", "judge"].map((actor) => ({
   actor,
   project: "compare",
@@ -19,11 +20,13 @@ const reviewers = ["alice", "bob", "judge"].map((actor) => ({
 }));
 console.log("Private demo keys · discard after use");
 console.log("Project key   " + project);
+console.log("Dispatch key  " + dispatch);
 for (const user of reviewers) console.log(user.actor.padEnd(14) + user.key);
 const result = spawnSync("npm", ["run", "demo:compare"], {
   stdio: "inherit",
   env: {
     ...process.env,
+    COMPARE_DISPATCH_KEY: dispatch,
     TRACE_KEYS: JSON.stringify({ compare: { read: project } }),
     REVIEW_KEYS: JSON.stringify(reviewers),
     PORT: "4000",

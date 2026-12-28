@@ -60,7 +60,7 @@ export async function createStore(
         sql`SELECT version FROM trace_migrations ORDER BY version`,
       );
       if (
-        applied.rows.length > 10 ||
+        applied.rows.length > 11 ||
         applied.rows.some((row, index) => row.version !== index + 1)
       )
         throw new Error("Unsupported trace schema");
@@ -245,6 +245,15 @@ export async function createStore(
           EXECUTE FUNCTION invalidate_experiment_summary()`);
         await tx.execute(
           sql`INSERT INTO trace_migrations(version) VALUES (10)`,
+        );
+      }
+      if (applied.rows.length < 11) {
+        // Never place a private answer mapping in the JSON exposed to reviewers.
+        await tx.execute(
+          sql`ALTER TABLE review_tasks ADD COLUMN pair_source text`,
+        );
+        await tx.execute(
+          sql`INSERT INTO trace_migrations(version) VALUES (11)`,
         );
       }
     });

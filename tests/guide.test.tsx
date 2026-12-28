@@ -13,6 +13,7 @@ it("renders the checked-in guide without fetching data and rewrites repository l
     for (const file of [
       "README",
       "app",
+      "annotation",
       "review",
       "sdk",
       "operations",

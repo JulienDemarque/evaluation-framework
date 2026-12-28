@@ -61,6 +61,7 @@ for (const width of [390, 1280])
       for (const [label, id, expected] of [
         ["Get started", "start", "Access denied"],
         ["TypeScript SDK", "sdk", "12 executions"],
+        ["Annotation UI", "annotation", "defineAnnotationUI"],
         ["Human review", "review", "Finalize decision"],
         ["Security", "security", "If a key is exposed"],
         ["Self-hosting", "hosting", "npm run --silent probe"],

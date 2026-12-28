@@ -8,6 +8,7 @@ const chapters = [
   ["README.md", "start", "Get started"],
   ["app.md", "app", "Using the app"],
   ["sdk.md", "sdk", "TypeScript SDK"],
+  ["annotation.md", "annotation", "Annotation UI"],
   ["review.md", "review", "Human review"],
   ["operations.md", "operations", "Recovery"],
   ["security.md", "security", "Security"],

@@ -46,7 +46,7 @@ assert.equal(query("SELECT to_regnamespace('eval_traces') IS NULL"), "t");
 restore(dump);
 assert.equal(
   query("SELECT max(version) FROM eval_traces.trace_migrations"),
-  "10",
+  "11",
 );
 await verify(url(target));
 process.stdout.write(

@@ -1,5 +1,36 @@
 # From a failed answer to a regression test
 
+## Current priority · Compare an experiment and request human review
+
+The [competitive review](experiment-evaluation-review.md) motivates two [registered stories](../stories.json). Scope the first delivery to one example and two selected executions per assignment. An investigator can choose a useful comparison even when a judge timed out. A reviewer needs the actual answers, while the release owner needs to know how much evidence the statistical estimate excludes.
+
+### BRIDGE-01 · Preserve the evidence the owner selected
+
+1. Compare two archived experiments on one dataset snapshot. Keep each evaluator's paired denominator, interval and missing evidence visible as the owner inspects examples. An excluded example may contain a real failure. Selecting a repetition never changes the estimate.
+2. Select a baseline and candidate repetition independently for the same example. A missing judgment leaves an answer available for review. A failed prediction leaves no answer. A successful JSON `null` remains a value. Keep these states distinct.
+3. Require explicit permission to send the pair. Resolve the project and both executions against the archive. Keep source identities and versions available for provenance, separate from the evidence given to the reviewers. Limit inbox content to approved fields. Never send machine scores as hints.
+4. Confirm the assignment and provide a route to the inbox. A retry of the same request must recover the same assignment and preserve any existing decisions. Clear sensitive state when credentials change.
+
+### FORM-01 · Design the review task in the SDK
+
+Follow [Label Studio's configuration model](https://labelstud.io/guide/setup) by letting authors compose evidence, controls and layout. Use TypeScript and the [validated widget registry](../decisions/0009-review-schemas.md). Keep the three contracts independently versioned.
+
+| SDK author decides | Example for answer preference | What the reviewer sees |
+| --- | --- | --- |
+| Task data | Bind the question and both approved outputs to named fields. | One question and the two answers. |
+| Presentation | Order content, arrange columns or stacks and position controls. | Two distinguishable answers that stack on a narrow screen. |
+| Annotation | Define named fields, labels, choices and required values. | A preference control with clear options, validation and a way to correct mistakes. |
+
+Pin all three contracts on assignment. A layout change must leave prior tasks readable. Reject unknown widgets and invalid bindings before dispatch. Continue using the [existing review queue](../decisions/0010-review-queue.md) for authenticated independent submissions, revisions and adjudication. Preserve the comparison when the task closes. XML import, arbitrary user code in the browser, bulk selection and using a disagreement sample to estimate overall quality are outside these two stories.
+
+### Acceptance exercise for the combined flow
+
+Use the [synthetic archive](../../examples/comparison.ts) through **Experiments → Compare selected**. Choose **Baseline** and **Hybrid retrieval** in that order. Check three of four pairs for exact match and two of four for quality. Inspect the second candidate repetitions for tracking and pickup. The first has an output but a failed quality evaluator. The second has a failed prediction. Check that a rejected request creates no assignment.
+
+For **returns**, compare baseline repetition three (30 days) with candidate repetition one (14 days). Switch the candidate to repetition three (30 days) and back. Send the differing pair. Verify the receipt, retry, both exact outputs and SDK-defined controls in the assigned inbox. Use separate reviewer credentials, attempt an incomplete submission, save independent decisions and resolve the disagreement with a rationale. Reopen the task and comparison. Expect a closed task, unchanged denominators and unchanged estimates. Repeat by keyboard at 390 and 1280 pixels. Confirm that an unauthorized project cannot send the pair or read the task.
+
+## Earlier trace and experiment proposals
+
 **17 December update.** The [SDK-first contract](sdk.md) supersedes browser launch and single-output assumptions below. Prioritize dataset versions, SDK-defined experiments, repeated examples with execution traces and per-evaluator paired intervals. EXP-12 filters shipped in #22. The new [workbench](workbench.html) illustrates the design.
 
 **Product decision · 16 December 2026.** An engineer investigating a wrong answer should be able to find its cause, preserve a safe test case, evaluate a change and explain each regression. The release owner needs to see which items were actually scored. A higher average can hide a failure or a change in coverage.

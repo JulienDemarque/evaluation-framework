@@ -3,13 +3,20 @@ import { compareExperiments } from "@eval/sdk";
 import { experiments, summaryDigest } from "./experiments.js";
 import { history } from "./history.js";
 
+import type { Selection, Authorize } from "./dispatch.js";
 type Query =
+  | Selection
+  | (Selection & {
+      baselineRepetition: number;
+      candidateRepetition: number;
+      send: NonNullable<ReturnType<Authorize>>;
+    })
   | Record<string, never>
   | { after: string }
   | { id: string }
   | { baseline: string; candidate: string; includeExamples?: true };
 
-// Read only. Preflight immutable record sizes before parsing payloads or resampling.
+// Dispatch requires an explicit server-side capability. Preflight immutable record sizes before parsing payloads or resampling.
 export function dashboard(
   db: Parameters<typeof history>[0],
   now: () => number,
@@ -107,6 +114,40 @@ export function dashboard(
     )
       return 409;
     if (dataset.items.length * m.evaluators.length > 1024) return 413;
+    if ("exampleId" in query) {
+      const { baseline, candidate, exampleId } = query;
+      const item = dataset.items.find((i) => i.id === exampleId);
+      if (!item) return 404;
+      const left = a.executions.filter((e) => e.exampleId === exampleId);
+      const right = b.executions.filter((e) => e.exampleId === exampleId);
+      if ("send" in query) {
+        const { baselineRepetition, candidateRepetition } = query;
+        return query.send(
+          {
+            baseline,
+            candidate,
+            exampleId,
+            baselineRepetition,
+            candidateRepetition,
+          },
+          item.input,
+          left,
+          right,
+        );
+      }
+      function preview(e: (typeof left)[number]) {
+        return {
+          repetition: e.repetition,
+          status: e.status,
+          ...(e.status === "completed" && { output: e.output }),
+        };
+      }
+      return {
+        input: item.input,
+        baseline: left.map(preview),
+        candidate: right.map(preview),
+      };
+    }
     const report = compareExperiments(dataset, a, b);
     const detailed = "includeExamples" in query;
     return {
@@ -131,6 +172,7 @@ export function dashboard(
                       first && {
                         repetition: first.repetition,
                         status: first[side].status,
+                        scores: repetitions.map((r) => r[side].score),
                       }
                     );
                   };
