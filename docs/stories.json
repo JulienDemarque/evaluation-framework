@@ -236,5 +236,14 @@
       "Pin the task, parameters, dataset digest and evaluator definitions before execution. Reject stale snapshots, invalid repetitions and duplicate evaluators before invoking user code.",
       "Retain zero and JSON null. Isolate a thrown evaluator, an out-of-range score and a failed prediction without leaking exception text or retrying. Preserve sibling scores and explicit missing reasons."
     ]
+  },
+  {
+    "id": "STATS-01",
+    "story": "As an SDK user, I can compare two local experiments with paired uncertainty per evaluator while retaining repeated and missing evidence.",
+    "acceptance": [
+      "Match complete execution grids by dataset example ID and repetition despite reordered results. Reject identical experiments, stale datasets, inconsistent repetition plans and partial or duplicate executions. Flag missing or incompatible evaluators.",
+      "Compute equal-weight example means per evaluator. Show both scores per repetition, exclusion reasons, paired counts and the candidate minus baseline difference. A single missing score excludes only that example for that evaluator. Keep numeric zero.",
+      "Report reproducible pointwise 95% paired percentile intervals with pinned method and source checksums. Check against independent resampling. Suppress intervals for constant differences or fewer than two pairs and return no estimate for zero pairs."
+    ]
   }
 ]

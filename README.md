@@ -207,3 +207,19 @@ const judged = await judgeRun(run, {
 This fixture estimates 29 USD microdollars for each successful call.
 See [ADR 0006](docs/decisions/0006-structured-judge.md) for missing costs,
 invalid results and the distinction between prediction and judgment status.
+
+## Compare local SDK experiments
+
+Pass two completed results from the same dataset snapshot and repetition plan.
+
+```ts
+import { compareExperiments } from "@eval/sdk";
+const report = compareExperiments(dataset, baseline, candidate);
+for (const evaluation of report.evaluations) {
+  console.log(evaluation.id, evaluation.status, evaluation.interval);
+}
+```
+
+Each compatible evaluator uses all examples with complete scores on both sides.
+A negative candidate-minus-baseline difference favors a lower-is-better metric.
+Inspect the example records for exclusions. See [analysis assumptions](docs/decisions/0012-paired-intervals.md).
