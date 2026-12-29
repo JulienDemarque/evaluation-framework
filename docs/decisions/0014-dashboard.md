@@ -1,0 +1,7 @@
+# ADR 0014 — Read-only experiment dashboard
+
+An operator can opt into SDK archive reads with EXPERIMENT_DASHBOARD=1. Existing project bearer keys then grant access to dataset inputs, references, outputs, evaluator scores and trace identifiers within their project. Review key distribution first. Only use synthetic projects. Reviewer credentials grant no dashboard access. Disable the flag and restart to remove the route. This change has no migration.
+
+The browser uses a fixed same-origin proxy. POST /api/v1/experiments accepts an empty object for summaries, an id for detail or ordered baseline and candidate IDs for comparison. POST keeps identifiers out of URLs. The server derives project scope from authentication and omits task parameters. It calls the local comparison method without storing a new analysis. The browser checks for the expected root span ID before displaying trace evidence. Unavailable spans do not invalidate the archived outcome.
+
+Reject oversized requests and archives rather than presenting a partial comparison. The request limit is 4 KiB. The reader allows 100 experiments per list, 8 MiB of combined experiment records per read and 4 MiB per requested dataset for detail and comparison. Comparison limits baseline evaluator count times dataset size to 1,024 to bound synchronous resampling. Lists currently verify full records. Before broader release, paginate indexed metadata, isolate compute, and enforce disclosure rules and ingestion recovery separately.

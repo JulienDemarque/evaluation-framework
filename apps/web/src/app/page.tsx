@@ -69,6 +69,9 @@ export default function Home() {
       <nav
         style={{ marginTop: 16, display: "flex", gap: 20, flexWrap: "wrap" }}
       >
+        <a href="/experiments" style={{ color: "#076959" }}>
+          Experiments
+        </a>
         <a href="/compare" style={{ color: "#076959" }}>
           Compare runs
         </a>

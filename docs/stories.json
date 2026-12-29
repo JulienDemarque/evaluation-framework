@@ -254,5 +254,14 @@
       "Store a named analysis with ordered source IDs, checksums, timestamp, method and per-example evidence. Reject incompatible or unavailable sources without creating a record. Concurrent retries converge and changed inputs conflict.",
       "After restart and trace expiry, recover exact outputs and score failures, trace references and analysis. Isolate identical IDs across projects and fail closed on corruption."
     ]
+  },
+  {
+    "id": "DASH-01",
+    "story": "As an experiment owner, I can inspect archived SDK repetitions and compare evaluator uncertainty from a project-scoped dashboard.",
+    "acceptance": [
+      "Open Experiments from the explorer. Show dataset version, experiment names, task revisions and repetition counts. Handle empty, loading and failure states. Clear evidence on credential change or denial, including delayed responses.",
+      "Open an example, inspect its reference, repeated outputs and individual scores. Open the selected execution trace and distinguish unavailable evidence. Keep failed outputs distinct from valid JSON null and missing scores distinct from zero.",
+      "Compare two compatible experiments. Show each evaluator’s paired count, both means, candidate minus baseline, pointwise 95% interval and caveats. Refuse cross-project, identical and incompatible requests. Verify keyboard access and narrow and desktop layouts."
+    ]
   }
 ]

@@ -7,7 +7,7 @@ import { z } from "zod";
 
 export type ApiStore = Omit<
   Store,
-  "history" | "jobs" | "reviews" | "experiments"
+  "history" | "jobs" | "reviews" | "experiments" | "dashboard"
 > & {
   reviews: Pick<Store["reviews"], "list" | "read" | "submit">;
   history: Pick<Store["history"], "listRuns" | "loadRun">;
@@ -52,6 +52,7 @@ export function traceRoutes(
   app: FastifyInstance,
   store: ApiStore,
   keys: Map<string, string>,
+  dashboard?: Store["dashboard"],
 ) {
   const projects = new WeakMap<object, string>();
   app.addHook("onRequest", async (req, reply) => {
@@ -123,49 +124,61 @@ export function traceRoutes(
   app.get("/api/v1/runs", async (req) => ({
     runs: await store.history.listRuns(projects.get(req)!),
   }));
-  app.post(
-    "/api/v1/compare",
-    {
-      errorHandler(error, _req, reply) {
-        const status =
-          error instanceof Error && "statusCode" in error
-            ? error.statusCode
-            : 500;
-        if (status === 400 || status === 413 || status === 415)
-          return reply
-            .code(status)
-            .send({ error: { code: "invalid_request" } });
-        return reply.code(500).send({ error: { code: "internal" } });
+  const jsonOptions: import("fastify").RouteShorthandOptions = {
+    errorHandler(error, _req, reply) {
+      const status = error.statusCode;
+      if (status === 400 || status === 413 || status === 415)
+        return reply.code(status).send({ error: { code: "invalid_request" } });
+      return reply.code(500).send({ error: { code: "internal" } });
+    },
+  };
+  if (dashboard) {
+    const query = z.union([
+      z.strictObject({}),
+      z.strictObject({ id }),
+      comparison,
+    ]);
+    app.post(
+      "/api/v1/experiments",
+      { ...jsonOptions, bodyLimit: 4096 },
+      async (req, reply) => {
+        const parsed = query.safeParse(req.body);
+        if (!parsed.success)
+          return reply.code(400).send({ error: { code: "invalid_request" } });
+        const result = await dashboard(projects.get(req)!, parsed.data);
+        if (typeof result === "number")
+          return reply.code(result).send({ error: { code: "unavailable" } });
+        return result;
       },
-    },
-    async (req, reply) => {
-      const parsed = comparison.safeParse(req.body);
-      if (!parsed.success)
-        return reply.code(400).send({ error: { code: "invalid_request" } });
-      const project = projects.get(req)!;
-      const [baseline, candidate] = await Promise.all([
-        store.history.loadRun(project, parsed.data.baseline),
-        store.history.loadRun(project, parsed.data.candidate),
-      ]);
-      if (!baseline || !candidate)
-        return reply.code(404).send({ error: { code: "not_found" } });
-      let paired;
-      try {
-        paired = pairRuns(baseline, candidate);
-      } catch {
-        return reply.code(409).send({ error: { code: "incompatible_runs" } });
-      }
-      const byId = new Map(
-        candidate.results.map((result) => [result.item.id, result]),
-      );
-      return {
-        pairs: paired.map(({ itemId }, i) => ({
-          item: baseline.results[i].item,
-          baseline: outcome(baseline.results[i]),
-          candidate: outcome(byId.get(itemId)!),
-        })),
-      };
-    },
-  );
+    );
+  }
+  app.post("/api/v1/compare", jsonOptions, async (req, reply) => {
+    const parsed = comparison.safeParse(req.body);
+    if (!parsed.success)
+      return reply.code(400).send({ error: { code: "invalid_request" } });
+    const project = projects.get(req)!;
+    const [baseline, candidate] = await Promise.all([
+      store.history.loadRun(project, parsed.data.baseline),
+      store.history.loadRun(project, parsed.data.candidate),
+    ]);
+    if (!baseline || !candidate)
+      return reply.code(404).send({ error: { code: "not_found" } });
+    let paired;
+    try {
+      paired = pairRuns(baseline, candidate);
+    } catch {
+      return reply.code(409).send({ error: { code: "incompatible_runs" } });
+    }
+    const byId = new Map(
+      candidate.results.map((result) => [result.item.id, result]),
+    );
+    return {
+      pairs: paired.map(({ itemId }, i) => ({
+        item: baseline.results[i].item,
+        baseline: outcome(baseline.results[i]),
+        candidate: outcome(byId.get(itemId)!),
+      })),
+    };
+  });
   app.addHook("onClose", async () => store.close());
 }

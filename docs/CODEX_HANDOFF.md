@@ -236,3 +236,5 @@ SDK-01 introduces the local @eval/sdk workspace. Use `node --import tsx examples
 STATS-01 adds local [paired percentile intervals](decisions/0012-paired-intervals.md) to the SDK. Keep per-example exclusion evidence, task and evaluator revisions and both source checksums when storing analysis runs. Agreement and calibration remain open.
 
 ARCHIVE-01 adds [completed experiment and analysis history](decisions/0013-analysis-history.md) in migration 5. Trusted callers can recover evidence after trace expiry. Next add authorized SDK registration and per-slot recovery before network ingestion. No dashboard writes are enabled.
+
+DASH-01 adds /experiments. Use the README comparison demo to inspect SDK outputs, trace links and paired intervals. Regular servers require EXPERIMENT_DASHBOARD=1 and existing project keys. See [ADR 0014](decisions/0014-dashboard.md) before enabling. SDK uploads remain disabled. Preserve the separate legacy comparison route.

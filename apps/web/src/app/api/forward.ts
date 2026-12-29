@@ -5,6 +5,7 @@ export async function forward(
     | "reviews"
     | `reviews/${string}`
     | "runs"
+    | "experiments"
     | "compare"
     | "traces"
     | `traces/${string}`,
@@ -12,6 +13,7 @@ export async function forward(
   const authorization = request.headers.get("authorization") ?? "";
   const options: RequestInit & { duplex?: "half" } =
     path === "compare" ||
+    path === "experiments" ||
     (path.startsWith("reviews/") && request.method === "POST")
       ? {
           method: "POST",
