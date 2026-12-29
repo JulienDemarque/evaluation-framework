@@ -5,7 +5,10 @@ import type { FastifyInstance } from "fastify";
 import type { Store } from "./store.js";
 import { z } from "zod";
 
-export type ApiStore = Omit<Store, "history" | "jobs" | "reviews"> & {
+export type ApiStore = Omit<
+  Store,
+  "history" | "jobs" | "reviews" | "experiments"
+> & {
   reviews: Pick<Store["reviews"], "list" | "read" | "submit">;
   history: Pick<Store["history"], "listRuns" | "loadRun">;
 };

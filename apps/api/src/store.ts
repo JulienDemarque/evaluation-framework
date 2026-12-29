@@ -1,3 +1,4 @@
+import { experiments } from "./experiments.js";
 import { reviews } from "./reviews.js";
 import { jobs } from "./jobs.js";
 import { history } from "./history.js";
@@ -49,7 +50,7 @@ export async function createStore(
         sql`SELECT version FROM trace_migrations ORDER BY version`,
       );
       if (
-        applied.rows.length > 4 ||
+        applied.rows.length > 5 ||
         applied.rows.some((row, index) => row.version !== index + 1)
       )
         throw new Error("Unsupported trace schema");
@@ -102,6 +103,18 @@ export async function createStore(
         );
         await tx.execute(sql`INSERT INTO trace_migrations(version) VALUES (4)`);
       }
+      if (applied.rows.length < 5) {
+        await tx.execute(sql`CREATE TABLE sdk_experiments (
+ project text NOT NULL,id text NOT NULL,dataset text NOT NULL,version text NOT NULL,
+ body text NOT NULL,checksum text NOT NULL,PRIMARY KEY(project,id),
+ FOREIGN KEY(project,dataset,version) REFERENCES dataset_versions(project,dataset,version))`);
+        await tx.execute(sql`CREATE TABLE paired_analyses (
+ project text NOT NULL,id text NOT NULL,baseline text NOT NULL,candidate text NOT NULL,
+ body text NOT NULL,checksum text NOT NULL,PRIMARY KEY(project,id),
+ FOREIGN KEY(project,baseline) REFERENCES sdk_experiments(project,id),
+ FOREIGN KEY(project,candidate) REFERENCES sdk_experiments(project,id))`);
+        await tx.execute(sql`INSERT INTO trace_migrations(version) VALUES (5)`);
+      }
     });
     await purge();
   } catch (error) {
@@ -113,6 +126,7 @@ export async function createStore(
   }, 3600000);
   timer.unref();
   return {
+    experiments: experiments(db, now),
     reviews: reviews(db),
     history: history(db),
     jobs: jobs(db),

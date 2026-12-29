@@ -85,6 +85,26 @@ function index(dataset: Dataset, result: ExperimentResult) {
   }
   return { definitions, rows };
 }
+// Structural checks for a trusted SDK result before archival.
+export function validateExperiment(dataset: Dataset, result: ExperimentResult) {
+  index(dataset, result);
+  const traces = new Set<string>();
+  for (const execution of result.executions) {
+    const { traceId, spanId, status } = execution;
+    if (
+      !/^(?!0{32}$)[0-9a-f]{32}$/.test(traceId) ||
+      !/^(?!0{16}$)[0-9a-f]{16}$/.test(spanId) ||
+      traces.has(traceId)
+    )
+      throw Error("Invalid execution trace");
+    if (
+      !["completed", "failed"].includes(status) ||
+      (status === "completed") !== Object.hasOwn(execution, "output")
+    )
+      throw Error("Invalid prediction");
+    traces.add(traceId);
+  }
+}
 function mean(xs: number[]) {
   return xs.reduce((a, b) => a + b, 0) / xs.length;
 }

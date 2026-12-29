@@ -1,3 +1,4 @@
+import { ExperimentClient } from "@eval/sdk";
 import { definition, task } from "@eval/contracts/example";
 import { compileDefinition } from "@eval/contracts/compile";
 import { importDataset } from "./domain/dataset.js";
@@ -62,6 +63,49 @@ it.skipIf(!url)(
           store.history.saveDataset(project, snapshot),
         ),
       );
+      const sdk = new ExperimentClient();
+      const produce = (name: string) =>
+        sdk.runExperiment({
+          name,
+          dataset: snapshot,
+          taskVersion: "1",
+          task: () => 1,
+          repetitions: 2,
+          evaluators: [
+            {
+              id: "exact",
+              version: "1",
+              min: 0,
+              max: 1,
+              direction: "higher",
+              evaluate: () => 1,
+            },
+          ],
+        });
+      const a = await produce("a"),
+        b = await produce("b");
+      const x = a.manifest.id,
+        y = b.manifest.id;
+      const stores = [left, right];
+      const copies = await Promise.all(
+        stores.map((s) => s.experiments.save(project, a)),
+      );
+      expect(copies).toEqual([a, a]);
+      await left.experiments.save(project, b);
+      const analyses = await Promise.all(
+        stores.map((s) => s.experiments.analyze(project, "paired", x, y)),
+      );
+      expect(analyses[0]).toEqual(analyses[1]);
+      const competing = await Promise.allSettled([
+        left.experiments.analyze(project, "race", x, y),
+        right.experiments.analyze(project, "race", y, x),
+      ]);
+      expect(competing.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+      expect(competing.filter((r) => r.status === "rejected")).toMatchObject([
+        {
+          reason: expect.objectContaining({ message: "Analysis ID conflict" }),
+        },
+      ]);
       const writes = await Promise.allSettled(
         [left, right].map((store) => store.history.saveRun(project, run)),
       );

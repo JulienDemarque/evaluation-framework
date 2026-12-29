@@ -223,3 +223,20 @@ for (const evaluation of report.evaluations) {
 Each compatible evaluator uses all examples with complete scores on both sides.
 A negative candidate-minus-baseline difference favors a lower-is-better metric.
 Inspect the example records for exclusions. See [analysis assumptions](docs/decisions/0012-paired-intervals.md).
+
+## Archive a completed SDK comparison
+
+Inside trusted application code with an open store and an authorized synthetic project, save the exact dataset snapshot first. The two results below come from separate local SDK invocations.
+
+```ts
+await store.history.saveDataset(project, dataset);
+const archive = store.experiments;
+await archive.save(project, baseline);
+await archive.save(project, candidate);
+const analysis = await archive.analyze(
+  project, "release-1", baseline.manifest.id, candidate.manifest.id,
+);
+const original = await archive.readAnalysis(project, analysis.id);
+```
+
+Reusing an ID with different evidence fails. Reopening an archive does not execute callbacks. These records outlive trace expiry. See [migration and retention notes](docs/decisions/0013-analysis-history.md).

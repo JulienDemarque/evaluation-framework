@@ -16,7 +16,8 @@
     "drizzle-orm": "^0.45.4",
     "fastify": "^5.2.0",
     "pg": "^8.23.1",
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "@eval/sdk": "0.0.0"
   },
   "devDependencies": {
     "@types/node": "^22.13.0",
