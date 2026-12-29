@@ -1,0 +1,138 @@
+import { it, expect, vi } from "vitest";
+import { trace, type Tracer } from "@opentelemetry/api";
+import { TracerProvider } from "@opentelemetry/sdk-trace";
+import {
+  ExperimentClient,
+  importDataset,
+  type ExperimentOptions,
+  type Evaluator,
+} from "./index.js";
+
+const dataset = importDataset(
+  "demo",
+  '{"id":"a","input":{"x":1},"reference":null}',
+);
+const metric: Evaluator = {
+  id: "correct",
+  version: "v1",
+  min: 0,
+  max: 1,
+  direction: "higher",
+  evaluate: () => 1,
+};
+const plan: ExperimentOptions = {
+  name: "test",
+  dataset,
+  repetitions: 1,
+  taskVersion: "1",
+  task: () => null,
+  evaluators: [metric],
+};
+const client = new ExperimentClient();
+it("validates the entire plan before dispatch", async () => {
+  const task = vi.fn();
+  for (const change of [
+    { name: " " },
+    { taskVersion: "" },
+    { name: 42 },
+    { dataset: { ...dataset, version: "changed" } },
+    { task: null },
+    { repetitions: 0 },
+    { repetitions: 1.5 },
+    { evaluators: [] },
+    { evaluators: [metric, metric] },
+    ...[
+      { min: NaN },
+      { max: Infinity },
+      { max: 0 },
+      { direction: "none" },
+      { evaluate: null },
+      { id: "" },
+    ].map((x) => ({ evaluators: [{ ...metric, ...x }] })),
+  ]) {
+    await expect(
+      client.runExperiment({ ...plan, task, ...change } as ExperimentOptions),
+    ).rejects.toThrow();
+  }
+  expect(task).not.toHaveBeenCalled();
+});
+it("freezes inputs, callbacks and outputs before later changes", async () => {
+  const parameters = { k: 3 };
+  const mutable = { ...metric };
+  const output = { x: 2 };
+  const promise = client.runExperiment({
+    ...plan,
+    parameters,
+    repetitions: 2,
+    evaluators: [mutable],
+    task: async (args) => {
+      expect(args.parameters).toEqual({ k: 3 });
+      expect(Object.isFrozen(args.input)).toBe(true);
+      expect(trace.getSpan(args.context)).toBeDefined();
+      return output;
+    },
+  });
+  parameters.k = 4;
+  mutable.evaluate = () => 0;
+  const result = await promise;
+  output.x = 3;
+  expect(result.executions.map((x) => x.scores[0].score)).toEqual([1, 1]);
+  expect(result.executions[1]).toMatchObject({ output: { x: 2 } });
+  expect(Object.isFrozen(result.executions[1].scores)).toBe(true);
+  expect(result.manifest.parameters).toEqual({ k: 3 });
+});
+it("retains sibling scores and handles invalid JSON, invalid scores and failures", async () => {
+  const evaluators = [
+    () => -0,
+    () => 0.5,
+    () => -1,
+    () => 2,
+    () => NaN,
+    () => 1e30,
+    () => {
+      throw Error("private");
+    },
+  ].map((evaluate, i) => ({ ...metric, id: String(i), evaluate }));
+  const result = await client.runExperiment({
+    ...plan,
+    repetitions: 2,
+    evaluators,
+    task: ({ repetition }) => (repetition === 1 ? null : NaN),
+  });
+  expect(result.executions[0].scores.map((s) => s.status)).toEqual([
+    "scored",
+    "scored",
+    "invalid_score",
+    "invalid_score",
+    "invalid_score",
+    "invalid_score",
+    "evaluator_failed",
+  ]);
+  expect(result.executions[0].scores[0].score).toBe(0);
+  expect(result.executions[1]).toMatchObject({ status: "failed" });
+  expect(
+    result.executions[1].scores.every((s) => s.status === "task_failed"),
+  ).toBe(true);
+  expect(JSON.stringify(result)).not.toContain("private");
+});
+it("rejects missing and reused trace identities and closes spans", async () => {
+  await expect(
+    new ExperimentClient(trace.getTracer("noop")).runExperiment(plan),
+  ).rejects.toThrow("unique");
+  const tracer = new TracerProvider().getTracer("test");
+  const original = tracer.startSpan("a").spanContext();
+  const end = vi.fn();
+  const repeat = {
+    startSpan: () => ({ spanContext: () => original, end, setStatus: vi.fn() }),
+  } as unknown as Tracer;
+  const task = vi.fn(() => null);
+  await expect(
+    new ExperimentClient(repeat).runExperiment({
+      ...plan,
+      repetitions: 2,
+      task,
+    }),
+  ).rejects.toThrow("unique");
+  expect(task).toHaveBeenCalledTimes(1);
+  expect(end).toHaveBeenCalledTimes(2);
+});

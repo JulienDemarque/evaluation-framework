@@ -26,3 +26,5 @@ The [product, design, architecture and QA proposal](alignment/README.md) adds pl
 ### SDK-first experiment direction · 17 December 2026
 
 Use [the SDK design](alignment/sdk.md) and [experiment prototype](alignment/workbench.html) for M4–M5. User code defines and executes experiments. Prioritize versioned datasets, multiple evaluators and repetitions with distinct traces. Pair by example for each evaluator. Preserve the existing one-output API as a compatibility path. EXP-12 shipped in #22. The prototype is design evidence only.
+
+SDK-01 implements the local [TypeScript runner](../examples/experiment.ts) with repeated examples, multiple versioned evaluators and OpenTelemetry roots. Next add project-scoped registration, durable execution evidence and paired analyses. EXP-10 remains open until the SDK can register and upload results safely.

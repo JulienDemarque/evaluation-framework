@@ -227,5 +227,14 @@
       "Keep both variant versions, all category totals and the original three scored pairs out of four visible. Report the filtered count and explain that counts alone cannot establish significance. Reset restores all rows.",
       "Reset the filter when runs change and clear results on denial. Reject inaccessible, incompatible and incomplete runs on the server."
     ]
+  },
+  {
+    "id": "SDK-01",
+    "story": "As an experiment author, I can run my own task and evaluators in TypeScript and inspect repeated results and trace links without a hosted service.",
+    "acceptance": [
+      "Import a versioned dataset and run two named experiments with four examples, three repetitions and two evaluators. Verify 24 distinct OpenTelemetry root traces and 48 evaluator outcomes, with stable example and repetition identities.",
+      "Pin the task, parameters, dataset digest and evaluator definitions before execution. Reject stale snapshots, invalid repetitions and duplicate evaluators before invoking user code.",
+      "Retain zero and JSON null. Isolate a thrown evaluator, an out-of-range score and a failed prediction without leaking exception text or retrying. Preserve sibling scores and explicit missing reasons."
+    ]
   }
 ]

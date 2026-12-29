@@ -108,3 +108,9 @@ describe("dataset snapshots", () => {
     expect(() => importDataset("demo", raw)).toThrow();
   });
 });
+it("normalizes insignificant trailing decimal zeroes before hashing", () => {
+  const raw = '{"id":"x","input":10.00,"reference":100}';
+  expect(importDataset("cases", raw).version).toBe(
+    importDataset("cases", raw.replace("10.00", "1e1")).version,
+  );
+});

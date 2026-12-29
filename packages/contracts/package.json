@@ -8,7 +8,8 @@
     "./json": "./src/json.ts",
     "./review": "./src/review.ts",
     "./compile": "./src/compile.ts",
-    "./example": "./src/example.ts"
+    "./example": "./src/example.ts",
+    "./dataset": "./src/dataset.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
