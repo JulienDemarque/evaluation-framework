@@ -198,7 +198,7 @@ Check current licensing, API compatibility, activity and source documentation be
 
 ## Current delivery procedure
 
-Use the roles in AGENTS.md. Run npm run verify with Node 22, PostgreSQL
+Use the roles in AGENTS.md and complete the [PR checklist](pr-review.md). Run npm run verify with Node 22, PostgreSQL
 server tools and Playwright Chromium. CI checks the MIT license in the
 candidate and publishes quality evidence. Review the actual coverage and
 story results in addition to job status. Obtain independent agent review
