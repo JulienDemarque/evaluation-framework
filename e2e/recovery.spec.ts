@@ -188,3 +188,63 @@ test("RECOVER-01 recover repeated SDK executions without replaying completed or 
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test("RECOVER-01 reject malformed restored prefixes before work, then resume only remaining slots", async () => {
+  const client = new ExperimentClient();
+  const dataset = importDataset(
+    "demo",
+    '{"id":"a","input":1,"reference":1}\n{"id":"b","input":2,"reference":2}',
+  );
+  const calls: string[] = [];
+  const options: ExperimentOptions = {
+    name: "resume",
+    dataset,
+    repetitions: 2,
+    taskVersion: "1",
+    task: ({ exampleId, repetition, input }) => {
+      calls.push("task " + exampleId + repetition);
+      return input;
+    },
+    evaluators: [
+      {
+        id: "exact",
+        version: "1",
+        min: 0,
+        max: 1,
+        direction: "higher",
+        evaluate: ({ reference, output }) => {
+          calls.push("grade");
+          return Number(reference === output);
+        },
+      },
+    ],
+  };
+  const { manifest, executions } = await client.runExperiment(options);
+  calls.length = 0;
+  const [a, b, c] = executions;
+  const sparse = executions.slice();
+  delete sparse[1];
+  const resume = (completed: typeof executions) =>
+    client.runExperiment(options, {
+      begin: async () => ({ id: manifest.id, completed }),
+      claim: async () => {
+        calls.push("claim");
+      },
+      finish: async () => {
+        calls.push("finish");
+      },
+    });
+  for (const invalid of [
+    sparse,
+    [...executions, a],
+    [a, c, b],
+    [a, b, { ...c, traceId: a.traceId }],
+  ]) {
+    await expect(resume(invalid)).rejects.toThrow("checkpoint");
+    expect(calls).toEqual([]);
+  }
+  const result = await resume([a, b, c]);
+  expect(result.manifest.id).toBe(manifest.id);
+  expect(result.executions.slice(0, 3)).toEqual([a, b, c]);
+  expect(calls).toEqual(["claim", "task b2", "grade", "finish"]);
+});

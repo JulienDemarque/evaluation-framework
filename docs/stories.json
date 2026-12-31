@@ -268,6 +268,7 @@
     "id": "RECOVER-01",
     "story": "As an SDK experiment author, I can recover a repeated experiment after interruption without replaying completed work or silently retrying an uncertain task.",
     "acceptance": [
+      "Validate the whole restored prefix before claiming work. Reject gaps, excess entries, wrong slot order and repeated trace IDs without calling tasks or evaluators. A valid partial restore only runs remaining slots.",
       "Bind a stable invocation key to a project, saved snapshot and immutable experiment plan before dispatch. Reject changed plans. Concurrent callers must not both dispatch the same slot.",
       "Reopen the store and resume using the original experiment ID. Restore completed outputs, trace links and evaluator failures verbatim. Recover from a lost completion acknowledgment without replaying user callbacks.",
       "Block uncertain work until an operator records a confirmed failure against the observed trace. Preserve operator and reason, reject stale completions and keep unfinished experiments out of the archive. Verify scope isolation and conflict recovery."

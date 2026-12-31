@@ -13,3 +13,7 @@ An operator may record a verified failure against the observed trace with a nonb
 Store only synthetic outputs and non-sensitive reasons. Journal data outlives trace expiry and is retained separately from the explicit completed archive. The dashboard reads only that archive. No automatic cleanup runs. Checkpointing loads the full completed prefix, so it is suitable for bounded experiments.
 
 Encode example IDs as canonical JSON text to preserve embedded NULs and lone surrogates. Index their digest so long IDs do not exceed PostgreSQL index limits. Check the exact ID too on completion. Verify slot checksums including identity and audit fields before inspection or restoration. Project, invocation and audit fields must be nonblank PostgreSQL-safe text.
+
+## Restored prefix validation
+
+Before claiming a new slot, the SDK copies the returned prefix and checks it against the planned example order and repetition count. Gaps, trailing entries, invalid trace or span IDs and duplicate trace IDs stop recovery before task or evaluator calls. Stop and inspect the source journal if validation fails. Starting over with a different key can repeat external effects. The trusted checkpoint provider still owns plan binding, payload integrity and atomic claims.

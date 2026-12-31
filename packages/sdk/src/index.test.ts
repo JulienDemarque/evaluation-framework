@@ -144,6 +144,8 @@ it("rejects out-of-order or repeated restored slots before invoking callbacks", 
     { exampleId: "wrong" },
     { repetition: 1 },
     { traceId: a.traceId },
+    { traceId: "0".repeat(32) },
+    { spanId: "bad" },
   ]) {
     await expect(
       client.runExperiment(
@@ -160,4 +162,49 @@ it("rejects out-of-order or repeated restored slots before invoking callbacks", 
     ).rejects.toThrow("checkpoint");
   }
   expect(task).not.toHaveBeenCalled();
+});
+
+it("rejects gaps and trailing evidence before any checkpoint claim", async () => {
+  const { manifest, executions } = await client.runExperiment({
+    ...plan,
+    repetitions: 2,
+  });
+  const [first, second] = executions;
+  const sparse = executions.slice();
+  delete sparse[0];
+  const claim = vi.fn(),
+    finish = vi.fn(),
+    task = vi.fn(() => null);
+  for (const completed of [
+    sparse,
+    [first, second, first],
+    [first, null] as unknown as typeof executions,
+  ]) {
+    await expect(
+      client.runExperiment(
+        { ...plan, task, repetitions: 2 },
+        { begin: async () => ({ id: manifest.id, completed }), claim, finish },
+      ),
+    ).rejects.toThrow("checkpoint");
+  }
+  expect(claim).not.toHaveBeenCalled();
+  expect(task).not.toHaveBeenCalled();
+  expect(finish).not.toHaveBeenCalled();
+});
+
+it("pins a valid restored prefix while dispatching the remaining slot", async () => {
+  const { manifest, executions } = await client.runExperiment(plan);
+  const first = { ...executions[0], exampleId: "a" };
+  const result = await client.runExperiment(
+    { ...plan, repetitions: 2 },
+    {
+      begin: async () => ({ id: manifest.id, completed: [first] }),
+      claim: async () => {
+        first.exampleId = "mutated";
+      },
+      finish: vi.fn(),
+    },
+  );
+  expect(result.executions[0]).toEqual(executions[0]);
+  expect(result.executions).toHaveLength(2);
 });

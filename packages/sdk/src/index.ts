@@ -4,6 +4,8 @@ import {
   SpanStatusCode,
   trace,
   isSpanContextValid,
+  isValidTraceId,
+  isValidSpanId,
   type Context,
   type Tracer,
 } from "@opentelemetry/api";
@@ -175,6 +177,40 @@ export interface Checkpoint {
   finish(id: string, execution: Execution): Promise<void>;
 }
 
+// Check the full prefix before allowing any new claim or user callback.
+// Copy adapter-owned records so a later asynchronous write cannot alter them.
+function restoredPrefix(
+  completed: Execution[],
+  items: Dataset["items"],
+  repetitions: number,
+) {
+  if (
+    !Array.isArray(completed) ||
+    completed.length > items.length * repetitions
+  )
+    throw Error("Invalid checkpoint length");
+  let prefix: Execution[];
+  try {
+    prefix = snapshot(completed);
+  } catch {
+    throw Error("Invalid checkpoint data");
+  }
+  const seen = new Set<string>();
+  for (const [index, slot] of prefix.entries()) {
+    if (
+      !slot ||
+      slot.exampleId !== items[Math.floor(index / repetitions)].id ||
+      slot.repetition !== (index % repetitions) + 1 ||
+      !isValidTraceId(slot.traceId) ||
+      !isValidSpanId(slot.spanId) ||
+      seen.has(slot.traceId)
+    )
+      throw Error("Invalid checkpoint slot");
+    seen.add(slot.traceId);
+  }
+  return { prefix, seen };
+}
+
 const localTracer = new TracerProvider().getTracer("@eval/sdk");
 export class ExperimentClient {
   constructor(private readonly tracer: Tracer = localTracer) {}
@@ -183,23 +219,19 @@ export class ExperimentClient {
     const restored = await checkpoint?.begin(proposal);
     const manifest = restored ? { ...proposal, id: restored.id } : proposal;
     const executions: Execution[] = [];
-    const seen = new Set<string>();
+    const { prefix, seen } = restoredPrefix(
+      restored ? restored.completed : [],
+      items,
+      manifest.repetitions,
+    );
     for (const { id: exampleId, input, reference } of items) {
       for (
         let repetition = 1;
         repetition <= manifest.repetitions;
         repetition++
       ) {
-        const prior = restored?.completed[executions.length];
-        if (prior) {
-          if (
-            prior.exampleId !== exampleId ||
-            prior.repetition !== repetition ||
-            seen.has(prior.traceId)
-          )
-            throw Error("Unexpected checkpoint order");
-          executions.push(prior);
-          seen.add(prior.traceId);
+        if (executions.length < prefix.length) {
+          executions.push(prefix[executions.length]);
           continue;
         }
         // Explicit root isolates repetitions even when the caller is already tracing.
