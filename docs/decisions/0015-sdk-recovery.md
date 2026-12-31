@@ -16,4 +16,4 @@ Encode example IDs as canonical JSON text to preserve embedded NULs and lone sur
 
 ## Restored prefix validation
 
-Before claiming a new slot, the SDK copies the returned prefix and checks it against the planned example order and repetition count. Gaps, trailing entries, invalid trace or span IDs and duplicate trace IDs stop recovery before task or evaluator calls. Stop and inspect the source journal if validation fails. Starting over with a different key can repeat external effects. The trusted checkpoint provider still owns plan binding, payload integrity and atomic claims.
+Before claiming a new slot, the SDK copies the returned prefix and checks it against the planned example order and repetition count. Missing registration, gaps, trailing entries, noncanonical trace or span IDs and duplicate trace IDs stop recovery before task or evaluator calls. Stop and inspect the source journal if validation fails. Starting over with a different key can repeat external effects. The trusted checkpoint provider still owns plan binding, payload integrity and atomic claims.

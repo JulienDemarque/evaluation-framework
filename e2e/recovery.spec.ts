@@ -238,6 +238,11 @@ test("RECOVER-01 reject malformed restored prefixes before work, then resume onl
     sparse,
     [...executions, a],
     [a, c, b],
+    [
+      { ...a, traceId: "a".repeat(32) },
+      { ...b, traceId: "A".repeat(32) },
+    ],
+    [{ ...a, spanId: "A".repeat(16) }],
     [a, b, { ...c, traceId: a.traceId }],
   ]) {
     await expect(resume(invalid)).rejects.toThrow("checkpoint");

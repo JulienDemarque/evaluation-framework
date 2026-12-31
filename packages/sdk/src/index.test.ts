@@ -208,3 +208,46 @@ it("pins a valid restored prefix while dispatching the remaining slot", async ()
   expect(result.executions[0]).toEqual(executions[0]);
   expect(result.executions).toHaveLength(2);
 });
+
+it("fails closed on missing registration or ambiguous tracing evidence", async () => {
+  const { manifest, executions } = await client.runExperiment({
+    ...plan,
+    repetitions: 2,
+  });
+  const [a, b] = executions;
+  const claim = vi.fn(),
+    finish = vi.fn(),
+    task = vi.fn(() => 1),
+    evaluate = vi.fn(() => 1);
+  for (const registration of [
+    null,
+    {},
+    { id: " ", completed: [] },
+    { id: " padded", completed: [] },
+    { id: manifest.id, completed: {} },
+    {
+      id: manifest.id,
+      completed: [
+        { ...a, traceId: "a".repeat(32) },
+        { ...b, traceId: "A".repeat(32) },
+      ],
+    },
+    { id: manifest.id, completed: [{ ...a, spanId: "A".repeat(16) }] },
+    { id: manifest.id, completed: [{ ...a, traceId: [] }] },
+    { id: manifest.id, completed: [{ ...a, spanId: null }] },
+  ]) {
+    await expect(
+      client.runExperiment(
+        {
+          ...plan,
+          repetitions: 3,
+          task,
+          evaluators: [{ ...metric, evaluate }],
+        },
+        { begin: async () => registration as never, claim, finish },
+      ),
+    ).rejects.toThrow("checkpoint");
+  }
+  for (const fn of [claim, finish, task, evaluate])
+    expect(fn).not.toHaveBeenCalled();
+});

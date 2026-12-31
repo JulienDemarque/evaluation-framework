@@ -1,11 +1,9 @@
+import { hasCanonicalTrace } from "./compare.js";
 import { randomUUID } from "node:crypto";
 import {
   ROOT_CONTEXT,
   SpanStatusCode,
   trace,
-  isSpanContextValid,
-  isValidTraceId,
-  isValidSpanId,
   type Context,
   type Tracer,
 } from "@opentelemetry/api";
@@ -201,8 +199,7 @@ function restoredPrefix(
       !slot ||
       slot.exampleId !== items[Math.floor(index / repetitions)].id ||
       slot.repetition !== (index % repetitions) + 1 ||
-      !isValidTraceId(slot.traceId) ||
-      !isValidSpanId(slot.spanId) ||
+      !hasCanonicalTrace(slot.traceId, slot.spanId) ||
       seen.has(slot.traceId)
     )
       throw Error("Invalid checkpoint slot");
@@ -216,11 +213,16 @@ export class ExperimentClient {
   constructor(private readonly tracer: Tracer = localTracer) {}
   async runExperiment(options: ExperimentOptions, checkpoint?: Checkpoint) {
     const { manifest: proposal, items, callbacks, task } = prepare(options);
-    const restored = await checkpoint?.begin(proposal);
-    const manifest = restored ? { ...proposal, id: restored.id } : proposal;
+    const restored = checkpoint
+      ? await checkpoint.begin(proposal)
+      : { id: proposal.id, completed: [] };
+    const id = restored?.id;
+    if (typeof id !== "string" || !id.trim() || id !== id.trim())
+      throw Error("Invalid checkpoint registration");
+    const manifest = { ...proposal, id };
     const executions: Execution[] = [];
     const { prefix, seen } = restoredPrefix(
-      restored ? restored.completed : [],
+      restored.completed,
       items,
       manifest.repetitions,
     );
@@ -247,7 +249,10 @@ export class ExperimentClient {
         );
         try {
           const ctx = span.spanContext();
-          if (!isSpanContextValid(ctx) || seen.has(ctx.traceId))
+          if (
+            !hasCanonicalTrace(ctx.traceId, ctx.spanId) ||
+            seen.has(ctx.traceId)
+          )
             throw Error("Expected a unique experiment trace");
           seen.add(ctx.traceId);
           const slot = {
