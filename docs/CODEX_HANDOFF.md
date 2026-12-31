@@ -238,3 +238,5 @@ STATS-01 adds local [paired percentile intervals](decisions/0012-paired-interval
 ARCHIVE-01 adds [completed experiment and analysis history](decisions/0013-analysis-history.md) in migration 5. Trusted callers can recover evidence after trace expiry. Next add authorized SDK registration and per-slot recovery before network ingestion. No dashboard writes are enabled.
 
 DASH-01 adds /experiments. Use the README comparison demo to inspect SDK outputs, trace links and paired intervals. Regular servers require EXPERIMENT_DASHBOARD=1 and existing project keys. See [ADR 0014](decisions/0014-dashboard.md) before enabling. SDK uploads remain disabled. Preserve the separate legacy comparison route.
+
+RECOVER-01 introduces the optional project-bound checkpoint argument and migration 6 (ADR 0015). Preserve claims and operator decisions during recovery. The archive still requires explicit publication after all repetitions finish. Next define separate writer credentials, upload disclosure rules and quotas before exposing network registration. No remote callback execution.

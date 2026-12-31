@@ -262,3 +262,24 @@ const original = await archive.readAnalysis(project, analysis.id);
 ```
 
 Reusing an ID with different evidence fails. Reopening an archive does not execute callbacks. These records outlive trace expiry. See [migration and retention notes](docs/decisions/0013-analysis-history.md).
+
+## Resume an interrupted SDK invocation
+
+Trusted application code with an open store can use a stable invocation key.
+Save the dataset first. Keep the key with your job record and reuse it after
+restart only for the same task, snapshot, parameters and evaluator versions.
+
+```ts
+await store.history.saveDataset(project, options.dataset);
+const checkpoint = store.checkpoint(project, "support-v8-attempt-1");
+const result = await client.runExperiment(options, checkpoint);
+await store.experiments.save(project, result);
+```
+
+The journal restores completed repetitions without replaying callbacks.
+Use `await checkpoint.inspect()` to identify an unresolved trace. Stop the old
+worker and reconcile the outcome externally. Only if failure is confirmed,
+call `await checkpoint.confirmFailure(traceId, operator, reason)` before
+resuming. This marks the repetition failed and records the decision. If the
+outcome is unknown, leave the invocation blocked. A new key starts fresh work.
+See [migration 6 and recovery limits](docs/decisions/0015-sdk-recovery.md).
