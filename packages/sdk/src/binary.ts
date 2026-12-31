@@ -25,7 +25,7 @@ export function testBinaryEvaluators(
   if (baseline.manifest.repetitions % 2 === 0)
     throw Error("Majority requires odd repetitions");
   const report = pairExperiments(dataset, baseline, candidate);
-  const tests = family.map((id) => {
+  const tests = Array.from(family, (id) => {
     const e = report.evaluations.find((x) => x.id === id);
     if (
       e?.status !== "compatible" ||

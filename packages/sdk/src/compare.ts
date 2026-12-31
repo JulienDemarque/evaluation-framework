@@ -85,17 +85,23 @@ function index(dataset: Dataset, result: ExperimentResult) {
   }
   return { definitions, rows };
 }
+// Use the same canonical IDs for live spans, checkpoint slots and archives.
+export function hasCanonicalTrace(traceId: string, spanId: string) {
+  return (
+    typeof traceId === "string" &&
+    typeof spanId === "string" &&
+    /^(?!0{32}$)[0-9a-f]{32}$/.test(traceId) &&
+    /^(?!0{16}$)[0-9a-f]{16}$/.test(spanId)
+  );
+}
+
 // Structural checks for a trusted SDK result before archival.
 export function validateExperiment(dataset: Dataset, result: ExperimentResult) {
   index(dataset, result);
   const traces = new Set<string>();
   for (const execution of result.executions) {
     const { traceId, spanId, status } = execution;
-    if (
-      !/^(?!0{32}$)[0-9a-f]{32}$/.test(traceId) ||
-      !/^(?!0{16}$)[0-9a-f]{16}$/.test(spanId) ||
-      traces.has(traceId)
-    )
+    if (!hasCanonicalTrace(traceId, spanId) || traces.has(traceId))
       throw Error("Invalid execution trace");
     if (
       !["completed", "failed"].includes(status) ||
