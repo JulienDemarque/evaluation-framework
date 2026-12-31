@@ -1,0 +1,154 @@
+{
+  "resourceSpans": [
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "langchain-local"
+            }
+          }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "spans": [
+            {
+              "traceId": "f4a06b9cae86e898d3b2b62e2e5f6ecd",
+              "spanId": "2b1f35a2337ac0d6",
+              "name": "LocalPolicyModel",
+              "startTimeUnixNano": "1798677011310672896",
+              "endTimeUnixNano": "1798677011313088000",
+              "status": {
+                "code": 1
+              },
+              "attributes": [
+                {
+                  "key": "openinference.span.kind",
+                  "value": {
+                    "stringValue": "LLM"
+                  }
+                }
+              ],
+              "parentSpanId": "3ea1a41aac2cf91e"
+            },
+            {
+              "traceId": "f4a06b9cae86e898d3b2b62e2e5f6ecd",
+              "spanId": "3ea1a41aac2cf91e",
+              "name": "model",
+              "startTimeUnixNano": "1798677011310257920",
+              "endTimeUnixNano": "1798677011313529088",
+              "status": {
+                "code": 1
+              },
+              "attributes": [
+                {
+                  "key": "openinference.span.kind",
+                  "value": {
+                    "stringValue": "CHAIN"
+                  }
+                }
+              ],
+              "parentSpanId": "beabd2918c93e7b6"
+            },
+            {
+              "traceId": "f4a06b9cae86e898d3b2b62e2e5f6ecd",
+              "spanId": "b4526b42d829b7b5",
+              "name": "lookup_policy",
+              "startTimeUnixNano": "1798677011314380032",
+              "endTimeUnixNano": "1798677011314801920",
+              "status": {
+                "code": 1
+              },
+              "attributes": [
+                {
+                  "key": "openinference.span.kind",
+                  "value": {
+                    "stringValue": "TOOL"
+                  }
+                }
+              ],
+              "parentSpanId": "50579d86f4b61228"
+            },
+            {
+              "traceId": "f4a06b9cae86e898d3b2b62e2e5f6ecd",
+              "spanId": "50579d86f4b61228",
+              "name": "tools",
+              "startTimeUnixNano": "1798677011313908224",
+              "endTimeUnixNano": "1798677011315057152",
+              "status": {
+                "code": 1
+              },
+              "attributes": [
+                {
+                  "key": "openinference.span.kind",
+                  "value": {
+                    "stringValue": "CHAIN"
+                  }
+                }
+              ],
+              "parentSpanId": "beabd2918c93e7b6"
+            },
+            {
+              "traceId": "f4a06b9cae86e898d3b2b62e2e5f6ecd",
+              "spanId": "b884d4bfa5c597d9",
+              "name": "LocalPolicyModel",
+              "startTimeUnixNano": "1798677011315560960",
+              "endTimeUnixNano": "1798677011315890176",
+              "status": {
+                "code": 1
+              },
+              "attributes": [
+                {
+                  "key": "openinference.span.kind",
+                  "value": {
+                    "stringValue": "LLM"
+                  }
+                }
+              ],
+              "parentSpanId": "a08df0cb93b13728"
+            },
+            {
+              "traceId": "f4a06b9cae86e898d3b2b62e2e5f6ecd",
+              "spanId": "a08df0cb93b13728",
+              "name": "model",
+              "startTimeUnixNano": "1798677011315309056",
+              "endTimeUnixNano": "1798677011316161024",
+              "status": {
+                "code": 1
+              },
+              "attributes": [
+                {
+                  "key": "openinference.span.kind",
+                  "value": {
+                    "stringValue": "CHAIN"
+                  }
+                }
+              ],
+              "parentSpanId": "beabd2918c93e7b6"
+            },
+            {
+              "traceId": "f4a06b9cae86e898d3b2b62e2e5f6ecd",
+              "spanId": "beabd2918c93e7b6",
+              "name": "returns_agent",
+              "startTimeUnixNano": "1798677011308228864",
+              "endTimeUnixNano": "1798677011316500992",
+              "status": {
+                "code": 1
+              },
+              "attributes": [
+                {
+                  "key": "openinference.span.kind",
+                  "value": {
+                    "stringValue": "AGENT"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
