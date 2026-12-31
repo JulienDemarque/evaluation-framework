@@ -1,7 +1,7 @@
 # Roadmap
 
 - **M0 Foundation (PR #1 merged):** runnable web + API, quality CI, documented architecture, developer workflow. Acceptance: installation, typecheck, test, and build succeed in CI.
-- **M1 Observability:** OTLP ingestion, authenticated projects, trace explorer, retention policy and SDK example.
+- **M1 Observability:** OTLP ingestion, authenticated projects, trace explorer, retention policy and SDK example. TRACE-02 adds a [LangChain tool loop](../examples/langchain_trace.py), operation filtering and a shared-clock waterfall. Live provider latency and prompt inspection remain out of scope.
 - **M2 Evaluations:** versioned datasets, evaluators, async runs, evaluation provenance, experiment results.
 - **M3 Human review:** schema-based renderer, queues, assignment, audit history, adjudication.
 - **M4 Statistics:** paired comparisons, bootstrap intervals, multiple-testing corrections, annotator agreement.
@@ -11,6 +11,8 @@
 Milestone completion requires executable acceptance tests, not just docs.
 
 ## Progress
+
+RECOVER-01 now checks the entire restored prefix before dispatch. See [ADR 0015](decisions/0015-sdk-recovery.md) and [audit #46](https://github.com/JulienDemarque/evaluation-framework/issues/46).
 
 - M0 and the synthetic M1 pilot merged through #7. [ADR 0002](decisions/0002-trace-ingest.md) documents the limits.
 - PR #8 added delivery of tested source candidates. PR #9 added [exact-match runs](decisions/0003-evaluation-domain.md).

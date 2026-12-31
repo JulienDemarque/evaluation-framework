@@ -11,6 +11,7 @@ import { drizzle, type PgliteDatabase } from "drizzle-orm/pglite";
 import { sql } from "drizzle-orm";
 
 export interface Span {
+  kind?: import("./otlp.js").SpanKind;
   traceId: string;
   spanId: string;
   parentSpanId?: string;
