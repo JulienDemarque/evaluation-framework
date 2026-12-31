@@ -46,6 +46,15 @@
     ]
   },
   {
+    "id": "TRACE-02",
+    "story": "As an agent developer, I can follow a LangChain execution from the agent through its model and tool calls and identify where time was spent.",
+    "acceptance": [
+      "Capture a synthetic LangChain agent calling a local tool through OpenInference, ingest OTLP JSON under a project key and replay the captured structure in CI. Preserve parent links and recognized span kinds without storing prompts, answers or arbitrary attributes.",
+      "Show the parent-first execution tree and relative timing on one trace clock. Inspect exact duration and IDs by keyboard. Mark missing parents, show every span once even for cyclic links and make errors visible without color alone.",
+      "Filter operations and restore the full tree at mobile and desktop widths. Clear evidence on changed or denied credentials and verify a foreign project cannot read the trace."
+    ]
+  },
+  {
     "id": "STORE-01",
     "story": "As an operator, I can restart PostgreSQL-backed trace stores and retain valid spans for seven days.",
     "acceptance": [
@@ -268,6 +277,7 @@
     "id": "RECOVER-01",
     "story": "As an SDK experiment author, I can recover a repeated experiment after interruption without replaying completed work or silently retrying an uncertain task.",
     "acceptance": [
+      "Validate the whole restored prefix before claiming work. Reject gaps, excess entries, wrong slot order and repeated trace IDs without calling tasks or evaluators. A valid partial restore only runs remaining slots.",
       "Bind a stable invocation key to a project, saved snapshot and immutable experiment plan before dispatch. Reject changed plans. Concurrent callers must not both dispatch the same slot.",
       "Reopen the store and resume using the original experiment ID. Restore completed outputs, trace links and evaluator failures verbatim. Recover from a lost completion acknowledgment without replaying user callbacks.",
       "Block uncertain work until an operator records a confirmed failure against the observed trace. Preserve operator and reason, reject stale completions and keep unfinished experiments out of the archive. Verify scope isolation and conflict recovery."
@@ -324,7 +334,7 @@
     "acceptance": [
       "Reach the guide without a key from the trace explorer and the experiment dashboard. Navigate by keyboard to the app, SDK and review instructions at 390 and 1280 pixels without page overflow.",
       "Run the documented SDK example and confirm the manifest, unique traces, repetitions, evaluator results and null output. Distinguish caller-local execution from dashboard archival and explain recovery for common setup errors.",
-      "Follow the app guide to inspect repeated examples and a paired comparison. Check review instructions, links and access boundaries. Keep the public repository guide and app content in sync and include them in source candidates."
+      "Follow the app guide to inspect repeated examples and a paired comparison. Check review instructions, links and access boundaries. Find the LangChain capture command and the distinction between inspecting JSON and submitting to a local project. Keep the public repository guide and app content in sync and include them in source candidates."
     ]
   }
 ]

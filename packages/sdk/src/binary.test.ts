@@ -72,7 +72,9 @@ it("retains missing tests in Holm and restores input order", async () => {
 it("rejects invalid families and measurements", async () => {
   const a = await run(),
     b = await run(true);
-  for (const family of [[], ["a", "a"], ["bad"]])
+  const partial = ["a"];
+  partial.length = 2;
+  for (const family of [[], ["a", "a"], ["bad"], new Array<string>(1), partial])
     expect(() => testBinaryEvaluators(dataset, a, b, family)).toThrow();
   const even = await run(false, 2),
     fraction = await run(true, 3, 0.5);

@@ -170,6 +170,31 @@ Read [architecture](docs/architecture/overview.md), [roadmap](docs/roadmap.md), 
 
 To try the JavaScript SDK, set KEY in a second terminal and run `TRACE_KEY="$KEY" node examples/trace.mjs`. Filter by the printed trace ID.
 
+## Inspect a LangChain agent
+
+Start the local trace pilot above. Install [uv](https://docs.astral.sh/uv/)
+and use the same disposable key in a second terminal. The first run downloads
+Python dependencies. The agent uses a local scripted model and a real Python
+tool, so it needs no model credentials.
+
+```sh
+TRACE_KEY="$KEY" uv run examples/langchain_trace.py
+```
+
+Open [Trace explorer](http://localhost:3000), enter the key, choose **Load
+traces** and select the printed trace ID. Follow `returns_agent` through two
+model calls with a `lookup_policy` call between them. Filter by `LLM` or
+`lookup_policy`. Each bar stays on the same clock while filtering. Tab to
+a row and press Enter to inspect its IDs, offset and duration in nanoseconds.
+Clear the filter to see all seven spans. Times reflect the local stub.
+
+The [example](examples/langchain_trace.py) instruments LangChain's
+`create_agent` with OpenInference and sends a restricted OTLP JSON batch to
+loopback. Set `TRACE_API_PORT` if needed. Use `uv run examples/langchain_trace.py --json`
+to inspect the payload without posting. Only use synthetic data. Operation
+and service names remain visible. The browser tests replay a
+[captured batch](examples/fixtures/langchain-trace.json) without Python.
+
 ## Optional PostgreSQL trace storage
 
 For synthetic testing across API processes, set TRACE_DATABASE_URL on

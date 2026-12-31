@@ -71,6 +71,15 @@ for (const width of [390, 1280])
           await page.evaluate(() => document.documentElement.scrollWidth),
         ).toBeLessThanOrEqual(width);
       }
+      const appGuide = page.locator("#app");
+      await expect(appGuide).toContainText(
+        "uv run examples/langchain_trace.py --json",
+      );
+      await expect(appGuide).toContainText("without sending them");
+      await expect(appGuide).toContainText("ingestion enabled");
+      await expect(
+        appGuide.getByRole("link", { name: "Trace explorer" }),
+      ).toHaveAttribute("href", "/");
       await expect(
         page.getByRole("link", { name: "Review preview", exact: true }),
       ).toHaveAttribute("href", "/review");

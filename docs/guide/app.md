@@ -23,6 +23,37 @@ Under **Example breakdown**, choose **exact** in **Evaluator** and select **Regr
 
 Type `track` in **Example ID** to narrow the list. The filter leaves the comparison and intervals above unchanged. Choose **Reset filters** to restore all rows.
 
+### Trace a LangChain agent
+
+From the repository root, use `uv` and Python 3.11 or newer to inspect a
+synthetic agent run. The first invocation downloads Python dependencies.
+The example calls a local tool through a scripted model. It needs no
+provider credentials.
+
+```sh
+uv run examples/langchain_trace.py --json
+```
+
+This prints seven spans without sending them. Look for two `LocalPolicyModel`
+calls and one `lookup_policy` tool call under `returns_agent`. OpenInference
+captures the hierarchy. The example drops prompts, responses and tool
+arguments before export. Service and operation names remain visible.
+
+To send a fresh run, use a local project with ingestion enabled. In a private
+shell set `TRACE_KEY` to its ingest key, then run the command below without
+`--json`. It posts to the loopback API on port 4000 unless you set
+`TRACE_API_PORT`.
+
+```sh
+uv run examples/langchain_trace.py
+```
+
+Open [Trace explorer](http://127.0.0.1:3000/), enter the same project's read
+key and choose **Load traces**. Filter by the printed trace ID and select it.
+Filter operations by `TOOL`, then press Tab and Enter to read the span ID,
+parent, offset and duration. Clear the filter to compare both model calls
+on the same timeline. Local timings reflect the scripted model.
+
 ### If something looks wrong
 
 - **Access denied** — use the project key from the current demo session. Reviewer keys only open the review queue.
