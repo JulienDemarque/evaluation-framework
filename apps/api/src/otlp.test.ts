@@ -1,3 +1,4 @@
+import { decode } from "./otlp.js";
 import { it, expect } from "vitest";
 import { openStore } from "./store.js";
 import { buildApp } from "./app.js";
@@ -88,3 +89,26 @@ it("authenticates before parsing, rejects whole invalid exports and stores only 
     await app.close();
   }
 }, 30000);
+
+it("discards unknown, malformed and conflicting kinds", () => {
+  const kind = (stringValue: string) => ({
+    key: "openinference.span.kind",
+    value: { stringValue },
+  });
+  const decodeAttributes = (attributes: unknown) =>
+    decode(batch({ ...span, attributes }));
+  const baseline = decodeAttributes(undefined);
+  expect(baseline).toEqual([expect.objectContaining({ name: "root" })]);
+  for (const attributes of [
+    null,
+    [null],
+    [kind("sensitive")],
+    [kind("TOOL"), kind("LLM")],
+    [{ key: "openinference.span.kind" }],
+  ]) {
+    expect(decodeAttributes(attributes)).toEqual(baseline);
+  }
+  const result = decodeAttributes([kind("LLM"), ...span.attributes]);
+  expect(result).toEqual([expect.objectContaining({ kind: "LLM" })]);
+  expect(JSON.stringify(result)).not.toMatch(/sensitive|attributes/);
+});

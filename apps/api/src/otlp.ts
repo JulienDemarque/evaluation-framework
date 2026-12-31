@@ -18,11 +18,40 @@ const label = z
   .min(1)
   .max(256)
   .refine((v) => !v.includes("\0") && Buffer.from(v).toString() === v);
+const kindAttribute = z.object({
+  key: z.literal("openinference.span.kind"),
+  value: z.object({
+    stringValue: z.enum([
+      "AGENT",
+      "CHAIN",
+      "LLM",
+      "TOOL",
+      "RETRIEVER",
+      "EMBEDDING",
+      "RERANKER",
+      "GUARDRAIL",
+      "EVALUATOR",
+      "PROMPT",
+    ]),
+  }),
+});
+export type SpanKind = z.infer<typeof kindAttribute>["value"]["stringValue"];
+
+function spanKind(attributes: unknown): SpanKind | undefined {
+  if (!Array.isArray(attributes)) return;
+  const matches = attributes.filter(
+    (a) => a?.key === "openinference.span.kind",
+  );
+  if (matches.length !== 1) return;
+  const parsed = kindAttribute.safeParse(matches[0]);
+  return parsed.success ? parsed.data.value.stringValue : undefined;
+}
 const span = z.object({
   traceId: id(32),
   spanId: id(16),
   parentSpanId: z.union([z.literal(""), id(16)]).optional(),
   name: label,
+  attributes: z.unknown().transform(spanKind).optional(),
   startTimeUnixNano: time,
   endTimeUnixNano: time,
   status: z
@@ -78,7 +107,12 @@ export function decode(body: unknown): Span[] | 400 | 413 {
         const key = s.traceId + s.spanId;
         if (!unique.has(key))
           unique.set(key, {
-            ...s,
+            spanId: s.spanId,
+            traceId: s.traceId,
+            name: s.name,
+            startTimeUnixNano: s.startTimeUnixNano,
+            endTimeUnixNano: s.endTimeUnixNano,
+            kind: s.attributes,
             parentSpanId: s.parentSpanId || undefined,
             service,
             status: s.status?.code ?? 0,

@@ -46,6 +46,15 @@
     ]
   },
   {
+    "id": "TRACE-02",
+    "story": "As an agent developer, I can follow a LangChain execution from the agent through its model and tool calls and identify where time was spent.",
+    "acceptance": [
+      "Capture a synthetic LangChain agent calling a local tool through OpenInference, ingest OTLP JSON under a project key and replay the captured structure in CI. Preserve parent links and recognized span kinds without storing prompts, answers or arbitrary attributes.",
+      "Show the parent-first execution tree and relative timing on one trace clock. Inspect exact duration and IDs by keyboard. Mark missing parents, show every span once even for cyclic links and make errors visible without color alone.",
+      "Filter operations and restore the full tree at mobile and desktop widths. Clear evidence on changed or denied credentials and verify a foreign project cannot read the trace."
+    ]
+  },
+  {
     "id": "STORE-01",
     "story": "As an operator, I can restart PostgreSQL-backed trace stores and retain valid spans for seven days.",
     "acceptance": [
