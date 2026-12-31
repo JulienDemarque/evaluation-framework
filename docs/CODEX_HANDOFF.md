@@ -128,6 +128,7 @@ For a first useful slice, implement Markdown/JSON comparison plus boolean, categ
 - [x] OTLP/HTTP ingestion with resource/span mapping, batch limits, error handling.
 - [x] PostgreSQL trace/span schema and a retention/redaction strategy.
 - [x] Trace explorer UI with filtering and span drilldown.
+- TRACE-02 adds a parent-first waterfall and optional OpenInference kinds. Reproduce with the [LangChain walkthrough](../README.md#inspect-a-langchain-agent). CI replays a sanitized capture in `e2e/langchain.spec.ts`. On instrumentation upgrades, rerun the live example and inspect hierarchy and payload before refreshing the fixture. Only synthetic sources are supported.
 - [x] Integration test using synthetic OTLP payloads.
 
 ### M2 — Evaluations, datasets, experiments

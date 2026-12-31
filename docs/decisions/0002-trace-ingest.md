@@ -14,7 +14,12 @@ Store spans with a composite project, trace and span key. Derive traces on
 read. First write wins on retries. Preserve nanoseconds as decimal strings.
 Expire spans seven days after receipt, filter every read, and purge at startup
 and hourly. Allow only IDs, parent, operation name, service name, times and
-status code. Names can leak data. Use synthetic sources exclusively.
+status code, plus an optional OpenInference kind. Accept a single
+`openinference.span.kind` string from the fixed list in
+[the decoder](../../apps/api/src/otlp.ts). Ignore absent, unknown, duplicate
+or malformed kinds. Store only the normalized kind in existing span JSON.
+Older spans render as SPAN. Never persist raw attribute arrays, model
+messages or tool arguments. Names can leak data. Use synthetic sources exclusively.
 
 Follow [OTLP/HTTP JSON](https://opentelemetry.io/docs/specs/otlp/)
 and [service conventions](https://opentelemetry.io/docs/specs/semconv/resource/service/).
