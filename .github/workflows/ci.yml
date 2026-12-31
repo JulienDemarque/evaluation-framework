@@ -21,6 +21,8 @@ jobs:
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
+      - name: Test the PR checklist validator
+        run: node --test .github/review/check.test.mjs
       - name: Prepare source candidate
         run: |
           bash scripts/package.sh
