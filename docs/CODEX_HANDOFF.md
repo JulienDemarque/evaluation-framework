@@ -128,6 +128,7 @@ For a first useful slice, implement Markdown/JSON comparison plus boolean, categ
 - [x] OTLP/HTTP ingestion with resource/span mapping, batch limits, error handling.
 - [x] PostgreSQL trace/span schema and a retention/redaction strategy.
 - [x] Trace explorer UI with filtering and span drilldown.
+- TRACE-02 adds a parent-first waterfall and optional OpenInference kinds. Reproduce with the [LangChain walkthrough](../README.md#inspect-a-langchain-agent). CI replays a sanitized capture in `e2e/langchain.spec.ts`. On instrumentation upgrades, rerun the live example and inspect hierarchy and payload before refreshing the fixture. Only synthetic sources are supported.
 - [x] Integration test using synthetic OTLP payloads.
 
 ### M2 — Evaluations, datasets, experiments
@@ -198,7 +199,9 @@ Check current licensing, API compatibility, activity and source documentation be
 
 ## Current delivery procedure
 
-Use the roles in AGENTS.md. Run npm run verify with Node 22, PostgreSQL
+For recovery, verify the RECOVER-01 malformed-prefix journey in e2e/recovery.spec.ts. A rejected checkpoint must leave claims, tasks and evaluators untouched. See [ADR 0015](decisions/0015-sdk-recovery.md).
+
+Use the roles in AGENTS.md and complete the [PR checklist](pr-review.md). Run npm run verify with Node 22, PostgreSQL
 server tools and Playwright Chromium. CI checks the MIT license in the
 candidate and publishes quality evidence. Review the actual coverage and
 story results in addition to job status. Obtain independent agent review

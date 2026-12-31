@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto";
 const key = process.env.PILOT_TEST_KEY ?? randomBytes(32).toString("hex");
 process.env.PILOT_TEST_KEY = key;
 const projects: Record<string, string> = { demo: key };
-for (const role of ["design", "service", "other", "compare"]) {
+for (const role of ["design", "service", "other", "compare", "langchain"]) {
   const name = role.toUpperCase() + "_TEST_KEY";
   projects[role] = process.env[name] ??= randomBytes(32).toString("hex");
 }

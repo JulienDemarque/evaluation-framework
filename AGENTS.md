@@ -30,6 +30,7 @@ explicitly when native role discovery is unavailable. Assign nonoverlapping
 files, base revision, acceptance criteria and a return format. Keep work
 read-only for reviews. Run in waves within the session's worker limit.
 
+- Engineering reviewer checks correctness, readability and maintainability.
 - Product manager owns story IDs, acceptance criteria and release priorities.
 - Product designer owns interaction states, responsive layouts and accessibility.
 - Architect reviews changes to contracts, storage and ADRs.
@@ -45,7 +46,8 @@ approval from test results. Enforce 100% coverage per application source
 file for statements, branches, functions and lines. Include new application
 source roots in coverage.config.ts when adding packages.
 
-For each PR record relevant roles, commands, findings and unresolved risks.
+For each PR use the [review checklist](docs/pr-review.md). Record every role's
+quick pass, commands, findings and unresolved risks against the current head.
 Use a reviewer distinct from the author for sensitive changes. Agent reviews
 do not grant GitHub approval. Only the user may authorize merging, enabling
 auto-merge, deploying or provisioning paid infrastructure.

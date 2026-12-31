@@ -120,13 +120,34 @@ describe("trace explorer", () => {
   });
 
   it("reports an unexpected rejection without exposing its contents", async () => {
-    mockFetch().mockRejectedValueOnce("private");
+    mockFetch().mockRejectedValueOnce(new Error("private"));
     open();
     await screen.findByText("Request failed.");
     expect(screen.queryByText("private")).toBeNull();
   });
 
-  it.each(["success", "failure"])(
+  it.each([401, 403])(
+    "clears evidence on denied detail (%i)",
+    async (status) => {
+      mockFetch()
+        .mockResolvedValueOnce(Response.json({ traces }))
+        .mockResolvedValueOnce(
+          Response.json({ spans: [span], truncated: false }),
+        )
+        .mockResolvedValueOnce(new Response(null, { status }));
+      open();
+      fireEvent.click(await screen.findByRole("button", { name: /1 span$/ }));
+      await screen.findByText("Span details");
+      edit("Filter by trace ID", "aa");
+      fireEvent.click(screen.getByRole("button", { name: /1 span$/ }));
+      await screen.findByText("Check your project key.");
+      expect(screen.queryByLabelText("Filter by trace ID")).toBeNull();
+      expect(screen.queryByText(traceId)).toBeNull();
+      expect(screen.queryByText("Span details")).toBeNull();
+    },
+  );
+
+  it.each(["success", "failure", "denied"])(
     "discards late %s after the key changes",
     async (outcome) => {
       let finish!: () => void;
@@ -136,7 +157,9 @@ describe("trace explorer", () => {
             finish = () =>
               outcome === "success"
                 ? resolve(Response.json({ traces }))
-                : reject(new Error("stale"));
+                : outcome === "denied"
+                  ? resolve(new Response(null, { status: 403 }))
+                  : reject(new Error("stale"));
           }),
       );
       open();

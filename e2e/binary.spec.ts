@@ -99,7 +99,11 @@ test("STATS-02 test a paired binary family with repeated SDK predictions and sel
       adjustedP: 8 / 1024,
     },
   ]);
+  const sparseFamily = ["improvement"];
+  sparseFamily.length = 2;
   for (const ids of [
+    sparseFamily,
+    new Array<string>(1),
     [],
     ["unchanged", "unchanged"],
     ["fractional"],
