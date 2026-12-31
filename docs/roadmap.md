@@ -12,6 +12,8 @@ Milestone completion requires executable acceptance tests, not just docs.
 
 ## Progress
 
+RECOVER-01 now checks the entire restored prefix before dispatch. See [ADR 0015](decisions/0015-sdk-recovery.md) and [audit #46](https://github.com/JulienDemarque/evaluation-framework/issues/46).
+
 - M0 and the synthetic M1 pilot merged through #7. [ADR 0002](decisions/0002-trace-ingest.md) documents the limits.
 - PR #8 added delivery of tested source candidates. PR #9 added [exact-match runs](decisions/0003-evaluation-domain.md).
 - [PostgreSQL](decisions/0004-postgres.md) supports concurrent clients. [Experiment history](decisions/0005-experiment-history.md) preserves exact dataset versions and outcomes beyond trace expiry.

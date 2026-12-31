@@ -198,6 +198,8 @@ Check current licensing, API compatibility, activity and source documentation be
 
 ## Current delivery procedure
 
+For recovery, verify the RECOVER-01 malformed-prefix journey in e2e/recovery.spec.ts. A rejected checkpoint must leave claims, tasks and evaluators untouched. See [ADR 0015](decisions/0015-sdk-recovery.md).
+
 Use the roles in AGENTS.md and complete the [PR checklist](pr-review.md). Run npm run verify with Node 22, PostgreSQL
 server tools and Playwright Chromium. CI checks the MIT license in the
 candidate and publishes quality evidence. Review the actual coverage and
