@@ -20,7 +20,7 @@ const label = z
   .refine((v) => !v.includes("\0") && Buffer.from(v).toString() === v);
 const kindAttribute = z.object({
   key: z.literal("openinference.span.kind"),
-  value: z.object({
+  value: z.strictObject({
     stringValue: z.enum([
       "AGENT",
       "CHAIN",

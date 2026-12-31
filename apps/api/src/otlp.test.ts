@@ -104,6 +104,12 @@ it("discards unknown, malformed and conflicting kinds", () => {
     [null],
     [kind("sensitive")],
     [kind("TOOL"), kind("LLM")],
+    [
+      {
+        key: "openinference.span.kind",
+        value: { stringValue: "LLM", intValue: "1" },
+      },
+    ],
     [{ key: "openinference.span.kind" }],
   ]) {
     expect(decodeAttributes(attributes)).toEqual(baseline);
