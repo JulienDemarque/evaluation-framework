@@ -44,6 +44,7 @@ TRACE_KEYS="{\"demo\":{\"read\":\"$READ_KEY\",\"ingest\":\"$INGEST_KEY\"}}" \
 
 - Give the exporter only `INGEST_KEY` as a bearer token for `POST /v1/traces`. It can submit spans for this project.
 - Give analysts only `READ_KEY`. It exposes project traces, completed runs and their comparisons, including inputs, references and outputs. Archived SDK experiments also require `EXPERIMENT_DASHBOARD=1` on the regular API.
+- The name `__proto__` is reserved. The API rejects it anywhere in the project key configuration.
 - Omit either role to disable it. Each project needs at least one role. Keep keys unique across all projects, roles and reviewer accounts. Keep them out of shared logs, source control and screenshots.
 
 **Upgrade or rotate.** A legacy string value for a project still grants both operations. Replace it with the role object above using fresh secrets. Stop every old instance, update the API and clients, then restart. Check that the old key and the collector both receive HTTP 401 on `GET /api/v1/traces` and that the new read key receives 200. Send a synthetic batch with the new collector key and check for HTTP 200. Keys have no automatic expiry.

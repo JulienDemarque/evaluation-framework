@@ -68,7 +68,12 @@ export function projectKeys(raw: string): ProjectKeys {
     keys.set(hash, { project, role });
   }
   try {
-    const entries = projectsConfig.parse(JSON.parse(raw));
+    // A record parser can drop this key before the uniqueness check.
+    const config = JSON.parse(raw, (name, value: unknown) => {
+      if (name === "__proto__") throw Error();
+      return value;
+    });
+    const entries = projectsConfig.parse(config);
     for (const [project, entry] of Object.entries(entries)) {
       if (typeof entry === "string") add(project, "combined", entry);
       else {

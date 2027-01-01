@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { expect, test, type APIResponse } from "@playwright/test";
 
@@ -185,4 +186,27 @@ test("ACCESS-01 rotate a legacy key without losing stored spans", async () => {
   } finally {
     await updated.close();
   }
+});
+
+test("ACCESS-01 refuse ambiguous project credentials before server startup", () => {
+  const key = randomBytes(32).toString("hex");
+  const config = { demo: { read: key }, ["__proto__"]: { ingest: key } };
+  const result = spawnSync(
+    process.execPath,
+    ["--import", "tsx", "apps/api/src/server.ts"],
+    {
+      env: {
+        TRACE_KEYS: JSON.stringify(config),
+        TRACE_DIR: "memory://",
+        PORT: "0",
+      },
+      encoding: "utf8",
+      timeout: 10000,
+    },
+  );
+  expect(result.error).toBeUndefined();
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain("Invalid TRACE_KEYS");
+  expect(result.stderr + result.stdout).not.toContain(key);
+  expect(result.stdout).not.toContain("Server listening");
 });
