@@ -295,3 +295,4 @@ export type ExperimentResult = Awaited<
 >;
 export { compareExperiments, validateExperiment } from "./compare.js";
 export { testBinaryEvaluators } from "./binary.js";
+export { createQualityGate, type GatePolicy } from "./gate.js";
