@@ -353,3 +353,104 @@ it.skipIf(!url)(
     }
   },
 );
+
+it.skipIf(!url)(
+  "ESCALATE-01 delivers each uncertain trace once and preserves reviews after restart",
+  async () => {
+    const project = randomUUID();
+    const owner = { project, actor: "owner" };
+    const alice = { project, actor: "alice" };
+    const dataset = importDataset(
+      "support",
+      '{"id":"returns","input":"Return window?","reference":"30 days"}',
+    );
+    const result = await new ExperimentClient().runExperiment({
+      name: "returns",
+      dataset,
+      taskVersion: "1",
+      repetitions: 3,
+      task: ({ repetition }) => (repetition === 1 ? "14 days" : "30 days"),
+      evaluators: [
+        {
+          id: "prob",
+          version: "1",
+          min: 0,
+          max: 1,
+          direction: "higher",
+          evaluate: ({ repetition }) => [0.4, 0.6, 0.9][repetition - 1],
+        },
+      ],
+    });
+    const first = await openPostgresStore(url!);
+    const plan: Parameters<typeof first.escalate>[1] = {
+      invocation: "run1",
+      experimentId: result.manifest.id,
+      datasetVersion: dataset.version,
+      evaluatorId: "prob",
+      evaluatorVersion: "1",
+      mode: "probability",
+      policyVersion: "1",
+      low: 0.4,
+      high: 0.6,
+      reviewers: ["alice", "bob"],
+      adjudicator: "judge",
+      disclosure: "input-output-v1",
+    };
+    let original: Awaited<ReturnType<typeof first.escalate>>;
+    let review: Awaited<ReturnType<typeof first.reviews.submit>>;
+    let correctedId: string;
+    try {
+      await first.history.saveDataset(project, dataset);
+      await first.experiments.save(project, result);
+      const second = await openPostgresStore(url!);
+      try {
+        const [left, right] = await Promise.all([
+          first.escalate(owner, plan),
+          second.escalate(owner, plan),
+        ]);
+        expect(left).toEqual(right);
+        expect(left).toMatchObject({ total: 3, selected: 2, outside: 1 });
+        expect(new Set(left.taskIds).size).toBe(2);
+        expect(left.taskIds).toHaveLength(2);
+        const tasks = await Promise.all(
+          left.taskIds.map((id) => second.reviews.read(alice, id)),
+        );
+        expect(tasks.map((t) => t.target).sort()).toEqual(
+          result.executions
+            .filter((e) => e.repetition <= 2)
+            .map((e) => "sdk/" + plan.experimentId + "/" + e.traceId)
+            .sort(),
+        );
+        original = left;
+        correctedId = tasks.find((t) => t.task.output === "14 days")!.id;
+        review = await second.reviews.submit(alice, correctedId, {
+          kind: "review",
+          expectedRevision: 0,
+          versions: left.versions,
+          annotation: { correct: false, correction: "30 days" },
+        });
+      } finally {
+        await second.close();
+      }
+    } finally {
+      await first.close();
+    }
+
+    const reopened = await openPostgresStore(url!);
+    try {
+      await expect(
+        reopened.escalate(owner, { ...plan, high: 0.95 }),
+      ).rejects.toThrow("Escalation invocation conflict");
+      expect(await reopened.escalate(owner, plan)).toEqual(original);
+      const queue = await reopened.reviews.list(alice);
+      expect(queue.map((task) => task.id).sort()).toEqual(
+        [...original.taskIds].sort(),
+      );
+      const saved = await reopened.reviews.read(alice, correctedId);
+      expect(saved.events).toEqual([review]);
+    } finally {
+      await reopened.close();
+    }
+  },
+  30000,
+);
