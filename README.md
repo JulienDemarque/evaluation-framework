@@ -114,7 +114,7 @@ match. A missing tracking score leaves two for quality. **Single pass** uses a
 different repetition count and cannot enter this comparison.
 
 The regular API disables the SDK dashboard by default. Setting
-`EXPERIMENT_DASHBOARD=1` lets existing `TRACE_KEYS` read their own project's
+`EXPERIMENT_DASHBOARD=1` lets read and legacy combined keys inspect their own project's
 archived SDK inputs, references, outputs, trace links and evaluator scores.
 Review who holds those keys before enabling the dashboard. Use synthetic
 projects only.
@@ -130,11 +130,13 @@ malformed judgment affects the counts. The demo uses memory only and
 discards its data on exit. It makes no inference requests.
 
 The regular development server reads completed runs saved through
-the history library. The same project bearer key grants trace and
+the history library. A read key grants trace and
 experiment read access, including inputs, references and outputs.
 Use synthetic data only. See [comparison behavior](docs/decisions/0008-comparison.md).
 
 ## Synthetic trace pilot
+
+See [separate collector and analyst keys](docs/guide/app.md#separate-collector-and-analyst-keys) for role configuration. The quick test below uses one legacy combined key.
 
 Without TRACE_KEYS only liveness is enabled on the API. Run the following
 in a local shell, copy the generated disposable key into the explorer and

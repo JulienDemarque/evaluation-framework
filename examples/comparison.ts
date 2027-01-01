@@ -15,7 +15,11 @@ import { evaluate } from "../apps/api/src/domain/experiment.js";
 import { judgeRun } from "../apps/api/src/domain/judge.js";
 
 const keys = projectKeys(process.env.TRACE_KEYS ?? "{}");
-if (!Array.from(keys.values()).includes("compare"))
+if (
+  !Array.from(keys.values()).some(
+    ({ project, role }) => project === "compare" && role !== "ingest",
+  )
+)
   throw Error("Set a disposable compare project key.");
 const store = await openStore("memory://");
 const dataset = importDataset(
