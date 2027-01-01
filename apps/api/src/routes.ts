@@ -15,6 +15,7 @@ export type ApiStore = Omit<
   | "checkpoint"
   | "alignment"
   | "escalate"
+  | "curate"
 > & {
   reviews: Pick<Store["reviews"], "list" | "read" | "submit">;
   history: Pick<Store["history"], "listRuns" | "loadRun">;

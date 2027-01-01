@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { test, expect } from "@playwright/test";
-test("[STORE-01] [JOB-02] [ANNOTATE-01] [ESCALATE-01] exercise concurrent stores on disposable PostgreSQL", () => {
+test("[STORE-01] [JOB-02] [ANNOTATE-01] [ESCALATE-01] [GOLD-01] exercise concurrent stores on disposable PostgreSQL", () => {
   test.setTimeout(120000);
   const output = execFileSync("bash", ["scripts/test-postgres.sh"], {
     encoding: "utf8",

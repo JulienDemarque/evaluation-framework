@@ -355,7 +355,7 @@ it.skipIf(!url)(
 );
 
 it.skipIf(!url)(
-  "ESCALATE-01 delivers each uncertain trace once and preserves reviews after restart",
+  "ESCALATE-01 GOLD-01 deliver review tasks and publish adjudicated snapshots once across restarts",
   async () => {
     const project = randomUUID();
     const owner = { project, actor: "owner" };
@@ -436,6 +436,15 @@ it.skipIf(!url)(
       await first.close();
     }
 
+    const judge = { project, actor: "judge" };
+    const selection: Parameters<typeof first.curate>[1] = {
+      curationId: "one",
+      invocation: plan.invocation,
+      destinationDatasetId: "gold",
+      mapping: "corrected-text-v1",
+      taskIds: [correctedId],
+    };
+    let published: Awaited<ReturnType<typeof first.curate>>;
     const reopened = await openPostgresStore(url!);
     try {
       await expect(
@@ -448,8 +457,66 @@ it.skipIf(!url)(
       );
       const saved = await reopened.reviews.read(alice, correctedId);
       expect(saved.events).toEqual([review]);
+      await reopened.reviews.submit({ project, actor: "bob" }, correctedId, {
+        kind: "review",
+        expectedRevision: 0,
+        versions: original.versions,
+        annotation: { correct: true },
+      });
+      await reopened.reviews.submit(judge, correctedId, {
+        kind: "resolution",
+        expectedRevisions: { alice: 1, bob: 1 },
+        versions: original.versions,
+        annotation: { correct: false, correction: "28 days" },
+        rationale: "Updated synthetic policy",
+      });
+      const peer = await openPostgresStore(url!);
+      try {
+        const [winner, replay] = await Promise.all([
+          reopened.curate(judge, selection),
+          peer.curate(judge, selection),
+        ]);
+        expect(replay).toEqual(winner);
+        expect(winner.dataset.items).toEqual([
+          { id: "returns", input: "Return window?", reference: "28 days" },
+        ]);
+        expect(winner.provenance.items).toMatchObject([
+          {
+            taskId: correctedId,
+            traceId: result.executions.find((e) => e.repetition === 1)!.traceId,
+            reviewerRevisions: { alice: 1, bob: 1 },
+            source: "correction",
+          },
+        ]);
+        published = winner;
+      } finally {
+        await peer.close();
+      }
     } finally {
       await reopened.close();
+    }
+    const restored = await openPostgresStore(url!);
+    try {
+      const { version } = published.dataset;
+      expect(
+        await restored.history.loadDataset(project, "gold", version),
+      ).toEqual(published.dataset);
+      await expect(
+        restored.curate(judge, { ...selection, destinationDatasetId: "other" }),
+      ).rejects.toThrow();
+      expect(
+        await restored.history.loadDataset(project, "other", version),
+      ).toBeUndefined();
+      expect(await restored.curate(judge, selection)).toEqual(published);
+      expect(
+        await restored.history.loadDataset(
+          project,
+          dataset.datasetId,
+          dataset.version,
+        ),
+      ).toEqual(dataset);
+    } finally {
+      await restored.close();
     }
   },
   30000,
