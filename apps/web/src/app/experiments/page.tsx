@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef } from "react";
 import "./dashboard.css";
+import { Breakdown } from "./Breakdown";
 
 type Experiment = {
   id: string;
@@ -42,6 +43,7 @@ type Evaluation = { id: string } & (
   | {
       status: "compatible";
       definition: { version: string; direction: string };
+      rows: React.ComponentProps<typeof Breakdown>["metrics"][number]["rows"];
       paired: number;
       total: number;
       baseline: number | null;
@@ -57,10 +59,13 @@ function value(n: number | null) {
 function Comparison({
   pair,
   results,
+  ids,
 }: {
   pair: Experiment[];
   results: Evaluation[];
+  ids: string[];
 }) {
+  const metrics = results.filter((e) => e.status === "compatible");
   return (
     <section>
       <h2>Compare experiments</h2>
@@ -117,6 +122,7 @@ function Comparison({
         for the affected evaluator. Small samples and selective failures can
         distort estimates. No adjustment for multiple comparisons.
       </p>
+      {metrics.length > 0 && <Breakdown ids={ids} metrics={metrics} />}
     </section>
   );
 }
@@ -129,7 +135,10 @@ export default function Dashboard() {
   const [detail, show] = useState<Detail & { name: string }>();
   const [item, pick] = useState<Item>();
   const [trace, inspect] = useState<Trace & { id: string }>();
-  const [results, compare] = useState<Evaluation[]>();
+  const [results, compare] = useState<{
+    evaluations: Evaluation[];
+    exampleIds: string[];
+  }>();
   const [message, status] = useState("");
   const [busy, loading] = useState(false);
   const current = useRef<AbortController | null>(null);
@@ -176,7 +185,11 @@ export default function Dashboard() {
               experiment
                 ? { id: experiment.id }
                 : !refresh
-                  ? { baseline: chosen[0].id, candidate: chosen[1].id }
+                  ? {
+                      baseline: chosen[0].id,
+                      candidate: chosen[1].id,
+                      includeExamples: true,
+                    }
                   : {},
             ),
           });
@@ -192,7 +205,7 @@ export default function Dashboard() {
         show({ ...data, name: experiment.name });
         status("Choose an example.");
       } else if (!refresh) {
-        compare(data.evaluations);
+        compare(data);
         status("Comparison ready.");
       } else {
         const rows: Experiment[] = data.experiments;
@@ -344,7 +357,13 @@ export default function Dashboard() {
             </div>
           </>
         )}
-        {results && <Comparison pair={chosen} results={results} />}
+        {results && (
+          <Comparison
+            pair={chosen}
+            results={results.evaluations}
+            ids={results.exampleIds}
+          />
+        )}
         {detail && (
           <section>
             <h2>{detail.name} · Examples</h2>

@@ -17,7 +17,7 @@ async function visit(page: Page) {
   await key(page).fill(token);
 }
 
-test("DASH-01 isolate archived SDK results and reject incompatible comparison requests", async ({
+test("DASH-01 SEGMENT-01 isolate archived SDK results and reject incompatible comparison requests", async ({
   request,
 }) => {
   const query = (data: object, secret = token) =>
@@ -47,6 +47,21 @@ test("DASH-01 isolate archived SDK results and reject incompatible comparison re
   for (const id of [baseline, incompatible])
     expect((await query({ baseline, candidate: id })).status()).toBe(409);
   const report = await (await query({ baseline, candidate })).json();
+  const detailed = { baseline, candidate, includeExamples: true };
+  expect((await query(detailed, other)).status()).toBe(404);
+  expect((await query(detailed, process.env.ALICE_REVIEW_KEY!)).status()).toBe(
+    401,
+  );
+  const breakdown = await (await query(detailed)).json();
+  expect(breakdown.exampleIds).toHaveLength(4);
+  expect(breakdown.evaluations[1].rows[2]).toMatchObject({
+    baseline: 1,
+    candidate: null,
+    candidateMissing: { repetition: 2, status: "evaluator_failed" },
+  });
+  expect(JSON.stringify(breakdown)).not.toMatch(
+    /"input"|"output"|"parameters"|"reference"|"traceId"/,
+  );
   expect(report.evaluations).toHaveLength(2);
   expect(report).not.toHaveProperty("baseline");
   for (const metric of report.evaluations)
@@ -117,7 +132,7 @@ test("DASH-01 drop late responses, retry errors and clear data on denial", async
 const names = ["Baseline", "Hybrid retrieval", "Single pass"];
 
 for (const width of [390, 1280]) {
-  test(`DASH-01 inspect archived executions and compare paired uncertainty by keyboard at ${width}px`, async ({
+  test(`DASH-01 SEGMENT-01 inspect archived executions and compare paired uncertainty by keyboard at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 850 });
@@ -210,8 +225,46 @@ for (const width of [390, 1280]) {
     await expect(page.getByText(/Pointwise 95%/)).toContainText(
       "No adjustment for multiple comparisons",
     );
+    const original = await comparison.innerText();
+    const outcomes = page.getByRole("table", { name: "Example outcomes" });
+    for (const label of [
+      "Improved 1",
+      "Unchanged 1",
+      "Unscored 1",
+      "Regressions 1",
+    ])
+      await expect(button(page, label)).toBeVisible();
+    await button(page, "Regressions 1").press("Enter");
+    await expect(outcomes).toContainText("returns");
+    await expect(outcomes).toContainText("0.333");
+    await expect(outcomes).not.toContainText("delivery");
+    const search = page.getByLabel("Example ID", { exact: true });
+    await search.fill("delivery");
+    await expect(page.getByText("No matching examples.")).toBeVisible();
+    await button(page, "Reset filters").press("Enter");
+    await expect(outcomes).toContainText("delivery");
+    const evaluator = page.getByRole("combobox", { name: "Evaluator" });
+    await evaluator.selectOption("quality");
+    await button(page, "Unscored 2").press("Space");
+    await expect(outcomes).toContainText("tracking");
+    await expect(outcomes).toContainText("Repetition 2 · evaluator_failed");
+    await expect(outcomes).toContainText("Repetition 2 · task_failed");
+    await expect(outcomes).toContainText("pickup-" + "a".repeat(80));
     await fits();
+    await search.fill("track");
+    await expect(outcomes).not.toContainText("pickup-");
+    await expect(outcomes).toContainText("tracking");
+    expect(await comparison.innerText()).toBe(original);
+    const toggle = page.getByRole("checkbox", {
+      name: "Select Hybrid retrieval",
+    });
+    await toggle.press("Space");
+    await expect(outcomes).toHaveCount(0);
+    await toggle.press("Space");
+    await button(page, "Compare selected").press("Enter");
+    await expect(outcomes).toContainText("returns");
     await key(page).fill(other);
+    await expect(outcomes).toHaveCount(0);
     await expect(comparison).toHaveCount(0);
   });
 }
