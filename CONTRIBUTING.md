@@ -79,3 +79,7 @@ CI publishes story-results.json and coverage-summary.json alongside the
 separate source candidate. Independent QA must rerun the journeys and
 compare assertions with every criterion. Report gaps, revision and verifier
 type in the PR. Human verification must be recorded by an actual reviewer.
+
+## User documentation
+
+Update the relevant [public guide](docs/guide/README.md) with each change to the UI, SDK or setup. Use runnable synthetic examples with expected results and explain recovery for likely errors. Keep implementation proposals in the roadmap. The app serves the same Markdown at /docs. Add new chapter paths to `apps/web/src/app/docs/page.tsx`. Run `npx playwright test e2e/guide.spec.ts` to check navigation, sample execution and the quickstart source against the printed example.

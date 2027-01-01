@@ -10,7 +10,7 @@ trap 'rm -f "$temporary"' EXIT
 
 # Explicit inputs keep local tooling and repository administration out of the bundle.
 inputs=(LICENSE package.json package-lock.json tsconfig.base.json .nvmrc README.md
-        coverage.config.ts tests docs/stories.json eslint.config.mjs playwright.config.ts apps e2e examples)
+        coverage.config.ts tests docs/guide docs/stories.json eslint.config.mjs playwright.config.ts apps e2e examples)
 for directory in packages scripts; do
   if git cat-file -e "$revision:$directory" 2>/dev/null; then
     inputs+=("$directory")

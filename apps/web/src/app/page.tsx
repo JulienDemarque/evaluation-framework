@@ -74,6 +74,7 @@ export default function Home() {
         <a href="/" aria-current="page">
           Trace explorer
         </a>
+        <a href="/docs">Documentation</a>
       </aside>
       <main>
         <div className="crumb">

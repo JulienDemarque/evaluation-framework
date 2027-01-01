@@ -249,6 +249,7 @@ export default function Dashboard() {
         <a href="/compare">Compare runs</a>
         <a href="/inbox">Human review</a>
         <a href="/">Trace explorer</a>
+        <a href="/docs">Documentation</a>
       </aside>
       <main>
         <div className="crumb">
