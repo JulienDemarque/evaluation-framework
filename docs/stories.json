@@ -55,6 +55,15 @@
     ]
   },
   {
+    "id": "UI-01",
+    "story": "As a trace explorer user, I can navigate and filter traces with consistent, clearly focused controls on desktop and mobile.",
+    "acceptance": [
+      "Use the shared shadcn button, input and badge with Tailwind styles for project access and trace filtering. Verify keyboard focus and visible states in a real browser.",
+      "At 390 and 1280 pixels, keep the project key masked, load traces, filter by ID and open a span without horizontal page overflow. Clear evidence when credentials change.",
+      "Keep the public guide, experiment comparison and review journeys usable while introducing the shared theme."
+    ]
+  },
+  {
     "id": "STORE-01",
     "story": "As an operator, I can restart PostgreSQL-backed trace stores and retain valid spans for seven days.",
     "acceptance": [

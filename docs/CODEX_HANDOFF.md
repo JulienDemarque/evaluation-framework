@@ -2,6 +2,8 @@
 
 _Last updated: 2026-12-21. This document is the working plan, not evidence of implemented features._
 
+UI-01 introduces Tailwind v4 and shadcn/ui in the trace explorer. Keep shared controls in `apps/web/src/components/ui` and use [the contributor guide](../CONTRIBUTING.md#web-components) for the theme, registry and regression checks.
+
 ## Mission
 
 Build an independent, open-source-first, self-hostable platform combining:

@@ -2,6 +2,7 @@
 
 - **M0 Foundation (PR #1 merged):** runnable web + API, quality CI, documented architecture, developer workflow. Acceptance: installation, typecheck, test, and build succeed in CI.
 - **M1 Observability:** OTLP ingestion, authenticated projects, trace explorer, retention policy and SDK example. TRACE-02 adds a [LangChain tool loop](../examples/langchain_trace.py), operation filtering and a shared-clock waterfall. Live provider latency and prompt inspection remain out of scope.
+  - UI-01 starts the shared Tailwind and shadcn/ui controls with trace access and search. Migrate other screens incrementally as their workflows change.
 - **M2 Evaluations:** versioned datasets, evaluators, async runs, evaluation provenance, experiment results.
 - **M3 Human review:** schema-based renderer, queues, assignment, audit history, adjudication.
 - **M4 Statistics:** paired comparisons, bootstrap intervals, multiple-testing corrections, annotator agreement.

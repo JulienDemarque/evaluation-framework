@@ -1,3 +1,4 @@
+import { Input } from "../components/ui/input";
 import { useMemo, useState } from "react";
 
 export type Span = {
@@ -114,7 +115,7 @@ export function TraceWaterfall({ id, spans, truncated }: TraceDetail) {
           </div>
         </dl>
         {spans.length > 1 && (
-          <input
+          <Input
             aria-label="Filter operations"
             placeholder="Filter operations by name, service or kind"
             value={query}
