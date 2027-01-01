@@ -60,6 +60,25 @@ For recovery, retrieve and verify a previously successful main artifact
 or rerun its workflow. Review database compatibility before any rollback.
 No job deploys, publishes a release or merges.
 
+## Web dependency checks
+
+The root npm override pins Next.js to the same PostCSS release used by Vite.
+The earlier Next.js dependency on PostCSS 8.4.31 triggered production audit
+findings. After a Next.js update, try removing the override in a separate
+branch. Regenerate the lockfile and check the installed tree before keeping
+the change.
+
+```sh
+npm ci
+npm ls postcss
+npm audit --omit=dev --registry=https://registry.npmjs.org
+npm run verify
+```
+
+Confirm Next.js resolves a patched version and test both the production
+build and browser layouts. Audit results depend on the registry's current
+advisories. Keep the lockfile and override changes together.
+
 ## Story acceptance
 
 PM records each user outcome and its observable criteria in
