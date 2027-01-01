@@ -78,7 +78,7 @@
   letter-spacing: 0;
   font-size: 12px;
 }
-.dashboard :is(button, input) {
+.dashboard :is(button, input):where(:not([data-slot])) {
   font: inherit;
   color: inherit;
   cursor: pointer;
@@ -90,7 +90,7 @@
   max-width: 100%;
   min-width: 0;
 }
-.dashboard input[type="password"] {
+.dashboard input[type="password"]:where(:not([data-slot])) {
   cursor: text;
   width: 180px;
 }
@@ -113,7 +113,7 @@
   border-color: #7664d9;
   background: #f5f5fb;
 }
-.dashboard button:enabled:hover {
+.dashboard button:enabled:hover:where(:not([data-slot])) {
   border-color: #6366f1;
 }
 .dashboard :focus-visible {

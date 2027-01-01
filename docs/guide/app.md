@@ -54,6 +54,12 @@ Filter operations by `TOOL`, then press Tab and Enter to read the span ID,
 parent, offset and duration. Clear the filter to compare both model calls
 on the same timeline. Local timings reflect the scripted model.
 
+The badge beside **Recent traces** counts the IDs matching your filter.
+Press Tab from the project key to **Load traces** and press Enter. Tab
+again to filter by trace ID. Select a result with Enter, then use the
+operation filter inside the selected trace. Changing the key clears the
+previous project's results.
+
 ### If something looks wrong
 
 - **Access denied** — use the project key from the current demo session. Reviewer keys only open the review queue.

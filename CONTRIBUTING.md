@@ -102,3 +102,20 @@ type in the PR. Human verification must be recorded by an actual reviewer.
 ## User documentation
 
 Update the relevant [public guide](docs/guide/README.md) with each change to the UI, SDK or setup. Use runnable synthetic examples with expected results and explain recovery for likely errors. Keep implementation proposals in the roadmap. The app serves the same Markdown at /docs. Add new chapter paths to `apps/web/src/app/docs/page.tsx`. Run `npx playwright test e2e/guide.spec.ts` to check navigation, sample execution and the quickstart source against the printed example.
+
+## Web components
+
+The web workspace uses Tailwind CSS v4 through PostCSS. Keep shared color
+and radius tokens in `apps/web/src/app/globals.css`. The theme and utilities
+scan `apps/web/src`. Preflight is intentionally omitted because the existing
+comparison and review pages rely on browser defaults. Use semantic colors,
+native labels and a visible keyboard focus state. Verify narrow and wide
+layouts when replacing existing controls.
+
+The [shadcn/ui](https://ui.shadcn.com/docs/installation/manual) configuration
+lives in `apps/web/components.json`. Button, Input and Badge are checked-in
+New York registry sources in `apps/web/src/components/ui` with their MIT
+notice. They use the local `cn` helper and the individual Radix Slot package.
+To add a component, run the shadcn CLI from `apps/web` and review the source,
+imports, license and lockfile diff. Keep imports compatible with the root
+Vitest runner. Run `npm run verify` from the repository root.

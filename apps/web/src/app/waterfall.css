@@ -23,18 +23,10 @@
 .trace-workspace h2 {
   margin: 0;
 }
-.trace-workspace .primary {
-  background: #18181b;
-  color: white;
-}
 .trace-tools {
   display: grid;
   gap: 10px;
   padding: 14px;
-}
-.trace-workspace .trace-tools input {
-  cursor: text;
-  width: 100%;
 }
 .trace-list {
   max-height: 65vh;
@@ -240,7 +232,7 @@ details[open] .operation::before {
   .trace-workspace form {
     width: 100%;
   }
-  .trace-workspace input[type="password"] {
-    flex: 1;
+  .trace-workspace aside {
+    flex-wrap: wrap;
   }
 }

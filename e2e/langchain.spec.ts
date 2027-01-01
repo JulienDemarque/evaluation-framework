@@ -8,7 +8,7 @@ const spans = capture.resourceSpans[0].scopeSpans[0].spans;
 const traceId = spans[0].traceId;
 
 for (const width of [390, 1280]) {
-  test(`[TRACE-02] inspect a captured LangChain tool call at ${width}px`, async ({
+  test(`[TRACE-02] [UI-01] inspect a captured LangChain tool call at ${width}px`, async ({
     request,
     page,
   }) => {
@@ -45,11 +45,29 @@ for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 850 });
     await page.goto("/");
     const credential = page.getByLabel("Project key");
+    await expect(credential).toHaveAttribute("type", "password");
+    await expect(credential).toHaveAttribute("data-slot", "input");
     await credential.fill(key);
     const load = page.getByRole("button", { name: "Load traces" });
-    await load.click();
+    await page.keyboard.press("Tab");
+    await expect(load).toBeFocused();
+    await expect(load).toHaveAttribute("data-slot", "button");
+    await expect(load).toHaveCSS("height", "36px");
+    await expect(load).toHaveCSS("outline-style", "solid");
+    await page.keyboard.press("Enter");
+    const idFilter = page.getByLabel("Filter by trace ID");
+    await expect(idFilter).toBeVisible();
+    await page.keyboard.press("Tab");
+    await expect(idFilter).toBeFocused();
+    await idFilter.fill(traceId);
+    const count = page.locator('[data-slot="badge"]');
+    await expect(count).toHaveText("1");
+    await expect(count).toHaveCSS("display", "inline-flex");
     const trace = page.getByRole("button", { name: new RegExp(traceId) });
-    await trace.click();
+    await page.keyboard.press("Tab");
+    await expect(trace).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(trace).toHaveAttribute("aria-pressed", "true");
     const panel = page.getByRole("region", { name: "Trace waterfall" });
     const rows = panel.locator("details");
     await expect(rows).toHaveCount(7);

@@ -64,7 +64,8 @@ it("renders an English document with the explorer inside its body", () => {
   );
   expect(metadata.title).toBe("Evaluation Framework");
   expect(html).toContain('<html lang="en">');
-  expect(html).toMatch(/<body.*<h1>Trace explorer<\/h1>.*<\/body>/);
+  const page = new DOMParser().parseFromString(html, "text/html");
+  expect(page.body.querySelector("h1")?.textContent).toBe("Trace explorer");
 });
 
 describe("trace explorer", () => {
